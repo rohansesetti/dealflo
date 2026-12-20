@@ -28,3 +28,7 @@ The live version, with saved data shared between the team, runs as an app inside
 - No money moves in this prototype. Taking investor funds needs the regulated setup (FCA permissions or an authorised partner, client money, KYC/AML).
 
 **Capital at risk.** Early-stage investments are illiquid and you may lose everything you invest.
+
+## Production version (Next.js + TypeScript)
+
+The `web/` folder is the production rebuild: a Next.js + TypeScript app with server-side validation, a swappable database layer and security headers. It starts with the homepage and the apply-then-book flow. See `web/README.md` to run it. The prototype in this folder stays as the design and feature reference while the remaining pages move across.
