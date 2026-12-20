@@ -1,59 +1,83 @@
 # Dealflo web (Next.js + TypeScript)
 
-The production version of dealflo.uk. It starts with the homepage and the **apply-then-book** flow. The other pages move across from the prototype (the `index.html` at the repo root) next.
+The production version of dealflo.uk. It has:
+- the public homepage with the apply-then-book flow
+- member accounts for every role
+- the dashboards and tools, moved across from the prototype (`index.html` at the repo root)
 
 ## Run it
 
 ```bash
 cd web
 npm install
-cp .env.example .env.local   # then set TEAM_PASSWORD
+cp .env.example .env.local   # put your own email in TEAM_EMAILS
 npm run dev                  # http://localhost:3000
 ```
 
-* Homepage: `/`
-* Team inbox: `/team` (logs in with `TEAM_USER` / `TEAM_PASSWORD`)
+1. Sign up at `/signup` with the email you put in `TEAM_EMAILS`. That account becomes a team (IRM) account.
+2. Go to **All deals → Import deals from a file**, or list a deal with the form.
+3. Sign up again in another browser as an investor to see the other side.
 
 Before deploying, run `npm run typecheck` and `npm run build`.
 
-## How it fits together
+## Accounts and roles
 
-| Path | What it does |
+| Role | Can do |
 |---|---|
-| `app/page.tsx`, `components/Landing.tsx` | Homepage. It renders on the server, so it's fast and search engines can read it. |
-| `components/BookingDialog.tsx` | Step 1: the visitor sends their material. Step 2: they pick a 20-minute slot (UK time, no weekends or bank holidays). |
-| `app/api/intake` | Checks and stores the application. Returns a private token that only that visitor holds. |
-| `app/api/slots` | Lists free times. Holds no personal data. |
-| `app/api/bookings` | Books or moves the call. It needs the visitor's token and refuses double bookings. |
-| `app/team`, `app/api/team/*` | Team inbox: set the status, save a Meet link, email it to the person. |
-| `lib/store` | Storage contract (`Store`) plus a development adapter. |
-| `lib/validation.ts` | Every server-side check on what visitors send. |
-| `lib/slots.ts` | Slot rules and UK time handling (GMT/BST). |
+| Investor | Confirm investor status, browse the marketplace, sign NDAs, open data rooms, ask questions, soft-circle or commit, save and compare deals with private notes, track portfolio values, SEIS/EIS tracker and calculator |
+| Founder | Create a deal (draft or submit for review), data room, answer questions, send updates to NDA signers, see investor engagement |
+| Team (IRM) | Everything on every deal: approve and publish, closing tracker (funds and certificates), homepage applications, matchmaking, CRM agenda and commission, introductions and payouts, reports with CSV, support desk |
+| Dealmaker | Make introductions, track them, request payouts |
+| Student | Courses with lesson tracking |
+| Advisor | Dashboard, messages and support (more tools to port) |
 
-## Choosing the database
+Every role gets a dashboard with these:
+- a to-do list built from their own data
+- private tasks
+- quick links
+- an 8-week activity chart
 
-The app only talks to the `Store` interface in `lib/store/types.ts`, so the backend is the developer's choice:
+### Security
 
-1. Write `lib/store/<name>.ts`, a class that implements `Store`. `db/schema.sql` is a ready Postgres schema (Supabase, Neon, RDS…).
-2. Add it to the switch in `lib/store/index.ts` and set `DEALFLO_STORE=<name>`.
+* **Passwords.** Hashed with scrypt and a random salt. Logins are rate-limited per IP and per email, and take the same time whether or not the email exists.
+* **Sessions.** Random tokens in an `httpOnly`, `SameSite=Lax` cookie (`Secure` in production). Only a hash of the token is stored. Logging out revokes the session on the server.
+* **Checks on every request.** Each page and server action checks the session and role (`requireUser`), then validates every field on the server.
+  * Links must be `https://`.
+  * Ids are pattern-checked.
+  * Members can only change their own tasks, notes, holdings and deals.
+  * Founders can't publish their own deal.
+  * Nobody can make themselves a team member.
+* **Data rooms.** Documents open through `/api/docs/[id]`. That route checks the NDA and logs the open.
+* **Safe redirects and exports.** Return paths are checked, so actions can't be used for open redirects. CSV exports neutralise formula injection.
 
-The built-in `memory` store writes to `.data/dealflo.json` for local development. It refuses to run in production.
+### Before launch
 
-## Security already in place
+* **Investor status wording.** The marketplace only shows deals to investors who confirm they are high net worth, sophisticated or restricted. The statements in `app/(platform)/profile/page.tsx` are plain-English placeholders: **have your compliance adviser supply the exact FCA wording** and any appropriateness test.
+* **Database.** Add an adapter that implements `DocStore` (see `db/schema.sql`: one JSON table works to start). The `memory` store refuses to run in production.
+* **Email.** Add email sending for: confirmations, password reset, new messages and booked calls.
+* **Rate limits.** Move them to a shared store once you run more than one server.
+* **Not ported yet.**
+  * company treasury and spending
+  * cap table
+  * IP royalties
+  * wallet and deposits
+  * calls, events and videos
+  * social feed and rewards
+  * advisor engagements and invoices
+  * student deal analyses
 
-* **Server-side checks.** Everything is validated on the server: lengths are capped, control characters stripped and roles and options whitelisted. Links must be `https://`, with no `javascript:` or embedded passwords.
-* **Visitor tokens.** Each visitor gets a private random token, and only its hash is stored. Tokens are compared in constant time.
-* **Request guards.** Every write checks that it came from this site. There's also a honeypot field for bots and per-IP rate limits.
-* **Safe bookings.** Two people can't book the same slot, including when they click at the same moment (a database unique key in production). Slots are re-checked on the server.
-* **Team area.** The team inbox needs a login, and stays locked if no password is set. Token hashes never leave the server.
-* **Security headers.** Strict Content-Security-Policy, HSTS, no framing, no sniffing and a tight Permissions-Policy.
+## Code map
 
-## Still to do before launch
+| Path | What it holds |
+|---|---|
+| `app/(auth)` | Sign up, log in, log out |
+| `app/(platform)/*` | Member pages, one folder per page; `actions.ts` holds every change a member can make |
+| `app/api/docs/[id]`, `app/api/reports` | Tracked document opens, CSV reports |
+| `lib/db` | Record types and the swappable `DocStore` (dev: `.data/platform.json`) |
+| `lib/auth.ts` | Passwords, sessions, `requireUser` |
+| `lib/domain.ts` | Business rules: deal maths, tax relief, matching scores, investor interest, to-dos |
+| `lib/store`, `app/api/intake|slots|bookings` | Homepage applications and intro-call booking |
 
-* **Database.** Add the real database adapter (see above).
-* **Login.** Replace the stopgap team login (`middleware.ts`) with a proper auth provider with 2FA. The member area will need this too.
-* **Rate limits.** Move them to a shared store (Redis, or your host's) once more than one server runs.
-* **Emails.** Send emails on new applications and bookings: confirmation to the visitor, alert to the team.
-* **Calendar.** Optionally create the Google Calendar event and Meet link automatically from the team inbox (Google Calendar API).
-* **Compliance.** Have every claim and figure on the public pages approved for UK financial promotion rules before going live. The homepage deal card is labelled as an illustrative example for this reason.
-* **Port the platform.** Move the rest of the platform across from the prototype: dashboards for each role, deal rooms, NDAs, commitments and the cap table.
+## Private deal data
+
+This repository is **public**, so no real deal details or documents belong in it. Load real deals with **Import deals from a file**, from a JSON file kept outside the repo. `.data/` is gitignored.

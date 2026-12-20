@@ -1,0 +1,111 @@
+// Every record the platform stores. One collection per type; ids are strings.
+// The storage backend is swappable (see lib/db/index.ts); the app only uses the DocStore interface below.
+
+export const ROLES = ['founder', 'investor', 'dealmaker', 'advisor', 'student', 'irm'] as const;
+export type Role = (typeof ROLES)[number];
+/** Roles anyone can sign up as. IRM (team) accounts come only from TEAM_EMAILS. */
+export const SELF_SERVE_ROLES = ['founder', 'investor', 'dealmaker', 'advisor', 'student'] as const satisfies readonly Role[];
+export const ROLE_LABEL: Record<Role, string> = { founder: 'Founder', investor: 'Investor', dealmaker: 'Dealmaker', advisor: 'Advisor', student: 'Student', irm: 'Investor Relationship Manager' };
+
+export const SECTORS = ['B2B software', 'Fintech', 'Health', 'Climate', 'Consumer', 'Deep tech', 'Education', 'Media', 'Property', 'Sport'] as const;
+export const STAGES = ['Pre-seed', 'Seed', 'Series A', 'Growth'] as const;
+export const RELIEFS = ['SEIS', 'EIS', 'SEIS/EIS', 'None'] as const;
+export const DEAL_STATUSES = ['draft', 'review', 'live', 'closing', 'closed'] as const;
+export const DOC_FOLDERS = ['Pitch', 'Financials', 'Legal', 'Team', 'Product', 'Other'] as const;
+export const INVESTOR_CATEGORIES = ['High net worth', 'Sophisticated', 'Restricted'] as const;
+
+export interface User {
+  id: string;
+  email: string;
+  name: string;
+  role: Role;
+  org: string;
+  passwordHash: string;
+  createdAt: string;
+  investorCategory?: (typeof INVESTOR_CATEGORIES)[number];
+  investorCertifiedAt?: string;
+  sectors?: string[];
+  stages?: string[];
+  reliefPref?: string;
+  ticketMax?: number;
+  todoDone?: Record<string, string>;
+  course?: Record<string, number[]>;
+  declined?: string[];
+  commStatus?: Record<string, 'Due' | 'Invoiced' | 'Paid'>;
+  commissionPct?: number;
+  /** the IRM who looks after this investor */
+  irmId?: string;
+}
+export type PublicUser = Omit<User, 'passwordHash'>;
+
+export interface Session { id: string; userId: string; expiresAt: string }
+export interface EmailIndex { id: string; userId: string }
+
+export interface Deal {
+  id: string;
+  founderId: string;
+  company: string;
+  tagline: string;
+  sector: string;
+  stage: string;
+  location: string;
+  relief: (typeof RELIEFS)[number];
+  round: number;
+  valuation: number;
+  minTicket: number;
+  minClose: number;
+  instrument: string;
+  closes: string;
+  teaser: string;
+  highlights: string[];
+  risks: string[];
+  status: (typeof DEAL_STATUSES)[number];
+  /** amount the company says is committed outside Dealflo */
+  preCommitted: number;
+  contactName?: string;
+  website?: string;
+  createdAt: string;
+}
+export interface DealDoc { id: string; dealId: string; name: string; folder: string; url: string; createdAt: string }
+export interface Nda { id: string; dealId: string; userId: string; createdAt: string }
+export interface Commit {
+  id: string; dealId: string; userId: string; type: 'soft' | 'hard'; amount: number; createdAt: string;
+  funds?: boolean; cert?: boolean; claimed?: boolean;
+  mark?: { value: number; date: string; note: string };
+}
+export interface DealView { id: string; dealId: string; userId: string; count: number; first: string; last: string; docs: string[] }
+export interface Question { id: string; dealId: string; userId: string; text: string; answer?: string; answeredAt?: string; createdAt: string }
+export interface Saved { id: string; userId: string; dealId: string; createdAt: string }
+export interface Note { id: string; userId: string; ref: string; text: string; updatedAt: string }
+export interface Task { id: string; userId: string; text: string; due: string; done: boolean; createdAt: string }
+export interface DealUpdate { id: string; dealId: string; userId: string; title: string; body: string; sentTo: number; createdAt: string }
+export interface Message { id: string; from: string; to: string; text: string; createdAt: string }
+export interface Touch { id: string; irmId: string; investorId: string; dealId?: string; kind: string; note: string; next: string; done: boolean; createdAt: string }
+export interface Ticket {
+  id: string; userId: string; subject: string; topic: string; body: string; status: 'Open' | 'Closed';
+  reply?: string; repliedBy?: string; assignee?: string; notes: { by: string; text: string; at: string }[]; createdAt: string;
+}
+export interface Intro {
+  id: string; userId: string; kind: 'founder' | 'investor'; name: string; company: string; email: string; note: string;
+  status: 'Submitted' | 'Reviewing' | 'Listed' | 'Raising' | 'Closed' | 'Declined';
+  raised?: number; commission?: number; paid?: boolean; payoutRequestedAt?: string; createdAt: string;
+}
+
+export interface Collections {
+  users: User; sessions: Session; emails: EmailIndex;
+  deals: Deal; docs: DealDoc; ndas: Nda; commits: Commit; views: DealView; questions: Question; saved: Saved;
+  notes: Note; tasks: Task; updates: DealUpdate; messages: Message; touch: Touch; tickets: Ticket; intros: Intro;
+}
+export type Col = keyof Collections;
+export type Row<K extends Col> = Collections[K];
+
+export interface DocStore {
+  get<K extends Col>(col: K, id: string): Promise<Row<K> | null>;
+  /** All rows, optionally only those whose fields equal the given values. */
+  list<K extends Col>(col: K, where?: Partial<Row<K>>): Promise<Row<K>[]>;
+  put<K extends Col>(col: K, row: Row<K>): Promise<void>;
+  /** Insert only if the id is free; returns false if it already exists. Must be atomic. */
+  create<K extends Col>(col: K, row: Row<K>): Promise<boolean>;
+  patch<K extends Col>(col: K, id: string, fields: Partial<Row<K>>): Promise<Row<K> | null>;
+  remove(col: Col, id: string): Promise<void>;
+}

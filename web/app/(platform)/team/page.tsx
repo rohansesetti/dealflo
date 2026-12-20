@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { store, type Application } from '@/lib/store';
+import { requireUser } from '@/lib/auth';
 import { slotLabel, ukToday } from '@/lib/slots';
 import { TeamActions } from '@/components/TeamActions';
 
@@ -19,12 +20,13 @@ function story(a: Application): string {
   return [a.network, a.dealsNow].filter(Boolean).join('\n\n');
 }
 
-// Protected by middleware.ts. Links are only ever https (checked when saved), and React escapes all text.
+// Team only (IRM accounts). Links are only ever https (checked when saved), and React escapes all text.
 export default async function TeamPage() {
+  await requireUser(['irm']);
   const apps = await store().listApplications();
   const today = ukToday();
   return (
-    <main className="tm">
+    <div className="tm">
       <h1>Applications &amp; calls</h1>
       <p className="tm-sub">People who sent their material and booked an intro call from the homepage.</p>
       {apps.length === 0 && <p className="tm-empty">No applications yet.</p>}
@@ -52,6 +54,6 @@ export default async function TeamPage() {
           </article>
         );
       })}
-    </main>
+    </div>
   );
 }

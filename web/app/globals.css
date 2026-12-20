@@ -48,3 +48,4 @@ body:has(.tm){background:#F6F3ED}
 .tm-err{margin:0;color:#A1321E;font-size:13px}
 .M-foot nav a{color:#8A94A6;font:500 14px ui-sans-serif,system-ui;text-decoration:none}.M-foot nav a:hover{color:#fff}
 .M-ann{text-decoration:none}
+.main .tm{padding:0;max-width:none;margin:0}

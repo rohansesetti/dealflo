@@ -30,3 +30,18 @@ create table bookings (
 -- If you use Supabase, keep these tables server-only: no anon or authenticated policies, service role from the server.
 alter table applications enable row level security;
 alter table bookings enable row level security;
+
+-- Platform records (users, sessions, deals, NDAs, commitments, tasks…). The app talks to the DocStore interface
+-- in lib/db/types.ts, so a first Postgres adapter can keep each record as JSON in one table, then move hot
+-- collections (users, deals, commits) into their own typed tables later without changing any page.
+create table platform_docs (
+  col         text not null,                 -- collection name, e.g. 'deals'
+  id          text not null,
+  data        jsonb not null,
+  updated_at  timestamptz not null default now(),
+  primary key (col, id)
+);
+create index platform_docs_user on platform_docs (col, (data->>'userId'));
+create index platform_docs_deal on platform_docs (col, (data->>'dealId'));
+-- create() must be atomic: insert ... on conflict (col, id) do nothing, and return whether a row was inserted.
+alter table platform_docs enable row level security;   -- server-only access, as above
