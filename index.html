@@ -352,6 +352,84 @@ kbd{font:600 11.5px ui-sans-serif,system-ui;padding:2px 6px;border-radius:4px;bo
 .bk-days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.bk-days button{flex:0 0 74px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:12px;border:1px solid #D9D3C7;background:#fff;cursor:pointer;font:inherit}.bk-days button span{font-size:12px;color:#5A6372}.bk-days button b{font-size:18px}.bk-days button small{font-size:11px;color:#5A6372}.bk-days button.on{background:#0A1628;color:#fff;border-color:#0A1628}.bk-days button.on span,.bk-days button.on small{color:#C8D0DC}.bk-days button:disabled{opacity:.4;cursor:not-allowed}
 .bk-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}.bk-slots button{padding:11px 0;border-radius:10px;border:1px solid #D9D3C7;background:#fff;font:600 15px/1 inherit;cursor:pointer;font-variant-numeric:tabular-nums}.bk-slots button:hover:not(:disabled){border-color:#C9A227;background:#FBF6EA}.bk-slots button.on{background:#C9A227;border-color:#C9A227}.bk-slots button:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
 .ik-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(200px,1fr);gap:18px;margin-top:14px}@media(max-width:700px){.ik-grid{grid-template-columns:1fr}}.ik-call{gap:6px;padding:14px;border-radius:10px;background:#F6F3ED;align-items:flex-start}
+
+/* ===== homepage v4: Meridian-style body ===== */
+.M-ann{display:flex;justify-content:center;align-items:center;gap:10px;width:100%;border:0;cursor:pointer;padding:9px 16px;background:linear-gradient(90deg,#E9D9A8,#F3E7C2 50%,#E9D9A8);color:#3B2E07;font:600 13.5px ui-sans-serif,system-ui}
+.M-ann:hover span:last-child{transform:translateX(3px)}.M-ann span:last-child{transition:transform .2s}
+.M-ann-b{background:#0A1628;color:#F3E7C2;border-radius:6px;padding:2px 7px;font-size:11.5px}
+.M-stick{position:sticky;top:0;z-index:40;background:rgba(7,16,31,.82);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid rgba(255,255,255,.08)}
+.M-stick .L-top{min-height:66px}.M-stick .L-brand .L-h{color:#F2F0EA}
+#landing [id^="L-"]{scroll-margin-top:84px}
+.M-body{background:radial-gradient(1200px 500px at 85% 0%,rgba(227,179,65,.10),transparent 60%),radial-gradient(900px 500px at 0% 35%,rgba(46,111,142,.07),transparent 60%),#F7F5F0;color:#0B1B33}
+.M-sec{padding-top:110px;padding-bottom:40px}
+.M-head2{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;margin-bottom:48px}
+.M-eye{display:inline-flex;align-self:flex-start;padding:6px 12px;border-radius:99px;background:#F1E6C6;color:#6E5206;font:700 12px/1 ui-sans-serif,system-ui;letter-spacing:.07em;text-transform:uppercase}
+.M-head2 .M-eye{align-self:center}
+.M-h2{margin:0;font-size:clamp(32px,4vw,52px);line-height:1.04;letter-spacing:-.04em;font-weight:620;color:#0B1B33}
+.M-h3{margin:0;font-size:clamp(30px,3.4vw,44px);line-height:1.06;letter-spacing:-.035em;font-weight:620;color:#0B1B33}
+.M-lead{margin:0;max-width:620px;font-size:18px;line-height:1.55;color:#4A5568}
+.M-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}@media(max-width:960px){.M-grid{grid-template-columns:1fr 1fr}}@media(max-width:640px){.M-grid{grid-template-columns:1fr}}
+.M-card{background:linear-gradient(180deg,#FFFFFF,#FBFAF6);border:1px solid #E9E4DA;border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:12px;box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 18px 40px -28px rgba(11,27,51,.25);transition:transform .25s,box-shadow .25s}
+.M-card:hover{transform:translateY(-3px);box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 26px 50px -26px rgba(11,27,51,.32)}
+.M-card h3{margin:4px 0 0;font-size:21px;letter-spacing:-.02em;color:#0B1B33}.M-card>p{margin:0;color:#4A5568;font-size:15px;line-height:1.55}
+.M-ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#fff;border:1px solid #E9E4DA;box-shadow:0 6px 14px -8px rgba(11,27,51,.3)}.M-ic svg{width:20px;height:20px;fill:none;stroke:#0B1B33;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.M-mini{margin-top:auto;padding:14px;border-radius:14px;background:#F4F1EA;border:1px solid #ECE6DA;display:flex;flex-direction:column;gap:9px;font-size:13px;color:#2F3846}
+.M-mrow{display:flex;align-items:center;justify-content:space-between;gap:10px}.M-mrow b{font-size:13px;color:#0B1B33}
+.M-tag{display:inline-flex;align-items:center;padding:3px 8px;border-radius:99px;background:#fff;border:1px solid #E3DDD0;font:600 11.5px/1.3 ui-sans-serif,system-ui;color:#2F3846;white-space:nowrap}.M-tag.g{background:#FBF1D3;border-color:#EBD58E;color:#6E5206}.M-tag.d{background:#0A1628;border-color:#0A1628;color:#F3E7C2}.M-tag.b{background:#E6EFF6;border-color:#C9DBEA;color:#1F4E70}
+.M-mbar{display:grid;grid-template-columns:86px 1fr;align-items:center;gap:10px;font-size:12px;color:#4A5568}.M-mbar i{height:6px;border-radius:9px;background:#E6E0D3;overflow:hidden}.M-mbar b{display:block;height:100%;width:var(--w);border-radius:inherit;background:linear-gradient(90deg,#B8892A,#E3B341)}
+.M-ln{display:block;height:6px;border-radius:4px;background:#E1DACB}.M-sign{font:italic 16px/1 Georgia,'Times New Roman',serif;color:#0B1B33}
+.M-sw{width:34px;height:20px;border-radius:99px;background:#C9A227;position:relative;flex-shrink:0}.M-sw i{position:absolute;top:2px;left:16px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.M-mrow:has(.M-sw){justify-content:flex-start}
+.M-file{display:flex;align-items:center;gap:10px;font-size:13px}.M-file .L-ft{background:#E8EDF4;color:#2E4A6E}.M-file .L-ft-MEMO{background:#FBF1D3;color:#6E5206}.M-file .L-ft-XLSX{background:#E2F0E8;color:#1D6B48}.M-file .L-ft-VIDEO{background:#EEE6F7;color:#5B3D8A}
+.M-q{margin:0;padding:9px 11px;border-radius:12px 12px 12px 4px;background:#fff;border:1px solid #E3DDD0;font-size:13px}.M-a{margin:0;padding:9px 11px;border-radius:12px 12px 4px 12px;background:#FBF1D3;border:1px solid #EBD58E;font-size:13px}.M-a b{display:block;font-size:11px;color:#6E5206}
+.M-spvmini{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}.M-dot3{display:flex}.M-dot3 i{width:26px;height:26px;border-radius:50%;background:#0A1628;color:#F3E7C2;display:grid;place-items:center;font:700 11px/1 ui-sans-serif;font-style:normal;margin-left:-6px;border:2px solid #F4F1EA}.M-dot3 i:first-child{margin-left:0}
+.M-arrow{flex:1;min-width:14px;height:0;border-top:1.6px dashed #C9A227;position:relative}.M-arrow::after{content:'';position:absolute;right:-1px;top:-4.5px;border:4px solid transparent;border-left:6px solid #C9A227}
+.M-step{padding:7px 0;border-top:1px solid #E6E0D3}.M-step span:first-child{display:flex;align-items:center;gap:8px}.M-n{width:18px;height:18px;border-radius:50%;background:#0A1628;color:#fff;display:grid;place-items:center;font:700 10px/1 ui-sans-serif;font-style:normal}
+.M-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:64px;align-items:center;padding-top:110px;padding-bottom:20px}.M-flip .M-txt{order:2}@media(max-width:900px){.M-row{grid-template-columns:1fr;gap:36px}.M-flip .M-txt{order:0}}
+.M-txt{display:flex;flex-direction:column;gap:18px}
+.M-bul{list-style:none;margin:6px 0 4px;padding:0;display:flex;flex-direction:column;gap:12px;font-size:16px;line-height:1.5;color:#4A5568}.M-bul li{position:relative;padding-left:22px}.M-bul li::before{content:'';position:absolute;left:2px;top:9px;width:7px;height:7px;border-radius:50%;background:#C9A227;box-shadow:0 0 0 4px #F1E6C6}.M-bul b{color:#0B1B33}
+.M-btn{align-self:flex-start;background:#0A1628;color:#fff;border-radius:10px}.M-btn:hover{background:#13284A}
+.M-vis{position:relative;aspect-ratio:520/380;border-radius:28px;background:radial-gradient(400px 220px at 80% 10%,rgba(227,179,65,.22),transparent 70%),radial-gradient(360px 240px at 10% 90%,rgba(46,111,142,.14),transparent 70%),linear-gradient(160deg,#FFFFFF,#EFEBE2);border:1px solid #E9E4DA;overflow:hidden;box-shadow:0 30px 60px -40px rgba(11,27,51,.35)}
+.M-vis::before{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(11,27,51,.09) 1px,transparent 1px);background-size:18px 18px;mask-image:radial-gradient(ellipse at center,#000 30%,transparent 75%)}
+.M-wire{position:absolute;inset:0;width:100%;height:100%}.M-wire path{fill:none;stroke:#C9A227;stroke-width:1.4;stroke-dasharray:4 6;animation:Lflow 2s linear infinite;opacity:.8}
+.M-fc{position:absolute;background:#fff;border:1px solid #E6E0D3;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#2F3846;box-shadow:0 20px 40px -24px rgba(11,27,51,.45);animation:Mbob 7s ease-in-out infinite}
+.M-fc:nth-of-type(2){animation-delay:-2.3s}.M-fc:nth-of-type(3){animation-delay:-4.6s}
+@keyframes Mbob{50%{transform:translateY(-6px)}}
+.M-paperc{background:#FFFDF7;transform:rotate(1.5deg)}.M-paperc small{font-weight:700;color:#4A5568}
+.M-chip{position:absolute;padding:8px 13px;border-radius:99px;background:#0A1628;color:#F3E7C2;font:600 12.5px ui-sans-serif,system-ui;box-shadow:0 14px 28px -14px rgba(11,27,51,.6)}
+.M-mute{color:#6B7586;font-size:12px}.M-link{font:600 13px ui-monospace,Menlo,monospace;padding:8px 10px;border-radius:8px;background:#F4F1EA;border:1px dashed #D6CDB8;color:#0B1B33}
+@media(max-width:560px){.M-fc{font-size:11.5px;padding:10px}.M-mbar{grid-template-columns:64px 1fr}.M-chip{font-size:11px}}
+.M-howw{padding-top:130px}
+.M-steps{list-style:none;margin:0 0 32px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}@media(max-width:800px){.M-steps{grid-template-columns:1fr}}
+.M-k{font:700 12px ui-sans-serif,system-ui;color:#6E5206;letter-spacing:.06em;text-transform:uppercase}
+.M-faqw{max-width:1000px;margin:0 auto;padding:56px clamp(18px,4vw,48px);border-radius:28px;background:#FFFFFF;border:1px solid #E9E4DA;display:flex;flex-direction:column;gap:34px}
+.M-faq{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}@media(max-width:760px){.M-faq{grid-template-columns:1fr}}
+.M-qa{border:1px solid #E6E0D3;border-radius:14px;background:#FBFAF6;transition:background .2s}.M-qa[open]{background:#fff;box-shadow:0 12px 28px -20px rgba(11,27,51,.3)}
+.M-qa summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:18px 18px;font-weight:600;font-size:16px;color:#0B1B33}.M-qa summary::-webkit-details-marker{display:none}
+.M-qa summary span{font-size:22px;font-weight:400;color:#6E5206;transition:transform .25s}.M-qa[open] summary span{transform:rotate(45deg)}
+.M-qa p{margin:0;padding:0 18px 18px;color:#4A5568;line-height:1.6;font-size:15px}
+.M-qa summary:focus-visible{outline:2px solid #C9A227;outline-offset:2px;border-radius:14px}
+.M-body+.M-end{margin-top:0}.M-body{padding-bottom:110px}
+.M-end{position:relative;overflow:hidden;background:#07101F;color:#F2F0EA;text-align:center}
+.M-endbg{position:absolute;inset:0;background:radial-gradient(700px 360px at 50% 0%,rgba(227,179,65,.22),transparent 70%),radial-gradient(600px 400px at 100% 100%,rgba(46,111,142,.28),transparent 70%)}
+.M-endin{position:relative;padding-top:110px;padding-bottom:90px;display:flex;flex-direction:column;align-items:center;gap:20px}
+.M-endin>h2{margin:0;font-size:clamp(40px,5.6vw,76px);line-height:1;letter-spacing:-.05em}.M-endin>p{margin:0;font-size:18px;color:#AEB7C6}
+.M-collage{position:relative;width:100%;max-width:980px;height:250px;margin-top:30px}
+.M-gc{position:absolute;text-align:left;border-radius:16px;padding:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);display:flex;flex-direction:column;gap:4px;box-shadow:0 30px 60px -30px rgba(0,0,0,.8);animation:Mbob 8s ease-in-out infinite}
+.M-gc b{font-size:15px;color:#F4F2EC}.M-gc small{color:#8A94A6;font-size:12.5px}.M-gk{font:700 11px ui-sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#E3B341}
+.M-gc1{left:0;top:40px;width:23%}.M-gc3{right:0;top:20px;width:23%;animation-delay:-3s}
+.M-gc2{left:26%;right:26%;top:0;animation-delay:-1.5s}
+.M-kan{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.M-kan div{display:flex;flex-direction:column;gap:6px}.M-kan span{display:flex;justify-content:space-between;font-size:11.5px;color:#C8D0DC;font-weight:600}.M-kan em{font-style:normal;color:#8A94A6}
+.M-kan i{height:34px;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1)}.M-kan div:nth-child(3) i:first-child{background:rgba(227,179,65,.2);border-color:rgba(227,179,65,.4)}
+@media(max-width:760px){.M-collage{height:auto;display:flex;flex-direction:column;gap:12px}.M-gc{position:static;width:auto!important}}
+.M-end .L-joinw2{margin-top:30px}
+.M-foot{background:#050B16;color:#8A94A6;border-top:1px solid rgba(255,255,255,.07)}.M-foot .L-wrap{padding-top:64px;padding-bottom:40px;display:flex;flex-direction:column;gap:36px}
+.M-fgrid{display:grid;grid-template-columns:1.6fr repeat(3,1fr);gap:32px}@media(max-width:760px){.M-fgrid{grid-template-columns:1fr 1fr}}
+.M-fbrand p{margin:12px 0 0;font-size:14px;max-width:260px}
+.M-foot nav{display:flex;flex-direction:column;gap:10px;align-items:flex-start}.M-foot h3{margin:0 0 4px;font-size:13px;color:#F2F0EA;font-weight:700}
+.M-foot nav button{background:none;border:0;padding:0;color:#8A94A6;font:500 14px ui-sans-serif,system-ui;cursor:pointer;text-align:left}.M-foot nav button:hover{color:#fff}
+.M-risk{margin:0;padding-top:28px;border-top:1px solid rgba(255,255,255,.07);font-size:13px;line-height:1.6}.M-risk strong{color:#F2F0EA}.M-copy{font-size:12.5px}
+@media (prefers-reduced-motion:reduce){.M-fc,.M-gc,.M-wire path{animation:none!important}.M-card:hover{transform:none}}
 </style>
 <div id="srch"></div>
 
@@ -1161,10 +1239,12 @@ function vLanding(){
     ['dealmaker','Dealmakers','Turn your network into deals.','You make the introduction. We do the review, the memo, the investor process and the paperwork, and keep you updated at every step.',['Credit on every introduction','A dashboard for each deal you bring','Paid when the round closes']]];
   const join=signed?`<div class="L-card"><h3 class="L-h" style="font-size:24px;margin:0">You're in, ${esc((S.me.name||'').split(' ')[0])}.</h3><p class="L-p" style="color:#2F3846;margin:0">Your ${esc(ROLES[S.me.role])} workspace is ready.</p><button class="L-btn L-gold" data-act="ldash">Go to your dashboard</button></div>`:`<details id="L-member" class="L-member" ${S.memberOpen?'open':''}><summary>Already a member? Open your workspace</summary><div class="L-card">${vOnboard(true)}</div></details>`;
   return `
+  <button class="M-ann" data-act="lbook"><span class="M-ann-b">New</span><span>Founders, investors and dealmakers: book a 20-minute intro call</span><span aria-hidden="true">→</span></button>
+  <div class="M-stick"><header class="L-top"><span class="L-brand"><span class="L-dia" style="background:#C9A227"></span><span class="L-h" style="font-size:20px;font-weight:700">Dealflo</span></span>
+  <nav aria-label="Homepage" class="L-nav">${[['product','Why Dealflo'],['who','Who it\'s for'],['how','How it works'],['faq','FAQ']].map(([k,l])=>`<button data-act="lscroll" data-to="${k}">${l}</button>`).join('')}</nav>
+  <span style="display:flex;gap:8px">${signed?`<button class="L-btn L-sm L-light" data-act="ldash">Dashboard →</button>`:`<button class="L-btn L-sm L-ghost" data-act="lmember">Sign in</button><button class="L-btn L-sm L-light" data-act="lbook">Book a call</button>`}</span></header></div>
   <section class="L-hero2"><div class="L-bg" aria-hidden="true"><span class="L-grid"></span><span class="L-glow L-g1"></span><span class="L-glow L-g2"></span></div>
-  <header class="L-top" style="position:relative"><span class="L-brand"><span class="L-dia" style="background:#C9A227"></span><span class="L-h" style="font-size:20px;font-weight:700">Dealflo</span></span>
-  <nav aria-label="Homepage" class="L-nav">${[['product','Product'],['who','Who it\'s for'],['how','How it works'],['book','Book a call']].map(([k,l])=>`<button data-act="lscroll" data-to="${k}">${l}</button>`).join('')}</nav>
-  <span style="display:flex;gap:8px">${signed?`<button class="L-btn L-sm L-light" data-act="ldash">Dashboard →</button>`:`<button class="L-btn L-sm L-ghost" data-act="lmember">Sign in</button><button class="L-btn L-sm L-light" data-act="lbook">Book a call</button>`}</span></header>
+
   <div class="L-wrap L-hc">
   <button class="L-pill L-in1" data-act="lscroll" data-to="product"><span class="L-pill-new">New</span><span>Every deal comes with an analyst-signed memo</span><span aria-hidden="true">→</span></button>
   <h1 class="L-h L-big2 L-in2"><span class="L-grad">Where private deals<br>get </span><span class="L-rot" aria-hidden="true"><i>done.</i><i>funded.</i><i>closed.</i></span><span class="sr">done.</span></h1>
@@ -1188,69 +1268,79 @@ function vLanding(){
   ${live.length?`<div class="L-mq" aria-label="Rounds on Dealflo"><div class="L-mq-t">${[...live,...live,...live,...live].map(d=>`<span class="L-mq-i"><b>${esc(d.company)}</b> ${esc(d.sector)} · ${esc(money(d.round))}${d.relief&&d.relief!=='None'?' · '+esc(d.relief):''} <em>${pct(dealStats(d))}%</em></span>`).join('')}</div></div>`:''}
   </section>
 
-  <div class="L-dark">
-  <section class="L-wrap L-state" aria-label="Why Dealflo"><h2 class="L-h"><span class="L-rv">Most private rounds stall in inboxes, spreadsheets and unread decks.</span> <span class="L-rv L-mut2">Dealflo runs the whole thing, from the first look to the final close, in one place.</span></h2></section>
-
-  <section id="L-product" class="L-wrap L-chap" aria-label="Product">
-   <div class="L-ch-h L-rv"><span class="L-ch-n">1.0</span><span class="L-ch-k">Review</span><h3 class="L-h">Every company is checked<br><span class="L-mut2">before an investor sees it.</span></h3></div>
-   <div class="L-bento">
-    <article class="L-tile L-w2 L-rv"><header><span class="L-tk">Scorecard</span><span class="L-tv">${score}<small>/40</small></span></header>
-     <ul class="L-score">${areas.map((a,i)=>`<li><span>${a}</span><span class="L-sb"><i style="--w:${per[i]/5*100}%;--d:${i*.07}s"></i></span><b>${per[i]}</b></li>`).join('')}</ul>
-     <p class="L-tp">Eight areas, five points each. Founders get the fix list either way.</p></article>
-    <article class="L-tile L-rv"><header><span class="L-tk">Investment memo</span></header>
-     <div class="L-paper"><span class="L-pt">${esc(co)} · Seed</span><span class="L-ln" style="width:92%"></span><span class="L-ln" style="width:78%"></span><span class="L-ln" style="width:85%"></span><span class="L-pt2">Risks</span><span class="L-ln" style="width:70%"></span><span class="L-ln" style="width:58%"></span><span class="L-sig"><em>A. Patel</em><small>Analyst sign-off</small></span></div>
-     <p class="L-tp">Written the way investors read. Every figure sourced.</p></article>
+  <div class="M-body">
+  <section id="L-product" class="L-wrap M-sec" aria-label="Why Dealflo">
+   <div class="M-head2 L-rv"><span class="M-eye">Why Dealflo</span><h2 class="M-h2">Why founders and investors choose Dealflo</h2><p class="M-lead">Every round reviewed, written up and closed in one place, so nobody wastes a meeting.</p></div>
+   <div class="M-grid">
+    ${[
+     ['score','Scored before listing','Eight areas, five points each. Founders get a clear fix list, investors get the score up front.',`<div class="M-mini"><div class="M-mrow"><b>Investor Ready™</b><span class="M-tag g">${score}/40</span></div>${areas.slice(0,3).map((a,i)=>`<div class="M-mbar"><span>${a}</span><i><b style="--w:${per[i]/5*100}%"></b></i></div>`).join('')}</div>`],
+     ['memo','Analyst-signed memo','Written the way investors read, with every figure sourced and a named analyst signing it off.',`<div class="M-mini"><div class="M-mrow"><b>Investment memo</b><span class="M-tag">Seed</span></div><span class="M-ln" style="width:90%"></span><span class="M-ln" style="width:70%"></span><div class="M-mrow"><span class="M-sign">Analyst</span><span class="M-tag g">✓ Signed off</span></div></div>`],
+     ['lock','One room per deal','One-click NDA, then the memo, data room and model in one place. Founders see who opened what.',`<div class="M-mini"><div class="M-mrow"><span class="M-sw"><i></i></span><b>NDA signed</b></div><div class="M-file"><span class="L-ft L-ft-MEMO">MEMO</span>Investment memo</div><div class="M-file"><span class="L-ft L-ft-XLSX">XLSX</span>Financial model</div></div>`],
+     ['chat','Founder Q&amp;A','Investors ask, founders answer once, and the answer is pinned for everyone in the room.',`<div class="M-mini"><p class="M-q">What does churn look like after month three?</p><p class="M-a"><b>Founder</b> The cohort table is in the data room.</p></div>`],
+     ['spv','One SPV per deal','Investors pool into one vehicle, so the founder\'s cap table carries one line, not fifty.',`<div class="M-mini M-spvmini"><span class="M-dot3"><i>A</i><i>B</i><i>C</i></span><span class="M-arrow"></span><span class="M-tag d">Dealflo SPV</span><span class="M-arrow"></span><span class="M-tag">${esc(co)}</span></div>`],
+     ['link','Paid introductions','Dealmakers get a tracked link, credit on every introduction and a share when the round closes.',`<div class="M-mini"><div class="M-mrow"><b>Your introductions</b></div>${[['Introduced','✓'],['In review','✓'],['Round closed','Paid']].map(([s,v],i)=>`<div class="M-mrow M-step"><span><i class="M-n">${i+1}</i>${s}</span><span class="M-tag ${i===2?'g':''}">${v}</span></div>`).join('')}</div>`],
+    ].map(([ic,t,d,mini])=>`<article class="M-card L-rv"><span class="M-ic">${MIC[ic]}</span><h3>${t}</h3><p>${d}</p>${mini}</article>`).join('')}
    </div>
   </section>
 
-  <section class="L-wrap L-chap" aria-label="Diligence">
-   <div class="L-ch-h L-rv"><span class="L-ch-n">2.0</span><span class="L-ch-k">Diligence</span><h3 class="L-h">One room per deal.<br><span class="L-mut2">Nothing lost in email threads.</span></h3></div>
-   <div class="L-bento L-b3">
-    <article class="L-tile L-rv"><header><span class="L-tk">NDA</span></header><div class="L-nda"><span class="L-sw"><i></i></span><span><b>Signed</b><small>One click, stored against the deal</small></span></div>
-     <ol class="L-log"><li>Opened the memo</li><li>Viewed the model</li><li>Asked a question</li></ol></article>
-    <article class="L-tile L-rv"><header><span class="L-tk">Data room</span></header><ul class="L-files">${[['MEMO','Investment memo'],['PDF','Pitch deck'],['XLSX','Financial model'],['PDF','Cap table'],['VIDEO','Founder pitch']].map(([t,n])=>`<li><span class="L-ft L-ft-${t}">${t}</span>${n}</li>`).join('')}</ul></article>
-    <article class="L-tile L-rv"><header><span class="L-tk">Founder Q&amp;A</span></header><div class="L-qa"><p class="L-q">What does churn look like after month three?</p><p class="L-a"><b>Founder</b> Under 2% monthly since March. The cohort table is in the data room.</p></div><p class="L-tp">Answers pinned for every investor in the room.</p></article>
+  ${[
+   ['founder','For founders','Raise from investors who have already read your memo.','You bring the company. We make it investor-ready, write it up the way investors want to read it, and run the round with you.',[['A score and a fix list','eight areas, five points each, with what to fix first.'],['A memo investors trust','written and signed off by a named analyst.'],['One clean close','every investor in one SPV, nothing moves below the minimum.']],
+    `<div class="M-vis"><svg class="M-wire" viewBox="0 0 520 380" aria-hidden="true"><path d="M150 120 C 230 120, 250 200, 330 210"/><path d="M160 290 C 240 300, 300 300, 350 330"/></svg>
+     <div class="M-fc" style="left:6%;top:8%;width:52%"><div class="M-mrow"><b>Scorecard</b><span class="M-tag g">${score}/40</span></div>${areas.map((a,i)=>`<div class="M-mbar"><span>${a}</span><i><b style="--w:${per[i]/5*100}%"></b></i></div>`).join('')}</div>
+     <div class="M-fc M-paperc" style="right:5%;top:30%;width:38%"><b>${esc(co)} · Seed</b><span class="M-ln" style="width:92%"></span><span class="M-ln" style="width:76%"></span><span class="M-ln" style="width:84%"></span><small>Risks</small><span class="M-ln" style="width:66%"></span><span class="M-sign">Analyst sign-off</span></div>
+     <span class="M-chip" style="left:10%;bottom:9%">✓ Investor Ready™ earned</span></div>`],
+   ['investor','For investors','Only see deals that have been checked first.','Every company on Dealflo has passed our review. You get the memo, the data room and the founder, then decide in your own time.',[['Reviewed companies only','nothing reaches you without a score and a memo.'],['Diligence in one room','one-click NDA, data room, model and founder Q&amp;A.'],['SEIS / EIS flagged','relief status shown up front on every deal.']],
+    `<div class="M-vis"><svg class="M-wire" viewBox="0 0 520 380" aria-hidden="true"><path d="M240 110 C 300 110, 300 170, 360 175"/><path d="M200 250 C 260 260, 280 300, 330 305"/></svg>
+     <div class="M-fc" style="left:6%;top:7%;width:48%"><div class="M-mrow"><span class="M-sw"><i></i></span><b>NDA signed</b></div><small class="M-mute">One click · stored against the deal</small></div>
+     <div class="M-fc" style="right:5%;top:22%;width:44%"><div class="M-mrow"><b>Data room</b></div>${[['MEMO','Investment memo'],['PDF','Pitch deck'],['XLSX','Financial model'],['VIDEO','Founder pitch']].map(([t,n])=>`<div class="M-file"><span class="L-ft L-ft-${t}">${t}</span>${n}</div>`).join('')}</div>
+     <div class="M-fc" style="left:8%;bottom:8%;width:52%"><p class="M-q">Who is your lead investor?</p><p class="M-a"><b>Founder</b> Confirmed before the round opened.</p></div>
+     <span class="M-chip" style="right:7%;bottom:12%">◆ SEIS eligible</span></div>`],
+   ['dealmaker','For dealmakers','Turn your network into deals, and get paid when they close.','You make the introduction. We do the review, the memo, the investor process and the paperwork, and keep you updated at every step.',[['Credit on every introduction','logged against your name from day one.'],['A dashboard for each deal','see where every introduction stands.'],['Paid at close','your share when the round you brought completes.']],
+    `<div class="M-vis"><svg class="M-wire" viewBox="0 0 520 380" aria-hidden="true"><path d="M180 140 C 250 140, 260 220, 330 225"/></svg>
+     <div class="M-fc" style="left:6%;top:9%;width:50%"><div class="M-mrow"><b>Your referral link</b></div><div class="M-link">dealflo.uk/r/your-name</div><small class="M-mute">Every sign-up is credited to you</small></div>
+     <div class="M-fc" style="right:5%;top:38%;width:48%"><div class="M-mrow"><b>Introductions</b></div>${[['Founder, fintech','In review',''],['Founder, climate','Live','b'],['Angel investor','Joined','g']].map(([n,s,c])=>`<div class="M-mrow M-step"><span>${n}</span><span class="M-tag ${c}">${s}</span></div>`).join('')}</div>
+     <span class="M-chip" style="left:9%;bottom:12%">✓ Paid when the round closes</span></div>`],
+  ].map(([k,eye,h,p,bul,vis],i)=>`<section id="${i===0?'L-who':'L-who-'+k}" class="L-wrap M-row ${i%2?'M-flip':''}" aria-label="${eye}">
+   <div class="M-txt L-rv"><span class="M-eye">${eye}</span><h2 class="M-h3">${h}</h2><p class="M-lead">${p}</p><ul class="M-bul">${bul.map(([b,t])=>`<li><b>${b}:</b> ${t}</li>`).join('')}</ul><button class="L-btn M-btn" data-act="lbook" data-r="${k}">Book an intro call →</button></div>
+   <div class="L-rv">${vis}</div></section>`).join('')}
+
+  <section id="L-how" class="L-wrap M-sec M-howw" aria-label="How it works"><div id="L-book"></div>
+   <div class="M-head2 L-rv"><span class="M-eye">How it works</span><h2 class="M-h2">Start with a 20-minute call</h2><p class="M-lead">Send us your material, then pick a time. We read everything before we meet, so the call is about your deal.</p></div>
+   <ol class="M-steps">${[['Send your material','Deck, model and links for founders. Cheque size and focus for investors. Your network for dealmakers.','doc'],['Pick a time','20 minutes, at a time that suits you. Weekdays, UK time.','cal'],['Meet the team','On Google Meet. We tell you clearly what happens next.','video']].map((x,i)=>`<li class="M-card L-rv"><span class="M-ic">${MIC[x[2]]}</span><span class="M-k">Step ${i+1}</span><h3>${x[0]}</h3><p>${x[1]}</p></li>`).join('')}</ol>
+   <div class="L-ctas" style="justify-content:center"><button class="L-btn M-btn" data-act="lbook">Book an intro call →</button></div>
+  </section>
+
+  <section id="L-faq" class="L-wrap M-sec" aria-label="Questions"><div class="M-faqw L-rv"><h2 class="M-h2" style="text-align:center">Frequently asked questions</h2>
+   <div class="M-faq">${[
+    ['What do founders need to send?','A pitch deck link, a financial model if you have one, and a few sentences on the company and the round. Share links from Google Drive, DocSend, Dropbox or Notion.'],
+    ['How do you review companies?','We score every company across eight areas (team, market, product, traction, financials, legal, round terms and data room), five points each. Only companies that pass are listed, with a memo signed off by an analyst.'],
+    ['Who can invest?','Investors who pass our checks on identity and investor status. We walk you through this on the intro call.'],
+    ['How does the SPV work?','Investors in a round pool into one special purpose vehicle, which holds the shares. The founder gets one line on the cap table instead of many.'],
+    ['What is the minimum close?','Each round has a minimum. Until commitments reach it, no investor money moves to the company.'],
+    ['Do you handle SEIS and EIS?','Every deal shows its SEIS or EIS status up front. Investors should check their own eligibility with a tax adviser.'],
+    ['What does it cost?','It depends on your role and the round. We go through it on the intro call, and every fee is set out in the documents before anyone commits.'],
+    ['Is my information kept private?','Material you send is seen only by the Dealflo team. Deal rooms sit behind an NDA, and every view is logged.'],
+   ].map(([q,a])=>`<details class="M-qa"><summary>${q}<span aria-hidden="true">+</span></summary><p>${a}</p></details>`).join('')}</div></div>
+  </section>
+  </div>
+
+  <section class="M-end" aria-label="Book a call"><div class="M-endbg" aria-hidden="true"></div>
+   <div class="L-wrap M-endin"><h2 class="L-h">Where private deals get done<span style="color:#E3B341">.</span></h2><p>Founders, investors and dealmakers: start with a 20-minute call.</p>
+    <div class="L-ctas" style="justify-content:center"><button class="L-btn L-gold L-shine" data-act="lbook">Book an intro call →</button><button class="L-btn L-outline" data-act="lscroll" data-to="faq">Read the FAQ</button></div>
+    <div class="M-collage" aria-hidden="true">
+     <div class="M-gc M-gc1"><span class="M-gk">Intro call</span><b>Tuesday · 10:30</b><small>Google Meet · 20 min</small></div>
+     <div class="M-gc M-gc2"><b>Deal pipeline</b><div class="M-kan">${['Applied','Reviewed','Investor Ready','Live'].map((s,k)=>`<div><span>${s}</span>${'<i></i>'.repeat(3-Math.min(k,2))}</div>`).join('')}</div></div>
+     <div class="M-gc M-gc3"><span class="M-gk">Google Calendar</span><b>✓ Synced</b><small>Invites sent</small></div>
+    </div>
+    <div id="L-join" class="L-joinw2">${join}</div>
    </div>
   </section>
 
-  <section class="L-wrap L-chap" aria-label="Close">
-   <div class="L-ch-h L-rv"><span class="L-ch-n">3.0</span><span class="L-ch-k">Close</span><h3 class="L-h">One SPV per deal.<br><span class="L-mut2">Money moves only at the minimum close.</span></h3></div>
-   <div class="L-bento">
-    <article class="L-tile L-w2 L-rv"><header><span class="L-tk">Structure</span></header>
-     <svg class="L-spv" viewBox="0 0 560 190" role="img" aria-label="Investors pool into one SPV, which invests in the company">
-      ${[30,95,160].map((y,i)=>`<g><circle cx="46" cy="${y}" r="20" fill="#13243F" stroke="#2A3D5E"/><text x="46" y="${y+4}" text-anchor="middle" font-size="11" fill="#C8D0DC" font-weight="600">${['AL','JK','MR'][i]}</text><path class="L-flow" d="M70 ${y} C 150 ${y}, 170 95, 236 95" fill="none" stroke="#E3B341" stroke-width="1.6"/></g>`).join('')}
-      <rect x="236" y="68" width="112" height="54" rx="10" fill="#0E1C33" stroke="#E3B341"/><text x="292" y="92" text-anchor="middle" font-size="13" fill="#F2F0EA" font-weight="700">Dealflo SPV</text><text x="292" y="109" text-anchor="middle" font-size="10.5" fill="#8A94A6">one line on the cap table</text>
-      <path class="L-flow" d="M348 95 L 430 95" fill="none" stroke="#E3B341" stroke-width="1.6"/>
-      <rect x="430" y="70" width="110" height="50" rx="10" fill="#F2F0EA"/><text x="485" y="100" text-anchor="middle" font-size="13" fill="#0A1628" font-weight="700">${esc(co.slice(0,14))}</text></svg>
-     <p class="L-tp">Investors pool into one vehicle, so the founder's cap table stays clean.</p></article>
-    <article class="L-tile L-rv"><header><span class="L-tk">Minimum close</span></header>
-     <div class="L-gauge"><svg viewBox="0 0 200 110" aria-hidden="true"><path d="M15 100 A85 85 0 0 1 185 100" fill="none" stroke="#1C2C47" stroke-width="12" stroke-linecap="round"/><path class="L-garc" d="M15 100 A85 85 0 0 1 185 100" fill="none" stroke="#E3B341" stroke-width="12" stroke-linecap="round" pathLength="100"/><line x1="100" y1="6" x2="100" y2="26" stroke="#F2F0EA" stroke-width="2"/></svg><span><b>Reached</b><small>Funds release to the company</small></span></div>
-     <p class="L-tp">Below the minimum, nobody's money moves.</p></article>
-   </div>
-  </section>
-
-  <section id="L-who" class="L-wrap L-aud" aria-label="Who it's for">
-   <h2 class="L-h L-h2 L-rv">Built for every side<br><span class="L-mut2">of the deal.</span></h2>
-   <div class="L-tabs">${aud.map(([k,l],i)=>`<input type="radio" name="laud" id="laud-${k}" ${i?'':'checked'}><label for="laud-${k}">${l}</label>`).join('')}
-   ${aud.map(([k,l,t,b,ticks])=>`<div class="L-panel L-p-${k}"><div class="L-pl"><h3 class="L-h">${t}</h3><p>${b}</p><ul class="L-ticks2">${ticks.map(x=>`<li>${x}</li>`).join('')}</ul><button class="L-btn L-gold" data-act="lbook" data-r="${k}">Book an intro call</button></div>
-    <ol class="L-tl">${steps[k].map((s,i)=>`<li><span class="L-tn">0${i+1}</span><div><b>${s[0]}</b><span>${s[1]}</span><span class="L-us">${s[2]}</span></div><span class="L-tt">${s[3]}</span></li>`).join('')}</ol></div>`).join('')}
-   </div>
-  </section>
-
-  ${closed.length?`<section class="L-wrap L-rounds" aria-label="Rounds on Dealflo"><h2 class="L-h L-h2 L-rv">Rounds on Dealflo.</h2><div class="L-rgrid">${closed.slice(0,3).map(d=>{const s=dealStats(d);return `<div class="L-tile L-rv"><span class="L-tk">${esc(d.sector)} · ${esc(d.stage)}</span><span class="L-h L-rbig">${esc(money(s.hard))}</span><span class="L-tp">${esc(d.company)} · ${d.status==='closed'?'closed':'closing'} ${s.n?` · ${s.n} investor${s.n===1?'':'s'}`:''}</span></div>`}).join('')}</div></section>`:''}
-
-  <section id="L-how" class="L-wrap L-book" aria-label="How it works"><div id="L-book"></div>
-   <h2 class="L-h L-rv">Start with a call<span style="color:#E3B341">.</span></h2>
-   <p class="L-sub2 L-rv">Send us your material, then pick a time. We read everything before we meet, so the call is about your deal, not introductions.</p>
-   <ol class="L-3">${[['Send your material','Deck, model and links for founders. Cheque size and focus for investors. Your network for dealmakers.'],['Pick a time','20 minutes, at a time that suits you. Times are UK time.'],['Meet the team','On Google Meet. We tell you clearly what happens next.']].map((x,i)=>`<li class="L-rv"><span class="L-tn">0${i+1}</span><b>${x[0]}</b><span>${x[1]}</span></li>`).join('')}</ol>
-   <div class="L-ctas" style="justify-content:center">${bookBtns()}</div>
-   <span class="L-links" style="justify-content:center"><button data-act="lbook" data-r="founder">I'm raising</button><span class="L-dot"></span><button data-act="lbook" data-r="investor">I'm investing</button><span class="L-dot"></span><button data-act="lbook" data-r="dealmaker">I make introductions</button></span>
-   <div id="L-join" class="L-joinw2">${join}</div>
-  </section>
-
-  <footer class="L-foot"><div class="L-wrap"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px"><span class="L-brand"><span class="L-dia" style="background:#C9A227;width:9px;height:9px"></span><span class="L-h" style="font-size:18px;font-weight:700;color:#F2F0EA">Dealflo</span></span><span style="font-size:13px">dealflo.uk</span></div><p><strong style="color:#F2F0EA">Capital at risk.</strong> Investing in early-stage companies is high risk. You could lose all the money you invest, and shares are illiquid. Dealflo does not give investment advice.</p></div></footer>
-  </div>`;
+  <footer class="M-foot"><div class="L-wrap"><div class="M-fgrid"><div class="M-fbrand"><span class="L-brand"><span class="L-dia" style="background:#C9A227"></span><span class="L-h" style="font-size:22px;font-weight:700;color:#F2F0EA">Dealflo</span></span><p>The investment platform for UK startups.</p></div>
+   ${[['Platform',[['Why Dealflo','product'],['How it works','how'],['FAQ','faq']]],['For',[['Founders','who'],['Investors','who-investor'],['Dealmakers','who-dealmaker']]],['Get started',[['Book an intro call','@book'],['Members: sign in','@member']]]].map(([h,ls])=>`<nav aria-label="${h}"><h3>${h}</h3>${ls.map(([l,t])=>t[0]==='@'?`<button data-act="${t==='@book'?'lbook':'lmember'}">${l}</button>`:`<button data-act="lscroll" data-to="${t}">${l}</button>`).join('')}</nav>`).join('')}</div>
+   <p class="M-risk"><strong>Capital at risk.</strong> Investing in early-stage companies is high risk. You could lose all the money you invest, and shares are illiquid. Dealflo does not give investment advice.</p><span class="M-copy">© ${new Date().getFullYear()} Dealflo · dealflo.uk</span></div></footer>`;
 }
+const MIC={score:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',memo:'<svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h5"/></svg>',lock:'<svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>',chat:'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>',spv:'<svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><rect x="14" y="9" width="7" height="6" rx="1"/><path d="M7 6c4 0 4 6 7 6M7 18c4 0 4-6 7-6"/></svg>',link:'<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg>',doc:'<svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg>',cal:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',video:'<svg viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3"/></svg>'};
 
 /* ================= apply, then book an intro call ================= */
 const BK_TIMES=['10:00','10:30','11:00','11:30','12:00','14:00','14:30','15:00','15:30','16:00','16:30'];
