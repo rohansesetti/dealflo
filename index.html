@@ -101,6 +101,67 @@ body.landing{background:#F6F3ED}
 .L-card{background:#FDFDFB;color:#06162D;border-radius:8px;padding:24px;display:flex;flex-direction:column;gap:16px}
 .L-card .card{box-shadow:none}
 #landing button:focus-visible,#landing input:focus-visible{outline:2px solid #C9A227;outline-offset:3px}
+.L-hero2{position:relative;overflow:hidden;background:#07101F;color:#F2F0EA;padding-bottom:0}
+.L-bg{position:absolute;inset:0;pointer-events:none}
+.L-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 30%,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse 70% 60% at 50% 30%,#000 30%,transparent 75%)}
+.L-glow{position:absolute;border-radius:999px;filter:blur(90px);opacity:.55}
+.L-g1{width:620px;height:420px;left:50%;top:-140px;margin-left:-520px;background:radial-gradient(circle,#2E5E8E,transparent 70%);animation:Ldrift 14s ease-in-out infinite alternate}
+.L-g2{width:520px;height:380px;left:50%;top:40px;margin-left:40px;background:radial-gradient(circle,#B8891A,transparent 70%);opacity:.35;animation:Ldrift 18s ease-in-out infinite alternate-reverse}
+@keyframes Ldrift{to{transform:translate(60px,40px) scale(1.08)}}
+.L-hc{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:26px;padding-top:72px;padding-bottom:56px}
+.L-pill{display:inline-flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#D9DEE7;font:500 13.5px ui-sans-serif,system-ui;cursor:pointer;backdrop-filter:blur(8px)}
+.L-pill:hover{border-color:rgba(227,179,65,.6);color:#fff}
+.L-pill-new{padding:3px 9px;border-radius:999px;background:#E3B341;color:#07101F;font-weight:700;font-size:12px}
+.L-big2{margin:0;font-size:clamp(46px,7.6vw,104px);line-height:.98;letter-spacing:-.055em;font-weight:700;color:#fff}
+.L-grad{background:linear-gradient(180deg,#FFFFFF 30%,#B9C2D0);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.L-rot{display:inline-grid;vertical-align:top;text-align:left}
+.L-rot i{grid-area:1/1;font-style:normal;color:#E3B341;-webkit-text-fill-color:#E3B341;opacity:0;animation:Lword 9s cubic-bezier(.2,.7,.2,1) infinite}
+.L-rot i:nth-child(2){animation-delay:3s}.L-rot i:nth-child(3){animation-delay:6s}
+@keyframes Lword{0%{opacity:0;transform:translateY(.3em);filter:blur(6px)}4%,27%{opacity:1;transform:none;filter:blur(0)}31%,100%{opacity:0;transform:translateY(-.3em);filter:blur(6px)}}
+.L-sub{margin:0;max-width:640px;font-size:clamp(16px,1.6vw,19px);line-height:1.6;color:#AEB7C6}
+.L-ctas{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%;max-width:560px}
+.L-form2{display:flex;flex-wrap:wrap;gap:8px;width:100%;padding:6px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.L-email{width:100%;min-height:46px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:#F2F0EA;font:400 15.5px ui-sans-serif,system-ui;outline:none}
+.L-email::placeholder{color:#7F8BA0}
+.L-form2 .L-btn,.L-ctas .L-btn{border-radius:8px;min-height:46px}
+.L-outline{background:transparent;color:#F2F0EA;border:1px solid rgba(255,255,255,.2)}
+.L-shine{position:relative;overflow:hidden}.L-shine::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:Lshine 3.8s ease-in-out infinite}
+@keyframes Lshine{0%,60%{left:-60%}100%{left:130%}}
+.L-dot{width:4px;height:4px;border-radius:9px;background:#4A5873;align-self:center}
+.L-trust{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 26px;font-size:13.5px;color:#8793A6}.L-trust b{color:#E7EAF0;font-weight:600}
+.L-in1,.L-in2h,.L-in3,.L-in4,.L-in5{animation:Lrise .8s cubic-bezier(.2,.7,.2,1) both}.L-in2{animation-delay:.08s}h1.L-in2{animation:Lrise .8s .08s cubic-bezier(.2,.7,.2,1) both}.L-in3{animation-delay:.16s}.L-in4{animation-delay:.24s}.L-in5{animation-delay:.36s}
+.L-stagew{position:relative;padding-bottom:0}
+.L-stage{position:relative;margin:0 auto;max-width:1040px;border-radius:16px 16px 0 0;border:1px solid rgba(255,255,255,.12);border-bottom:0;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));padding:10px 10px 0;box-shadow:0 -20px 80px -20px rgba(46,94,142,.45)}
+.L-winbar2{display:flex;align-items:center;gap:14px;padding:6px 10px 12px;font-size:12.5px;color:#8793A6}.L-winbar2>span:first-child{display:flex;gap:6px}.L-winbar2 i{width:10px;height:10px;border-radius:99px;background:rgba(255,255,255,.18);display:block}
+.L-livedot{margin-left:auto;display:inline-flex;align-items:center;gap:6px;color:#7FD3A8;font-weight:600}.L-livedot::before{content:'';width:7px;height:7px;border-radius:9px;background:#3DDC84;box-shadow:0 0 0 0 rgba(61,220,132,.6);animation:Lping 2s infinite}
+@keyframes Lping{70%{box-shadow:0 0 0 8px rgba(61,220,132,0)}100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}}
+.L-sgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px;background:#F6F3ED;border-radius:10px 10px 0 0;padding:18px;color:#0A1628;text-align:left}
+@media(max-width:760px){.L-sgrid{grid-template-columns:1fr}.L-float{display:none}}
+.L-dealcard{background:#fff;border:1px solid #E2DDD2;border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:14px;box-shadow:0 18px 40px -30px rgba(6,22,45,.5)}
+.L-dc-top{display:flex;gap:12px;align-items:center}.L-dc-top small{color:#5A6372;font-size:13px}
+.L-logo{width:42px;height:42px;border-radius:10px;background:#0A1628;color:#E3B341;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.L-chips{display:flex;flex-wrap:wrap;gap:6px}.L-chip{font-size:12px;font-weight:600;padding:3px 8px;border-radius:5px;background:#EEF1F5;color:#4F5B6D}.L-chip-g{background:#0A1628;color:#E3B341}
+.L-terms{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 0;border-block:1px solid #ECE8DF}.L-terms small{display:block;font-size:12px;color:#5A6372}.L-terms b{font-size:18px;font-variant-numeric:tabular-nums}
+.L-prog{display:flex;flex-direction:column;gap:8px}.L-prog-bar{height:8px;border-radius:9px;background:#ECE8DF;overflow:hidden;display:block}.L-prog-bar i{display:block;height:100%;width:var(--to);border-radius:9px;background:linear-gradient(90deg,#0A1628,#2E5E8E 60%,#E3B341);transform-origin:left;animation:Lgrow 2.4s cubic-bezier(.2,.7,.2,1) .6s both}
+@keyframes Lgrow{from{transform:scaleX(.08)}}
+.L-prog-l{display:flex;justify-content:space-between;font-size:13px;color:#2F3846;font-variant-numeric:tabular-nums}.L-prog-l span:first-child{font-weight:600;color:#0A1628}
+.L-fakebtn{display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:8px;background:#0A1628;color:#F2F0EA;font-weight:600;font-size:14px}
+.L-feedw{background:#fff;border:1px solid #E2DDD2;border-radius:10px;padding:14px 14px 0;display:flex;flex-direction:column;min-height:0}
+.L-feedh{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5A6372;padding-bottom:8px}
+.L-feed{height:236px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent,#000 14%,#000 80%,transparent);mask-image:linear-gradient(180deg,transparent,#000 14%,#000 80%,transparent)}
+.L-feed ul{margin:0;padding:0;list-style:none;animation:Lfeed 26s linear infinite}.L-feed:hover ul{animation-play-state:paused}
+.L-feed li{display:flex;gap:10px;align-items:center;padding:10px 2px;border-bottom:1px solid #F0ECE4;font-size:13.5px;color:#2F3846}
+.L-fi{width:30px;height:30px;border-radius:999px;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+@keyframes Lfeed{to{transform:translateY(-50%)}}
+.L-float{position:absolute;padding:8px 12px;border-radius:999px;background:rgba(10,22,40,.86);border:1px solid rgba(255,255,255,.16);color:#F2F0EA;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 14px 30px -10px rgba(0,0,0,.5);backdrop-filter:blur(8px);animation:Lfloat 6s ease-in-out infinite alternate}
+.L-f1{left:6%;top:-18px}.L-f2{right:-28px;top:40px;animation-delay:-2s}.L-f3{right:28%;bottom:24px;animation-delay:-4s;color:#7FD3A8}
+@keyframes Lfloat{from{transform:translateY(-6px)}to{transform:translateY(8px)}}
+.L-mq{position:relative;border-top:1px solid rgba(255,255,255,.08);background:#0A1628;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.L-mq-t{display:flex;width:max-content;animation:Lmq 48s linear infinite}.L-mq:hover .L-mq-t{animation-play-state:paused}
+.L-mq-i{padding:16px 28px;font-size:14px;color:#8793A6;white-space:nowrap;border-right:1px solid rgba(255,255,255,.06)}.L-mq-i b{color:#E7EAF0;margin-right:6px}.L-mq-i em{font-style:normal;color:#E3B341;font-weight:600;margin-left:6px}
+@keyframes Lmq{to{transform:translateX(-50%)}}
+.L-rot i:first-child{}
+@media (prefers-reduced-motion:reduce){.L-rot i:first-child{opacity:1}.L-rot i,.L-feed ul,.L-mq-t,.L-float,.L-glow,.L-shine::after,.L-livedot::before,.L-prog-bar i,.L-in1,.L-in2,.L-in3,.L-in4,.L-in5,h1.L-in2{animation:none!important}}
 @media (prefers-reduced-motion:reduce){.L-fill,.L-rise{animation:none}}
 </style>
 <div id="landing"></div>
@@ -1001,6 +1062,13 @@ function roleBoard(role,title,sub){const all=Object.keys(S.profiles).filter(id=>
 const LTICK='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#1D6B48" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:3px"><path d="M3 8.5l3 3 7-7"/></svg>';
 function lSteps(id,dot,eyebrow,title,body,ticks,cta,steps){return `<div id="L-${id}" class="L-who"><div class="L-who-l"><span class="L-eye"><span class="L-dia" style="background:${dot}"></span>${eyebrow}</span><h3 class="L-h" style="font-size:34px;line-height:1.05;margin:0">${title}</h3><p class="L-p">${body}</p><ul class="L-ticks">${ticks.map(t=>`<li>${LTICK}${t}</li>`).join('')}</ul><button class="L-btn L-dark" data-act="ljoin" data-r="${cta[1]}">${cta[0]}</button></div>
   <div class="L-who-r"><div class="L-steps"><div class="L-sh"><span></span><span>What you do</span><span>What Dealflo does</span><span>Time and cost</span></div><ol>${steps.map((s,i)=>`<li><span class="L-n">0${i+1}</span><span><strong>${s[0]}</strong><span>${s[1]}</span></span><span>${s[2]}</span><span class="L-t">${s[3]}</span></li>`).join('')}</ol></div></div></div>`}
+function feedItems(){const out=[];const name=id=>{const p=P(id);return (p.org&&p.role==='investor'?p.org:p.name)};
+  vals('commits').sort(byAt).slice(0,6).forEach(c=>{const d=S.deals[c.dealId];if(d&&!d.private)out.push([ini(name(c.uid)),`<b>${esc(name(c.uid))}</b> ${c.type==='hard'?'committed':'soft-circled'} <b>${esc(money(c.amount))}</b> to ${esc(d.company)}`,c.type==='hard'?'#1D6B48':'#2E5E8E'])});
+  vals('ndas').sort(byAt).slice(0,4).forEach(n=>{const d=S.deals[n.dealId];if(d&&!d.private)out.push([ini(name(n.uid)),`<b>${esc(name(n.uid))}</b> signed the NDA for ${esc(d.company)}`,'#5A6372'])});
+  vals('deals').filter(d=>d.investorReady&&!d.private).slice(0,3).forEach(d=>out.push(['◆',`<b>${esc(d.company)}</b> earned Investor Ready™`,'#C9A227']));
+  vals('questions').filter(q=>q.answer).slice(0,3).forEach(q=>{const d=S.deals[q.dealId];if(d&&!d.private)out.push(['Q',`Founder of ${esc(d.company)} answered an investor question`,'#7A5B00'])});
+  vals('deals').filter(d=>d.status==='live'&&!d.private).slice(0,3).forEach(d=>out.push(['+',`<b>${esc(d.company)}</b> opened a ${esc(money(d.round))} round`,'#0A1628']));
+  return out.length?out.slice(0,10):[['+','<b>New rounds</b> open every week','#0A1628'],['◆','Every company scored out of 40','#C9A227']]}
 function vLanding(){
   const signed=!!S.me;const live=vals('deals').filter(d=>!d.private&&!d.hidden&&['live','closing','closed'].includes(d.status)).sort((a,b)=>(['live','closing','closed'].indexOf(a.status)-['live','closing','closed'].indexOf(b.status))||byAt(a,b)).slice(0,4);
   const top=live.find(d=>d.status==='live')||live[0];const ts=top?dealStats(top):null;
@@ -1008,17 +1076,32 @@ function vLanding(){
   const closed=vals('deals').filter(d=>!d.private&&['closing','closed'].includes(d.status));
   const join=signed?`<div class="L-card"><h3 class="L-h" style="font-size:26px;margin:0">You're in, ${esc((S.me.name||'').split(' ')[0])}.</h3><p class="L-p" style="color:#2F3846">Your ${esc(ROLES[S.me.role])} workspace is ready.</p><button class="L-btn L-gold" data-act="ldash">Go to your dashboard</button></div>`:`<div class="L-card">${vOnboard(true)}</div>`;
   return `
-  <section class="L-navy"><header class="L-top"><span class="L-brand"><span class="L-dia" style="background:#C9A227"></span><span class="L-h" style="font-size:21px;font-weight:700">Dealflo</span></span>
+  <section class="L-hero2"><div class="L-bg" aria-hidden="true"><span class="L-grid"></span><span class="L-glow L-g1"></span><span class="L-glow L-g2"></span></div>
+  <header class="L-top" style="position:relative"><span class="L-brand"><span class="L-dia" style="background:#C9A227"></span><span class="L-h" style="font-size:20px;font-weight:700">Dealflo</span></span>
   <nav aria-label="Homepage" class="L-nav">${[['founders','Founders'],['investors','Investors'],['dealmakers','Dealmakers'],['product','Product'],['who','How it works']].map(([k,l])=>`<button data-act="lscroll" data-to="${k}">${l}</button>`).join('')}</nav>
-  <span style="display:flex;gap:8px">${signed?`<button class="L-btn L-sm L-light" data-act="ldash">Dashboard</button>`:`<button class="L-btn L-sm L-ghost" data-act="lscroll" data-to="join">Sign in</button><button class="L-btn L-sm L-light" data-act="lscroll" data-to="join">Request access</button>`}</span></header>
-  <div class="L-wrap" style="padding-top:88px;display:flex;flex-direction:column;gap:64px">
-  <div class="L-rise L-hero"><h1 class="L-h L-big">Where private deals get done<span style="color:#C9A227">.</span></h1>
-  <div style="display:flex;flex-direction:column;gap:24px;padding-bottom:8px"><p class="L-p L-lede">Founders get reviewed and written up as an investment memo. Investors see only the deals that pass. Dealmakers bring both and get paid when rounds close.</p>
-  ${signed?`<button class="L-btn L-gold" data-act="ldash" style="align-self:flex-start">Go to your dashboard</button>`:`<form id="fLEmail" class="L-form"><label style="flex:1 1 220px;display:flex"><span class="sr">Work email</span><input name="email" type="email" required placeholder="Work email" class="L-in"></label><button class="L-btn L-gold">Request access</button></form>`}
-  <span class="L-links"><button data-act="ljoin" data-r="founder">I'm raising →</button><button data-act="ljoin" data-r="investor">I'm investing →</button><button data-act="ljoin" data-r="dealmaker">I make introductions →</button></span>
-  <span class="L-mute2">Private beta · onboarding in waves · ${Object.keys(S.profiles).length} members</span></div></div>
-  ${live.length?`<div class="L-rise L-win" style="animation-delay:.15s"><div class="L-winbar"><span aria-hidden="true" style="display:flex;gap:6px"><i></i><i></i><i></i></span><span class="L-k">dealflo.uk / deals</span><span class="L-k" style="margin-left:auto">Live data</span></div><div style="overflow-x:auto"><table class="L-table"><thead><tr><th>Company</th><th>Stage</th><th class="r">Round</th><th class="r">Review</th><th style="width:260px">Committed</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div></div>`:''}
-  </div></section>
+  <span style="display:flex;gap:8px">${signed?`<button class="L-btn L-sm L-light" data-act="ldash">Dashboard →</button>`:`<button class="L-btn L-sm L-ghost" data-act="lscroll" data-to="join">Sign in</button><button class="L-btn L-sm L-light" data-act="lscroll" data-to="join">Get access</button>`}</span></header>
+  <div class="L-wrap L-hc">
+  <button class="L-pill L-in1" data-act="lscroll" data-to="product"><span class="L-pill-new">New</span><span>Every deal comes with an analyst-signed memo</span><span aria-hidden="true">→</span></button>
+  <h1 class="L-h L-big2 L-in2"><span class="L-grad">Where private deals<br>get </span><span class="L-rot" aria-hidden="true"><i>done.</i><i>funded.</i><i>closed.</i></span><span class="sr">done.</span></h1>
+  <p class="L-sub L-in3">The investment platform for UK startups. Founders get reviewed and written up as a memo. Investors only see deals that pass. Dealmakers get paid when rounds close.</p>
+  <div class="L-ctas L-in4">${signed?`<button class="L-btn L-gold L-shine" data-act="ldash">Go to your dashboard →</button><button class="L-btn L-outline" data-act="ldeals">See live deals</button>`:`<form id="fLEmail" class="L-form2"><label style="flex:1 1 230px;display:flex"><span class="sr">Work email</span><input name="email" type="email" required placeholder="you@company.com" class="L-email"></label><button class="L-btn L-gold L-shine">Get early access →</button></form>`}</div>
+  <span class="L-links L-in4" style="justify-content:center"><button data-act="ljoin" data-r="founder">I'm raising</button><span class="L-dot"></span><button data-act="ljoin" data-r="investor">I'm investing</button><span class="L-dot"></span><button data-act="ljoin" data-r="dealmaker">I make introductions</button></span>
+  <div class="L-trust L-in4"><span><b>${Object.keys(S.profiles).length}</b> members in the private beta</span><span><b>${vals('deals').filter(d=>['live','closing'].includes(d.status)&&!d.private).length}</b> live rounds</span><span><b>SEIS / EIS</b> ready</span><span><b>1 SPV</b> per deal</span></div>
+  </div>
+  ${top?`<div class="L-wrap L-stagew L-in5"><div class="L-stage">
+   <div class="L-winbar2"><span aria-hidden="true"><i></i><i></i><i></i></span><span>dealflo.uk/deals/${esc(top.company.toLowerCase().replace(/[^a-z0-9]+/g,'-'))}</span><span class="L-livedot">Live</span></div>
+   <div class="L-sgrid">
+    <div class="L-dealcard"><div class="L-dc-top"><span class="L-logo">${esc(ini(top.company))}</span><span><b>${esc(top.company)}</b><br><small>${esc(top.tagline||top.sector)}</small></span></div>
+     <div class="L-chips">${top.investorReady?'<span class="L-chip L-chip-g">◆ Investor Ready™</span>':''}${top.relief&&top.relief!=='None'?`<span class="L-chip">${esc(top.relief)}</span>`:''}<span class="L-chip">${esc(top.sector)}</span></div>
+     <div class="L-terms"><span><small>Round</small><b>${esc(money(top.round))}</b></span><span><small>Cap</small><b>${top.cap?esc(money(top.cap)):'—'}</b></span><span><small>Score</small><b>${top.score?esc(top.score)+'/40':'—'}</b></span></div>
+     <div class="L-prog"><span class="L-prog-bar"><i style="--to:${Math.min(100,Math.round((ts.hard+ts.soft)/(ts.round||1)*100))}%"></i></span><span class="L-prog-l"><span>${esc(money(ts.hard+ts.soft))} raised</span><span>${Math.min(100,Math.round((ts.hard+ts.soft)/(ts.round||1)*100))}% of ${esc(money(ts.round))}</span></span></div>
+     <span class="L-fakebtn">Commit to the round</span></div>
+    <div class="L-feedw"><span class="L-feedh">Live activity</span><div class="L-feed"><ul>${feedItems().concat(feedItems()).map(x=>`<li><span class="L-fi" style="background:${x[2]}">${esc(x[0])}</span><span>${x[1]}</span></li>`).join('')}</ul></div></div>
+   </div>
+   <span class="L-float L-f1">✓ NDA signed in 28 seconds</span><span class="L-float L-f2">◆ Memo signed off by an analyst</span><span class="L-float L-f3">● Minimum close reached</span>
+  </div></div>`:''}
+  ${live.length?`<div class="L-mq" aria-label="Rounds on Dealflo"><div class="L-mq-t">${[...live,...live,...live,...live].map(d=>{const s=dealStats(d);return `<span class="L-mq-i"><b>${esc(d.company)}</b> ${esc(d.sector)} · ${esc(money(d.round))}${d.relief&&d.relief!=='None'?' · '+esc(d.relief):''} <em>${Math.min(100,Math.round((s.hard+s.soft)/(s.round||1)*100))}%</em></span>`}).join('')}</div></div>`:''}
+  </section>
   <section class="L-white" aria-label="How we work"><dl class="L-wrap L-stats"><div><dt class="L-h">40 points</dt><dd>Every company scored across eight areas before listing</dd></div><div><dt class="L-h">1 analyst</dt><dd>Named, and signs off every memo</dd></div><div><dt class="L-h">1 SPV</dt><dd>Per deal, with a minimum close: below it, no money moves</dd></div><div><dt class="L-h">£0</dt><dd>Success fee for founders. One fixed fee, nothing from the raise</dd></div></dl></section>
   <section id="L-who" class="L-wrap" style="padding-top:112px;padding-bottom:72px"><div class="L-head"><h2 class="L-h L-h2">What you do. What we do.</h2><p class="L-p" style="max-width:420px;color:#2F3846">Whichever side of the deal you're on, here's exactly what's involved, step by step.</p></div>
   ${lSteps('founders','#C9A227','For founders','Raise from investors who have already read your memo.','You bring the company. We make it investor-ready, write it up the way investors want to read it, and run the round with you.',['A score out of 40 and a fix list','An investment memo and listing','One SPV, and no success fee on your raise'],['Start your free check','founder'],[['Apply','Send your deck, financials and a 2-minute founder video.','Free first check: we tell you what\'s missing within 48 hours.','Day 1 · Free'],['Get ready','Fix what we flag and join the review call.','Score you across eight areas, with deck, model and data room feedback.','Days 1–7 · from £495'],['Get listed','Approve your memo and teaser.','Write the memo, get analyst sign-off, line up a lead investor.','Week 2'],['Raise','Answer investor questions and do one live Q&amp;A.','Run the deal room, follow up commitments, close in one SPV.','Until close · £0 success fee']])}
@@ -1115,6 +1198,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-act]
   if(a==='lscroll'){const el=$('L-'+t.dataset.to);el?.scrollIntoView({behavior:'smooth',block:'start'});if(t.dataset.to==='join')setTimeout(()=>$('obName')?.focus(),400);return}
   if(a==='ljoin'){if(S.me){go('home');return}S.preRole=t.dataset.r;const r=document.querySelector(`#fOnboard [name=role][value="${t.dataset.r}"]`);if(r)r.checked=true;$('L-join')?.scrollIntoView({behavior:'smooth'});setTimeout(()=>$('obName')?.focus(),400);return}
   if(a==='ldash'){go('home');return}
+  if(a==='ldeals'){go('deals');return}
   if(a==='lgodeal'){go('deal-'+t.dataset.deal);return}
   if(a==='gohome'){S.dmenu=false;go('welcome');return}
   if(a==='opendoc'){const k=t.dataset.deal+'_'+S.uid;const v=S.views[k]||{dealId:t.dataset.deal,uid:S.uid,n:1,first:iso()};const docs=new Set(v.docs||[]);if(!docs.has(t.dataset.id)){docs.add(t.dataset.id);put('views',k,{...v,docs:[...docs],last:iso()})}return}
