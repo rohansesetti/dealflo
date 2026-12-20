@@ -1,4 +1,4 @@
-// Demo data, used only when the app runs outside Claude (preview mode). Every record is marked sample.
+// Demo data, used only when the app runs outside Claude. Every record is marked sample.
 window.__DF_SEED={
  "profiles": {
   "s-amira": {
@@ -72,14 +72,10 @@ window.__DF_SEED={
   "s-ella": {
    "at": "2026-12-04T09:00:00Z",
    "bio": "",
-   "headline": "Fellow, M&A track",
+   "headline": "Student analyst",
    "location": "London",
    "name": "Ella Brooks",
-   "org": "P36 Fellowship",
-   "progress": [
-    0,
-    1
-   ],
+   "org": "University of Bristol",
    "role": "student",
    "sample": true,
    "sectors": [
@@ -696,19 +692,6 @@ window.__DF_SEED={
    "at": "2026-12-03T10:00:00Z",
    "sample": true,
    "id": "s-r3"
-  },
-  "s-r4": {
-   "uid": "s-kate",
-   "kind": "Case",
-   "title": "Ridgeline: teaser and information memorandum",
-   "desc": "Source documents for the Fellowship case.",
-   "url": "",
-   "audience": [
-    "student"
-   ],
-   "at": "2026-12-04T10:00:00Z",
-   "sample": true,
-   "id": "s-r4"
   },
   "s-r5": {
    "uid": "s-claire",
