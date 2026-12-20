@@ -4,7 +4,7 @@ A working prototype of the Dealflo deal platform: a public homepage, separate wo
 
 ## Try it
 
-Open `index.html` in a browser (or turn on GitHub Pages for this repository). Outside Claude the app runs in **preview mode** with demo data: you can click through everything, but nothing is saved. Every demo record is marked "Sample".
+Open `index.html` in a browser (or turn on GitHub Pages for this repository). Outside Claude the app runs with demo data: you can click through everything, but nothing is saved. Every demo record is marked "Sample".
 
 The live version, with saved data shared between the team, runs as an app inside Claude.
 
@@ -16,14 +16,14 @@ The live version, with saved data shared between the team, runs as an app inside
   - **Investor:** Browse Deals, Shared With Me, Exclusive Deals, Portfolio, Commitments, Investment Companies, Deal Rooms, Leaderboard, Wallet, IP offerings, IP investments, Secondary IP Market, SEIS/EIS Tracker, Certificates, Deal Requests, Investment Thesis.
   - **Investor Relationship Manager (IRM):** Clients, User Management, Contracts, Deals, Pipeline, Deal Rooms, Shared Deals, Private Marketplace, Marketplace Management, Review Queue, Closing Tracker, CRM, Matchmaking, Connections, Touchpoints, Earnings & Commissions, Firm Treasury, Analytics, Reports, Firm Settings, Incoming Requests, IRM Directory.
   - **Advisor:** Applications, Opportunities, Clients, Negotiations, Office Hours, Services & Rates, Invoices, Learning Hub.
-  - **Student (P36 Fellowship):** Programs, Weekly Tasks, Deal Analyses, Mentor Sessions, Achievements, Library, Case Studies.
+  - **Student:** Programs, Deal Analyses, Mentor Sessions, Achievements, Leaderboard, Library, Case Studies.
   - **Dealmaker:** Introductions, Commissions, Playbook.
 - **Everyone:** Marketplace, Videos, News, Social Feed, Messages, Calendar, Public Events, Video Call (Google Meet or Jitsi), Notifications, Support, Leaderboard and Rewards, plus ⌘K search.
 - **Deal room (investor view):** teaser with sourced key terms, one-click NDA, memo, data room with view tracking, Q&A, live Q&A, your position, who's in the room, commit or soft-circle with checks, and a closing checklist.
 
 ## Technical notes
 
-- Single file (`index.html`), plain JavaScript, no build step. `demo-data.js` is only for preview mode.
+- Single file (`index.html`), plain JavaScript, no build step. `demo-data.js` is only used outside Claude.
 - Inside Claude, data is stored in Claude's app database and Google Meet links are created through the connected calendar. A production version on dealflo.uk would swap these for a real database, logins and calendar integration (for example React + Postgres).
 - No money moves in this prototype. Taking investor funds needs the regulated setup (FCA permissions or an authorised partner, client money, KYC/AML).
 
