@@ -5,9 +5,10 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { randomUUID } from 'node:crypto';
 import { requireUser } from '@/lib/auth';
-import { db, nowIso, DEAL_STATUSES, DOC_FOLDERS, RELIEFS, SECTORS, STAGES, INVESTOR_CATEGORIES, PROSPECT_KINDS, PROSPECT_STAGES, type PublicUser, type Role, type Deal, type Commit, type DealRequest, type Prospect } from '@/lib/db';
+import { db, nowIso, DEAL_STATUSES, DOC_FOLDERS, RELIEFS, SECTORS, STAGES, INVESTOR_CATEGORIES, PROSPECT_KINDS, PROSPECT_STAGES, SELF_SERVE_ROLES, AA_STATUSES, READY_AREAS, MEMO_SECTIONS, type PublicUser, type Role, type Deal, type Commit, type DealRequest, type Prospect, type Rec } from '@/lib/db';
 import { FormError, str, num, oneOf, link, day, id, lines } from '@/lib/form';
-import { fitScore, isOpen } from '@/lib/domain';
+import { fitScore, isOpen, visibleTo, READY_PASS } from '@/lib/domain';
+import { MODULE, canEdit, canWrite, embedUrl, type Module } from '@/lib/modules';
 import { COURSES } from '@/lib/courses';
 import { addDays, today } from '@/lib/format';
 import { advanceProspect, alertMatches, markCurrentSeen, prospectId } from '@/lib/pipeline';
@@ -41,7 +42,7 @@ const certified = (u: PublicUser) => u.role === 'irm' || !!u.investorCertifiedAt
 
 /* ---------------- profile ---------------- */
 export const saveProfile = act(null, async (fd, u) => {
-  const fields: Record<string, unknown> = { name: str(fd, 'name', 120, true), org: str(fd, 'org', 160) };
+  const fields: Record<string, unknown> = { name: str(fd, 'name', 120, true), org: str(fd, 'org', 160), bio: str(fd, 'bio', 400) || undefined };
   if (u.role === 'investor') {
     fields.sectors = fd.getAll('sectors').filter((s): s is string => typeof s === 'string' && (SECTORS as readonly string[]).includes(s));
     fields.stages = fd.getAll('stages').filter((s): s is string => typeof s === 'string' && (STAGES as readonly string[]).includes(s));
@@ -252,6 +253,8 @@ export const snoozeTouch = act(['irm'], async (fd, u) => {
 });
 async function sendDealTo(u: PublicUser, d: Deal, investorId: string, text: string, days: number) {
   const at = nowIso();
+  // Sending an invite-only deal invites the investor.
+  if (d.private && !(d.invited ?? []).includes(investorId)) { d.invited = [...(d.invited ?? []), investorId]; await db().patch('deals', d.id, { invited: d.invited }); }
   await db().put('messages', { id: newId(), from: u.id, to: investorId, text: `${text}\n\n/deals/${d.id}`, createdAt: at });
   await db().put('touch', { id: newId(), irmId: u.id, investorId, dealId: d.id, kind: 'Message', note: 'Sent ' + d.company, next: addDays(today(), days), done: false, createdAt: at });
 }
@@ -474,4 +477,191 @@ export const saveTemplate = act(['irm'], async (fd, u) => {
 export const deleteTemplate = act(['irm'], async (fd) => {
   await db().remove('templates', id(fd));
   return 'Template deleted.';
+});
+
+/* ---------------- list-style tools (lib/modules.ts) ---------------- */
+async function parseRecord(fd: FormData, m: Module, u: PublicUser, old: Rec | null): Promise<Rec['data']> {
+  const data: Rec['data'] = { ...(old?.data ?? {}) };
+  for (const f of m.fields) {
+    if (f.teamOnly && u.role !== 'irm') continue;
+    let v: string | number | boolean = '';
+    switch (f.type) {
+      case 'text': v = str(fd, f.k, 300); break;
+      case 'long': v = str(fd, f.k, 5000); break;
+      case 'money': case 'number': v = str(fd, f.k, 30) === '' ? '' : num(fd, f.k, 0, 1e11); break;
+      case 'date': v = day(fd, f.k); break;
+      case 'datetime': { const x = str(fd, f.k, 16); v = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(x) ? x : ''; break; }
+      case 'select': v = f.options!.includes(str(fd, f.k, 100)) ? str(fd, f.k, 100) : ''; break;
+      case 'url': v = link(fd, f.k); break;
+      case 'bool': v = fd.get(f.k) === 'on'; break;
+      case 'deal': { const x = str(fd, f.k, 120); if (x) { const d = await db().get('deals', x); if (!d || !visibleTo(d, u)) throw new FormError('Pick a deal you can see.'); v = d.id; } break; }
+      case 'member': { const x = str(fd, f.k, 120); if (x) { const w = await db().get('users', x); if (!w || (f.roles && !f.roles.includes(w.role))) throw new FormError(`Pick a member for ${f.label.toLowerCase()}.`); v = w.id; } break; }
+    }
+    if (f.req && (v === '' || v === undefined)) throw new FormError(`Add ${f.label.toLowerCase()}.`);
+    data[f.k] = v;
+  }
+  return data;
+}
+const recModule = (fd: FormData) => must(MODULE.get(str(fd, 'module', 40)), 'Unknown tool');
+export const saveRecord = act(null, async (fd, u) => {
+  const m = recModule(fd);
+  const existing = str(fd, 'id', 120);
+  const old = existing ? await db().get('records', existing) : null;
+  if (existing && (!old || old.module !== m.id || !canEdit(old, u))) throw new FormError('You can only change your own entries.');
+  if (!old && !canWrite(m, u)) throw new FormError(`Your account can't add to ${m.title}.`);
+  const data = await parseRecord(fd, m, u, old);
+  const at = nowIso();
+  await db().put('records', { id: old?.id ?? newId(), module: m.id, userId: old?.userId ?? u.id, data, createdAt: old?.createdAt ?? at, updatedAt: at });
+  return old ? 'Saved.' : `${m.noun[0]!.toUpperCase()}${m.noun.slice(1)} added.`;
+});
+export const deleteRecord = act(null, async (fd, u) => {
+  const r = must(await db().get('records', id(fd)));
+  if (!canEdit(r, u)) throw new FormError('You can only delete your own entries.');
+  await db().remove('records', r.id);
+  return 'Deleted.';
+});
+export const bookRecord = act(null, async (fd, u) => {
+  const r = must(await db().get('records', id(fd)));
+  const m = must(MODULE.get(r.module));
+  if (!m.bookable?.includes(u.role) || r.userId === u.id) throw new FormError('You can’t book this.');
+  if (r.data.bookedBy) throw new FormError('Someone has just booked this.');
+  await db().patch('records', r.id, { data: { ...r.data, bookedBy: u.id }, updatedAt: nowIso() });
+  await db().put('messages', { id: newId(), from: u.id, to: r.userId, text: `I've booked your ${m.noun}: ${String(r.data.topic ?? m.title)} (${String(r.data.when ?? '').replace('T', ' ')}).`, createdAt: nowIso() });
+  return 'Booked. The host has been told.';
+});
+export const cancelBooking = act(null, async (fd, u) => {
+  const r = must(await db().get('records', id(fd)));
+  if (r.data.bookedBy !== u.id && !canEdit(r, u)) throw new FormError('Not your booking.');
+  const { bookedBy: _b, ...rest } = r.data;
+  await db().patch('records', r.id, { data: rest, updatedAt: nowIso() });
+  return 'Booking cancelled.';
+});
+
+/* ---------------- deal extras: readiness, tax status, visibility, memo, later rounds ---------------- */
+export const setReadiness = act(['irm'], async (fd, u) => {
+  const d = must(await db().get('deals', id(fd, 'dealId')));
+  const readiness: Record<string, number> = {}, readinessNotes: Record<string, string> = {};
+  for (const a of READY_AREAS) { readiness[a] = num(fd, `s_${a}`, 0, 5); const note = str(fd, `n_${a}`, 300); if (note) readinessNotes[a] = note; }
+  await db().patch('deals', d.id, { readiness, readinessNotes });
+  const total = Object.values(readiness).reduce((x, y) => x + y, 0);
+  await db().put('messages', { id: newId(), from: u.id, to: d.founderId, text: `Your Investor Ready™ score for ${d.company} is ${total}/40.${total >= READY_PASS ? ' You have earned the Investor Ready™ mark.' : ' See your fix list on the deal page.'}`, createdAt: nowIso() });
+  return `Scored ${total}/40.${total >= READY_PASS ? ' Investor Ready™.' : ''}`;
+});
+export const setDealExtras = act(['founder', 'irm'], async (fd, u) => {
+  const d = must(await db().get('deals', id(fd, 'dealId')));
+  if (!owns(d, u)) throw new FormError('Not your deal.');
+  const fields: Partial<Deal> = { video: link(fd, 'video') || undefined };
+  const aa = oneOf(fd, 'aa', AA_STATUSES, d.aa ?? 'Not started');
+  if (aa !== d.aa) Object.assign(fields, { aa, aaUpdatedAt: nowIso() });
+  if (fields.video && !embedUrl(fields.video)) throw new FormError('Use a YouTube, Vimeo or Loom link for the video.');
+  if (u.role === 'irm') Object.assign(fields, { lead: str(fd, 'lead', 120) || undefined, leadAmount: num(fd, 'leadAmount', 0, 1e9) || undefined, private: fd.get('private') === 'on', featured: fd.get('featured') === 'on' });
+  await db().patch('deals', d.id, fields);
+  return 'Saved.';
+});
+export const inviteToDeal = act(['irm'], async (fd, u) => {
+  const d = must(await db().get('deals', id(fd, 'dealId')));
+  const inv = must(await db().get('users', id(fd, 'investorId')));
+  if (inv.role !== 'investor') throw new FormError('Only investors can be invited.');
+  const invited = fd.get('remove') ? (d.invited ?? []).filter((x) => x !== inv.id) : [...new Set([...(d.invited ?? []), inv.id])];
+  await db().patch('deals', d.id, { invited });
+  if (!fd.get('remove')) await db().put('messages', { id: newId(), from: u.id, to: inv.id, text: `You've been invited to a private round: ${d.company}.\n\n/deals/${d.id}`, createdAt: nowIso() });
+  return fd.get('remove') ? `${inv.name} removed.` : `${inv.name} invited and told.`;
+});
+export const recordRound = act(['irm'], async (fd, u) => {
+  const d = must(await db().get('deals', id(fd, 'dealId')));
+  const valuation = num(fd, 'valuation', 1, 1e12), date = day(fd, 'date') || today();
+  const rounds = [...(d.rounds ?? []), { date, valuation, note: str(fd, 'note', 200) }].sort((a, b) => a.date.localeCompare(b.date));
+  await db().patch('deals', d.id, { rounds });
+  const holders = [...new Set((await db().list('commits', { dealId: d.id, type: 'hard' })).map((c) => c.userId))];
+  for (const h of holders) await db().put('messages', { id: newId(), from: u.id, to: h, text: `${d.company} has raised again at a £${valuation.toLocaleString('en-GB')} valuation. Your portfolio value has been updated.`, createdAt: nowIso() });
+  return `Round recorded. ${holders.length} holder${holders.length === 1 ? '' : 's'} told.`;
+});
+export const saveMemo = act(['irm', 'founder'], async (fd, u) => {
+  const d = must(await db().get('deals', id(fd, 'dealId')));
+  if (!owns(d, u)) throw new FormError('Not your deal.');
+  if (u.role === 'founder' && (await db().get('memos', d.id))?.signedAt) throw new FormError('The memo is signed off. Ask the team to change it.');
+  const sections: Record<string, string> = {};
+  for (const k of MEMO_SECTIONS) sections[k] = str(fd, `m_${k}`, 6000);
+  const old = await db().get('memos', d.id);
+  const changed = !old || MEMO_SECTIONS.some((k) => (old.sections[k] ?? '') !== sections[k]);
+  await db().put('memos', { id: d.id, dealId: d.id, sections, analystId: changed ? undefined : old?.analystId, signedAt: changed ? undefined : old?.signedAt, updatedAt: nowIso() });
+  return changed && old?.signedAt ? 'Saved. The memo changed, so it needs signing off again.' : 'Memo saved.';
+});
+export const signMemo = act(['irm'], async (fd, u) => {
+  const m = must(await db().get('memos', id(fd, 'dealId')), 'Write the memo first.');
+  if (MEMO_SECTIONS.some((k) => !(m.sections[k] ?? '').trim())) throw new FormError('Fill in every section before signing off.');
+  await db().patch('memos', m.id, { analystId: u.id, signedAt: nowIso() });
+  return 'Signed off. Investors who signed the NDA can read it.';
+});
+
+/* ---------------- events and deal nights ---------------- */
+export const saveEvent = act(['irm'], async (fd, u) => {
+  const existing = str(fd, 'id', 120);
+  const old = existing ? await db().get('events', existing) : null;
+  if (existing && !old) throw new FormError('Event not found.');
+  const starts = str(fd, 'starts', 16);
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(starts)) throw new FormError('Add a date and time.');
+  const deals = new Set((await db().list('deals')).map((d) => d.id));
+  const ev = { id: old?.id ?? newId(), title: str(fd, 'title', 160, true), starts, place: str(fd, 'place', 200), online: link(fd, 'online'), capacity: num(fd, 'capacity', 0, 10000), about: str(fd, 'about', 4000),
+    dealIds: fd.getAll('dealIds').filter((x): x is string => typeof x === 'string' && deals.has(x)).slice(0, 8), guests: old?.guests ?? [], createdBy: old?.createdBy ?? u.id, createdAt: old?.createdAt ?? nowIso(), followedUp: old?.followedUp };
+  await db().put('events', ev);
+  if (!old) redirect(withMsg(`/events/${ev.id}`, 'ok', 'Event created. Add guests below.'));
+  return 'Saved.';
+});
+export const deleteEvent = act(['irm'], async (fd) => {
+  const ev = must(await db().get('events', id(fd)));
+  for (const r of await db().list('rsvps', { eventId: ev.id })) await db().remove('rsvps', r.id);
+  await db().remove('events', ev.id);
+  redirect(withMsg('/events', 'ok', 'Event deleted.'));
+});
+export const rsvp = act(null, async (fd, u) => {
+  const ev = must(await db().get('events', id(fd)));
+  if (ev.starts < new Date().toISOString().slice(0, 16)) throw new FormError('This event has already started.');
+  const key = `${ev.id}_${u.id}`;
+  if (fd.get('cancel')) { await db().remove('rsvps', key); return 'You are no longer going.'; }
+  const going = (await db().list('rsvps', { eventId: ev.id, status: 'Going' })).length + ev.guests.length;
+  const status = ev.capacity && going >= ev.capacity ? 'Waitlist' : 'Going';
+  if (!(await db().create('rsvps', { id: key, eventId: ev.id, userId: u.id, status, checkedIn: false, createdAt: nowIso() }))) throw new FormError('You have already replied.');
+  return status === 'Going' ? 'You are going. It is in your calendar.' : 'The event is full, so you are on the waitlist.';
+});
+export const addGuest = act(['irm'], async (fd) => {
+  const ev = must(await db().get('events', id(fd)));
+  const email = str(fd, 'email', 254, true).toLowerCase();
+  if (!/^[^\s@<>"]{1,64}@[^\s@<>"]{1,190}\.[a-z]{2,24}$/i.test(email)) throw new FormError('Add a valid email.');
+  if (ev.guests.some((g) => g.email === email)) throw new FormError('Already on the guest list.');
+  const p = await db().get('prospects', prospectId(email));
+  await db().patch('events', ev.id, { guests: [...ev.guests, { email, name: str(fd, 'name', 120) || p?.name || email.split('@')[0]!, checkedIn: false }] });
+  return 'Guest added.';
+});
+export const checkIn = act(['irm'], async (fd) => {
+  const ev = must(await db().get('events', id(fd)));
+  const who = str(fd, 'who', 300, true);
+  if (who.startsWith('u:')) { const r = must(await db().get('rsvps', `${ev.id}_${who.slice(2)}`)); await db().patch('rsvps', r.id, { checkedIn: !r.checkedIn }); }
+  else await db().patch('events', ev.id, { guests: ev.guests.map((g) => (g.email === who.slice(2) ? { ...g, checkedIn: !g.checkedIn } : g)) });
+});
+/** After the night: a follow-up for every member and outreach contact who came. */
+export const followUpEvent = act(['irm'], async (fd, u) => {
+  const ev = must(await db().get('events', id(fd)));
+  if (ev.followedUp) throw new FormError('Follow-ups are already set for this event.');
+  const came = (await db().list('rsvps', { eventId: ev.id })).filter((r) => r.checkedIn);
+  const at = nowIso(), next = addDays(today(), 1);
+  let n = 0;
+  for (const r of came) { const m = await db().get('users', r.userId); if (m?.role === 'investor') { await db().put('touch', { id: newId(), irmId: u.id, investorId: m.id, kind: 'Event', note: `Came to ${ev.title}`, next, done: false, createdAt: at }); n++; } }
+  for (const g of ev.guests.filter((x) => x.checkedIn)) { const p = await db().get('prospects', prospectId(g.email)); if (p) { await db().patch('prospects', p.id, { next, stage: p.stage === 'New' || p.stage === 'Contacted' ? 'Replied' : p.stage, notes: [...p.notes, { by: u.id, text: `Came to ${ev.title}`, at }].slice(-30) }); n++; } }
+  await db().patch('events', ev.id, { followedUp: true });
+  return `${n} follow-up${n === 1 ? '' : 's'} set for tomorrow.`;
+});
+
+/* ---------------- team: member management ---------------- */
+export const manageUser = act(['irm'], async (fd, u) => {
+  const t = must(await db().get('users', id(fd)));
+  if (t.id === u.id) throw new FormError('You can’t change your own account here.');
+  const what = oneOf(fd, 'do', ['suspend', 'restore', 'role', 'irm'] as const);
+  if (what === 'suspend') { if (t.role === 'irm') throw new FormError('Team accounts are managed with TEAM_EMAILS.'); await db().patch('users', t.id, { suspended: true }); for (const s of await db().list('sessions', { userId: t.id })) await db().remove('sessions', s.id); return `${t.name} is suspended and signed out.`; }
+  if (what === 'restore') { await db().patch('users', t.id, { suspended: false }); return `${t.name} can sign in again.`; }
+  if (what === 'irm') { if (t.role !== 'investor') throw new FormError('Only investors have a relationship manager.'); const irm = str(fd, 'irmId', 120); const m = irm ? await db().get('users', irm) : null; if (irm && m?.role !== 'irm') throw new FormError('Pick a team member.'); await db().patch('users', t.id, { irmId: m?.id }); return 'Relationship manager updated.'; }
+  if (t.role === 'irm') throw new FormError('Team accounts are managed with TEAM_EMAILS.');
+  const role = oneOf(fd, 'role', SELF_SERVE_ROLES);
+  await db().patch('users', t.id, { role });
+  return `${t.name} is now a ${role}.`;
 });

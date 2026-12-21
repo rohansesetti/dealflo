@@ -2,6 +2,13 @@
 export interface Course { id: string; title: string; level: string; lessons: [string, string][] }
 
 export const COURSES: Course[] = [
+  { id: 'dealmaker', title: 'Dealmaker playbook', level: 'For dealmakers', lessons: [
+    ['What a good introduction looks like', 'A founder who is raising now, has a deck and a model, and knows the round size. An investor who has written a cheque in the last year.'],
+    ['Qualifying a founder in ten minutes', 'Revenue or real users, a clear use of the money, a reason it works now, and a founder who answers straight.'],
+    ['Qualifying an investor', 'Cheque size, sectors, how they decide, and whether they need SEIS or EIS relief before 5 April.'],
+    ['Making the introduction', 'Use your Dealflo introduction form or your referral link so it is credited to you from day one.'],
+    ['Following through to close', 'Keep both sides warm, flag problems early to the team, and you are paid when the round completes.'],
+  ] },
   { id: 'deck', title: 'Reading a pitch deck', level: 'Start here', lessons: [
     ['The problem and the customer', 'Who has the problem, how badly, and how they solve it today.'],
     ['Market size', 'Bottom-up beats top-down: customers you can reach × the price they will pay.'],

@@ -32,6 +32,7 @@ export default async function Profile({ searchParams }: { searchParams: SP }) {
         <form action={saveProfile} className="form"><Back to="/profile" />
           <label className="f">Name<input name="name" defaultValue={me.name} required maxLength={120} /></label>
           <label className="f">Company or firm<input name="org" defaultValue={me.org} maxLength={160} /></label>
+          <label className="f full">A line about you (shown in the members directory)<textarea name="bio" defaultValue={me.bio ?? ''} maxLength={400} rows={2} /></label>
           {me.role === 'investor' && <>
             <fieldset className="full" style={{ border: 0, padding: 0, margin: 0 }}><legend className="k">Sectors you invest in</legend><div className="row">{SECTORS.map((s) => <label key={s} className="check"><input type="checkbox" name="sectors" value={s} defaultChecked={me.sectors?.includes(s)} /><span>{s}</span></label>)}</div></fieldset>
             <fieldset className="full" style={{ border: 0, padding: 0, margin: 0 }}><legend className="k">Stages</legend><div className="row">{STAGES.map((s) => <label key={s} className="check"><input type="checkbox" name="stages" value={s} defaultChecked={me.stages?.includes(s)} /><span>{s}</span></label>)}</div></fieldset>

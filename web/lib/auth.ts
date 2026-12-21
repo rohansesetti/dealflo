@@ -60,7 +60,7 @@ export const currentUser = cache(async (): Promise<PublicUser | null> => {
     return null;
   }
   const u = await db().get('users', s.userId);
-  return u ? publicUser(u) : null;
+  return u && !u.suspended ? publicUser(u) : null;
 });
 
 /** Sends visitors to log in, and members without the right role to their dashboard. */

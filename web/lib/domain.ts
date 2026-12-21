@@ -18,7 +18,21 @@ export interface Snap {
 }
 
 export const isOpen = (d: Deal) => d.status === 'live' || d.status === 'closing';
-export const visibleTo = (d: Deal, u: PublicUser) => u.role === 'irm' || d.founderId === u.id || ['live', 'closing', 'closed'].includes(d.status);
+/** Who can see a deal. Invite-only deals are hidden from everyone but invited investors, the founder and the team. */
+export const visibleTo = (d: Deal, u: Pick<PublicUser, 'id' | 'role'>) => u.role === 'irm' || d.founderId === u.id || (['live', 'closing', 'closed'].includes(d.status) && (!d.private || (d.invited ?? []).includes(u.id)));
+
+/** Investor Ready™: eight areas, five points each. A deal that scores this much or more has earned the mark. */
+export const READY_PASS = 28;
+export const readyScore = (d: Pick<Deal, 'readiness'>): number | null => (d.readiness && Object.keys(d.readiness).length ? Object.values(d.readiness).reduce((a, n) => a + (Number(n) || 0), 0) : null);
+
+/** Value of a holding: a manual mark wins; otherwise the latest later round re-prices it (post-money to post-money). */
+export function holdingValue(c: Commit, d?: Deal): { value: number; source: 'mark' | 'round' | 'cost' } {
+  if (c.mark) return { value: c.mark.value, source: 'mark' };
+  const last = d?.rounds?.filter((r) => r.date >= c.createdAt.slice(0, 10)).sort((a, b) => a.date.localeCompare(b.date)).pop();
+  const entry = d ? d.valuation + d.round : 0;
+  if (last && entry) return { value: (c.amount * last.valuation) / entry, source: 'round' };
+  return { value: c.amount, source: 'cost' };
+}
 
 export function dealStats(d: Deal, commits: Commit[]) {
   let hard = +d.preCommitted || 0, soft = 0, n = 0;
@@ -97,7 +111,7 @@ export function todos(s: Snap): Todo[] {
     }
     if (!(me.sectors ?? []).length) add({ id: 'thesis', text: 'Set your investment thesis', sub: 'We use it to match you to deals.', href: '/profile' });
     const signed = new Set(s.ndas.filter((n) => n.userId === me.id).map((n) => n.dealId));
-    if (me.investorCertifiedAt) s.deals.filter((d) => d.status === 'live' && !signed.has(d.id) && fitScore(me, d).score >= 60 && !(me.declined ?? []).includes(d.id)).slice(0, 3)
+    if (me.investorCertifiedAt) s.deals.filter((d) => d.status === 'live' && visibleTo(d, me) && !signed.has(d.id) && fitScore(me, d).score >= 60 && !(me.declined ?? []).includes(d.id)).slice(0, 3)
       .forEach((d) => add({ id: 'match-' + d.id, text: `New match: ${d.company}`, sub: `${d.sector} · ${d.stage} · ${money(d.round)}`, href: `/deals/${d.id}` }));
   }
   if (me.role === 'irm') {

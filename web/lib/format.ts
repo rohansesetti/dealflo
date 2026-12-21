@@ -33,3 +33,5 @@ export const taxYear = (iso: string): string => {
 };
 export const initials = (s: string): string => s.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('');
 export const nowYear = (): string => taxYear(new Date().toISOString());
+/** A local date-time from a form ("2027-03-04T18:30") as "Thu 4 Mar, 18:30". */
+export const fmtWhen = (v?: string): string => (v ? new Date(v + ':00Z').toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) : '—');

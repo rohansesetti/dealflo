@@ -8,12 +8,12 @@ import { Back, Bars, Card, Flash, Hidden, Stats } from '@/components/ui';
 import { addTask, deleteTask, dismissTodo, toggleTask } from '../actions';
 
 const QUICK: Record<Role, [string, string][]> = {
-  founder: [['New deal', '/my-deals'], ['Messages', '/messages'], ['Support', '/support']],
-  investor: [['Browse deals', '/deals'], ['Deal requests', '/requests'], ['Portfolio', '/portfolio'], ['Tax relief', '/relief'], ['Saved deals', '/saved']],
-  irm: [['Outreach', '/outreach'], ['Applications', '/team'], ['Matchmaking', '/matching'], ['CRM', '/crm'], ['Reports', '/reports']],
-  dealmaker: [['New introduction', '/intros'], ['Messages', '/messages']],
-  advisor: [['Messages', '/messages'], ['Support', '/support']],
-  student: [['Courses', '/courses'], ['Support', '/support']],
+  founder: [['New deal', '/my-deals'], ['Investor Ready™', '/ready'], ['Treasury', '/t/treasury'], ['Cap table', '/t/captable'], ['Messages', '/messages'], ['Support', '/support']],
+  investor: [['Browse deals', '/deals'], ['Deal requests', '/requests'], ['Events', '/events'], ['Portfolio', '/portfolio'], ['Tax relief', '/relief'], ['Saved deals', '/saved']],
+  irm: [['Outreach', '/outreach'], ['Pipeline', '/pipeline'], ['Applications', '/team'], ['Matchmaking', '/matching'], ['CRM', '/crm'], ['Reports', '/reports']],
+  dealmaker: [['New introduction', '/intros'], ['Invite and earn', '/invite'], ['Playbook', '/courses'], ['Messages', '/messages']],
+  advisor: [['My clients', '/t/clients'], ['Services', '/t/services'], ['Invoices', '/t/invoices'], ['Messages', '/messages'], ['Support', '/support']],
+  student: [['Courses', '/courses'], ['Deal analyses', '/t/analyses'], ['Mentors', '/t/mentors'], ['Support', '/support']],
 };
 
 export default async function Dashboard({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

@@ -14,7 +14,7 @@ export default async function Courses({ searchParams }: { searchParams: SP }) {
       <Flash sp={sp} />
       <div className="grid">{COURSES.map((k) => { const done = c[k.id] ?? [], p = (done.length / k.lessons.length) * 100; return (
         <article key={k.id} className="card col">
-          <div className="row between"><Chip tone={p === 100 ? 'ok' : 'gold'}>{p === 100 ? '✓ Completed' : k.level}</Chip><span className="note">{done.length}/{k.lessons.length} lessons</span></div>
+          <div className="row between"><Chip tone={p === 100 ? 'ok' : 'gold'}>{p === 100 ? '✓ Completed' : k.level}</Chip>{p === 100 && <a className="btn xs o" href={`/certificate?c=${k.id}`}>Certificate</a>}<span className="note">{done.length}/{k.lessons.length} lessons</span></div>
           <h2 className="s">{k.title}</h2><Meter value={p} />
           <details open={done.length > 0 && p < 100}><summary className="btn sm o" style={{ alignSelf: 'flex-start' }}>{done.length ? (p === 100 ? 'Review' : 'Continue') : 'Start course'}</summary>
             <ol style={{ listStyle: 'none', margin: '10px 0 0', padding: 0 }}>{k.lessons.map(([t, d], i) => (

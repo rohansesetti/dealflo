@@ -8,7 +8,7 @@ const words = (s: string) => s.toLowerCase().split(/[,;\n]+/).map((w) => w.trim(
 /** Whether a deal fits a request, and the reasons it does. Only open deals ever fit. */
 export function requestFit(r: DealRequest, d: Deal): { fits: boolean; why: string[] } {
   const why: string[] = [];
-  if (!isOpen(d)) return { fits: false, why };
+  if (!isOpen(d) || (d.private && !(d.invited ?? []).includes(r.userId))) return { fits: false, why };
   if (r.sectors.length) { if (!r.sectors.includes(d.sector)) return { fits: false, why }; why.push(d.sector); }
   if (r.stages.length) { if (!r.stages.includes(d.stage)) return { fits: false, why }; why.push(d.stage); }
   if (r.relief !== 'Any') { if (d.relief !== r.relief && d.relief !== 'SEIS/EIS') return { fits: false, why }; why.push(r.relief); }

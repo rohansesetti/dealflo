@@ -24,12 +24,23 @@ Before deploying, run `npm run typecheck` and `npm run build`.
 
 | Role | Can do |
 |---|---|
-| Investor | Confirm investor status, browse the marketplace, sign NDAs, open data rooms, ask questions, soft-circle or commit, save and compare deals with private notes, track portfolio values, SEIS/EIS tracker and calculator with carry-back, deal requests with alerts when a matching deal goes live |
-| Founder | Create a deal (draft or submit for review), data room, answer questions, send updates to NDA signers, see investor engagement |
-| Team (IRM) | Everything on every deal: approve and publish, investor outreach (CSV/LinkedIn import, email templates, follow-ups, progress to 500), investor demand from deal requests, closing tracker (funds and certificates), homepage applications, matchmaking, CRM agenda and commission, introductions and payouts, reports with CSV, support desk |
-| Dealmaker | Make introductions, track them, request payouts |
-| Student | Courses with lesson tracking |
-| Advisor | Dashboard, messages and support (more tools to port) |
+| Investor | Marketplace (featured and invite-only deals), deal requests with alerts, NDAs and data rooms, analyst memos, commit and track SPV share, portfolio (re-valued by later rounds), SEIS/EIS tracker and calculator, secondary market, IP royalty offerings and investments |
+| Founder | Deals with Investor Ready™ score and fix list, advance assurance status, pitch video, memo drafting, updates and engagement; treasury (burn and runway), financials, cap table with post-round view; IP assets, royalty offerings and payments; find advisors, opportunities, negotiations, invoices |
+| Team (IRM) | Everything on every deal, including:<br>• scoring readiness and signing off memos<br>• invite-only deals and invites<br>• later rounds<br>• pipeline and tax-year-end board<br>• outreach<br>• investor demand<br>• matchmaking and CRM<br>• events with guest lists, check-in and follow-ups<br>• member management (roles, suspension, relationship managers)<br>• contracts and connections<br>• grading student analyses<br>• reports |
+| Dealmaker | Introductions and payouts, referral link, dealmaker playbook with certificate |
+| Advisor | Clients, services and rates, office hours, invoices, negotiations, opportunities, referral link |
+| Student | Courses with certificates, graded deal analyses, mentor sessions, case studies, library |
+
+Everyone also gets:
+* feed;
+* events;
+* members directory;
+* companies;
+* videos, news and library;
+* calendar;
+* notifications;
+* video calls;
+* rewards and leaderboards.
 
 Every role gets a dashboard with these:
 - a to-do list built from their own data
@@ -77,15 +88,10 @@ Set `NEXT_PUBLIC_SITE_URL` so the `{calculator}` link points at the live site.
 * **Database.** Add an adapter that implements `DocStore` (see `db/schema.sql`: one JSON table works to start). The `memory` store refuses to run in production.
 * **Email.** Add email sending for: confirmations, password reset, new messages, booked calls and deal-request alerts (alerts are in-app only for now).
 * **Rate limits.** Move them to a shared store once you run more than one server.
-* **Not ported yet.**
-  * company treasury and spending
-  * cap table
-  * IP royalties
-  * wallet and deposits
-  * calls, events and videos
-  * social feed and rewards
-  * advisor engagements and invoices
-  * student deal analyses
+* **Still to do.**
+  * **Wallet, deposits and withdrawals.** These wait for the payments provider. Commitments say "the team will send payment details" until then.
+  * **AI drafting of the investment memo from a deck.** This needs an AI service key. Memos are drafted from the deal's own fields for now, and the analyst edits them.
+  * **Compliance review.** Have your compliance adviser review the secondary market, events and public calculator wording before launch: they are financial promotions.
 
 ## Code map
 
@@ -101,6 +107,9 @@ Set `NEXT_PUBLIC_SITE_URL` so the `{calculator}` link points at the live site.
 | `lib/tax.ts`, `components/TaxCalculator.tsx`, `app/tax-relief` | SEIS/EIS calculator |
 | `lib/requests.ts`, `lib/pipeline.ts` | Deal-request matching, alerts, outreach stage changes |
 | `lib/outreach.ts`, `app/api/outreach` | Contact import, templates, outreach CSV |
+| `lib/modules.ts`, `app/(platform)/t/[module]` | The list-style tools. Each is a config of fields, roles and visibility, served by one page and one set of actions. To add a tool, add a config. |
+| `lib/points.ts` | Points, badges, tiers and referral codes |
+| `components/DealExtras.tsx`, `app/(platform)/memo` | Investor Ready™ scoring, advance assurance, invites, later rounds, investment memo |
 
 ## Private deal data
 

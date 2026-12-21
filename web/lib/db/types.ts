@@ -12,6 +12,9 @@ export const STAGES = ['Pre-seed', 'Seed', 'Series A', 'Growth'] as const;
 export const RELIEFS = ['SEIS', 'EIS', 'SEIS/EIS', 'None'] as const;
 export const DEAL_STATUSES = ['draft', 'review', 'live', 'closing', 'closed'] as const;
 export const DOC_FOLDERS = ['Pitch', 'Financials', 'Legal', 'Team', 'Product', 'Other'] as const;
+export const AA_STATUSES = ['Not started', 'Applied', 'Approved', 'Not needed'] as const;
+export const READY_AREAS = ['Team', 'Market', 'Product', 'Traction', 'Financials', 'Legal', 'Round terms', 'Data room'] as const;
+export const MEMO_SECTIONS = ['Summary', 'Problem and market', 'Product', 'Traction', 'Team', 'Round terms', 'Risks', 'Recommendation'] as const;
 export const INVESTOR_CATEGORIES = ['High net worth', 'Sophisticated', 'Restricted'] as const;
 
 export interface User {
@@ -35,6 +38,11 @@ export interface User {
   commissionPct?: number;
   /** the IRM who looks after this investor */
   irmId?: string;
+  /** who invited them, by referral code */
+  referredBy?: string;
+  /** team can suspend an account; suspended members can't sign in */
+  suspended?: boolean;
+  bio?: string;
 }
 export type PublicUser = Omit<User, 'passwordHash'>;
 
@@ -65,6 +73,22 @@ export interface Deal {
   contactName?: string;
   website?: string;
   createdAt: string;
+  /** Investor Ready™: 0–5 per area, set by the team, with a note on what to fix */
+  readiness?: Record<string, number>;
+  readinessNotes?: Record<string, string>;
+  /** HMRC advance assurance for SEIS/EIS */
+  aa?: (typeof AA_STATUSES)[number];
+  aaUpdatedAt?: string;
+  lead?: string;
+  leadAmount?: number;
+  /** invite-only: only invited investors, the founder and the team can see it */
+  private?: boolean;
+  invited?: string[];
+  featured?: boolean;
+  /** pitch video (YouTube, Vimeo or Loom link) */
+  video?: string;
+  /** later rounds, used to value holdings */
+  rounds?: { date: string; valuation: number; note: string }[];
 }
 export interface DealDoc { id: string; dealId: string; name: string; folder: string; url: string; createdAt: string }
 export interface Nda { id: string; dealId: string; userId: string; createdAt: string }
@@ -109,7 +133,7 @@ export interface Alert { id: string; userId: string; requestId: string; dealId: 
 
 export const PROSPECT_STAGES = ['New', 'Contacted', 'Replied', 'Call booked', 'Signed up', 'Invested', 'Not now'] as const;
 export type ProspectStage = (typeof PROSPECT_STAGES)[number];
-export const PROSPECT_KINDS = ['Angel', 'Exited founder', 'Family office', 'Wealth manager', 'Accountant', 'VC fund', 'Other'] as const;
+export const PROSPECT_KINDS = ['Angel', 'Exited founder', 'Family office', 'Wealth manager', 'Accountant', 'VC fund', 'Founder', 'Other'] as const;
 /** Someone the team is reaching out to who isn't a member yet. Id is derived from the email, so imports never duplicate. */
 export interface Prospect {
   id: string; email: string; name: string; firm: string; title: string; phone: string; linkedin: string;
@@ -123,11 +147,21 @@ export interface Prospect {
 }
 export interface Template { id: string; name: string; subject: string; body: string; createdBy: string; createdAt: string }
 
+/** A row in one of the list-style tools (treasury, IP, invoices, analyses...). The module config in lib/modules.ts says who sees it. */
+export interface Rec { id: string; module: string; userId: string; data: Record<string, string | number | boolean>; createdAt: string; updatedAt: string }
+export interface Memo { id: string; dealId: string; sections: Record<string, string>; analystId?: string; signedAt?: string; updatedAt: string }
+export interface DealEvent {
+  id: string; title: string; starts: string; place: string; online: string; capacity: number; about: string; dealIds: string[];
+  guests: { email: string; name: string; checkedIn: boolean }[]; createdBy: string; createdAt: string; followedUp?: boolean;
+}
+export interface Rsvp { id: string; eventId: string; userId: string; status: 'Going' | 'Waitlist'; checkedIn: boolean; createdAt: string }
+
 export interface Collections {
   users: User; sessions: Session; emails: EmailIndex;
   deals: Deal; docs: DealDoc; ndas: Nda; commits: Commit; views: DealView; questions: Question; saved: Saved;
   notes: Note; tasks: Task; updates: DealUpdate; messages: Message; touch: Touch; tickets: Ticket; intros: Intro;
   requests: DealRequest; alerts: Alert; prospects: Prospect; templates: Template;
+  records: Rec; memos: Memo; events: DealEvent; rsvps: Rsvp;
 }
 export type Col = keyof Collections;
 export type Row<K extends Col> = Collections[K];

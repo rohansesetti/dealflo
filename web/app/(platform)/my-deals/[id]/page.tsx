@@ -6,6 +6,7 @@ import { dealStats, heat } from '@/lib/domain';
 import { ago, gbp, money } from '@/lib/format';
 import { usersById } from '@/lib/data';
 import { DealForm } from '@/components/DealForm';
+import { DealExtras } from '@/components/DealExtras';
 import { STATUS_LABEL, statusTone } from '@/components/DealCard';
 import { Back, Card, Chip, Flash, Hidden, Meter, PageHeader, Stats, Table } from '@/components/ui';
 import { addDoc, answerQuestion, removeDoc, sendUpdate, setClosingStep } from '../../actions';
@@ -35,6 +36,7 @@ export default async function ManageDeal({ params, searchParams }: P) {
       <PageHeader title={d.company} sub={d.tagline}><Chip tone={statusTone(d.status)}>{STATUS_LABEL[d.status]}</Chip><Link className="btn sm o" href={`/deals/${d.id}`}>View as investor</Link></PageHeader>
       <Flash sp={sp} />
       <Stats items={[['Committed', money(st.hard), 'ok'], ['Soft-circled', money(st.soft)], ['Of round', `${Math.round(st.pct)}%`], ['NDAs signed', String(ndas.length)], ['Open questions', String(open.length), open.length ? 'bad' : '']]} />
+      <DealExtras d={d} me={me} investors={[...users.values()].filter((u) => u.role === 'investor')} />
       <Card title="Investor engagement" id="engagement" aside={<span className="note">Who is warming up, so you know who to follow up</span>}>
         <Table head={['Investor', 'Interest', '#Views', '#Docs opened', '#Questions', 'Commitment', 'Last active', '']} empty="No investor activity yet." rows={eng.map((x) => [
           <span key="n"><b>{nm(x.uid)}</b><br /><span className="note">{users.get(x.uid)?.org}</span></span>,

@@ -7,6 +7,7 @@ import { dummyPasswordHash, endSession, hashPassword, startSession, teamEmails, 
 import { clientIp, rateLimited } from '@/lib/security';
 import { str } from '@/lib/form';
 import { advanceProspect } from '@/lib/pipeline';
+import { refCode } from '@/lib/points';
 
 const EMAIL_RE = /^[^\s@<>"]{1,64}@[^\s@<>"]{1,190}\.[a-z]{2,24}$/i;
 const back = (path: string, msg: string) => redirect(`${path}?error=${encodeURIComponent(msg)}`);
@@ -23,7 +24,9 @@ export async function signup(fd: FormData): Promise<void> {
   const role: Role = teamEmails().has(email) ? 'irm' : (SELF_SERVE_ROLES as readonly string[]).includes(wanted) ? (wanted as Role) : 'investor';
   const userId = randomUUID();
   if (!(await db().create('emails', { id: email, userId }))) back('/signup', 'That email already has an account. Log in instead.');
-  await db().put('users', { id: userId, email, name, role, org: str(fd, 'org', 160), passwordHash: await hashPassword(password), createdAt: nowIso() });
+  const ref = str(fd, 'ref', 20);
+  const referrer = /^r[a-z0-9]{4,12}$/.test(ref) ? (await db().list('users')).find((x) => refCode(x.id) === ref) : undefined;
+  await db().put('users', { id: userId, email, name, role, org: str(fd, 'org', 160), passwordHash: await hashPassword(password), createdAt: nowIso(), referredBy: referrer?.id });
   await advanceProspect(email, 'Signed up', userId);
   await startSession(userId);
   redirect('/dashboard');
@@ -38,6 +41,7 @@ export async function login(fd: FormData): Promise<void> {
   // Same work whether or not the account exists, so timing doesn't reveal who has one.
   const ok = await verifyPassword(password, user?.passwordHash ?? (await dummyPasswordHash()));
   if (!user || !ok) back('/login', 'Email or password is wrong.');
+  if (user!.suspended) back('/login', 'This account is suspended. Contact the Dealflo team.');
   await startSession(user!.id);
   redirect('/dashboard');
 }

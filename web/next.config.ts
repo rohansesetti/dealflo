@@ -10,6 +10,8 @@ const csp = [
   "img-src 'self' data:",
   "font-src 'self'",
   "connect-src 'self'",
+  // Pitch videos only: YouTube (no-cookie), Vimeo and Loom players.
+  "frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://www.loom.com",
   "frame-ancestors 'none'",
   "form-action 'self'",
   "base-uri 'self'",

@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireUser } from '@/lib/auth';
 import { db, nowIso, DOC_FOLDERS } from '@/lib/db';
-import { dealStats, equityPct, isOpen, reliefRate, visibleTo } from '@/lib/domain';
+import { dealStats, equityPct, isOpen, readyScore, READY_PASS, reliefRate, visibleTo } from '@/lib/domain';
+import { embedUrl } from '@/lib/modules';
 import { ago, fmtDay, gbp, money, pct } from '@/lib/format';
 import { STATUS_LABEL, statusTone } from '@/components/DealCard';
 import { Back, Card, Chip, Flash, Hidden, Meter, PageHeader, Stats } from '@/components/ui';
@@ -18,9 +19,9 @@ export default async function DealPage({ params, searchParams }: P) {
   if (me.role === 'investor' && !me.investorCertifiedAt) return (<><PageHeader title={d.company} /><div className="card col"><b>Confirm your investor status to see this deal.</b><Link className="btn g" href="/profile" style={{ alignSelf: 'flex-start' }}>Confirm my status</Link></div></>);
   const here = `/deals/${d.id}`;
   const owner = me.role === 'irm' || d.founderId === me.id;
-  const [commits, docs, questions, updates, nda, saved] = await Promise.all([
+  const [commits, docs, questions, updates, nda, saved, memo] = await Promise.all([
     db().list('commits', { dealId: d.id }), db().list('docs', { dealId: d.id }), db().list('questions', { dealId: d.id }), db().list('updates', { dealId: d.id }),
-    db().get('ndas', `${d.id}_${me.id}`), db().get('saved', `${me.id}_${d.id}`),
+    db().get('ndas', `${d.id}_${me.id}`), db().get('saved', `${me.id}_${d.id}`), db().get('memos', d.id),
   ]);
   if (!owner) { // log the visit
     const key = `${d.id}_${me.id}`, v = await db().get('views', key), at = nowIso();
@@ -37,11 +38,14 @@ export default async function DealPage({ params, searchParams }: P) {
         {me.role === 'investor' && <form action={toggleSave}><Back to={here} /><Hidden name="dealId" value={d.id} /><button className="btn sm o">{saved ? '★ Saved' : '☆ Save'}</button></form>}
         {owner && <Link className="btn sm o" href={`/my-deals/${d.id}`}>Manage deal</Link>}
       </PageHeader>
-      <div className="row"><Chip tone={statusTone(d.status)}>{STATUS_LABEL[d.status]}</Chip><Chip tone="blue">{d.sector}</Chip><Chip>{d.stage}</Chip>{d.relief !== 'None' && <Chip tone="gold">{d.relief}</Chip>}</div>
+      <div className="row"><Chip tone={statusTone(d.status)}>{STATUS_LABEL[d.status]}</Chip><Chip tone="blue">{d.sector}</Chip><Chip>{d.stage}</Chip>{d.relief !== 'None' && <Chip tone="gold">{d.relief}</Chip>}{d.relief !== 'None' && d.aa && <Chip tone={d.aa === 'Approved' ? 'ok' : ''}>Advance assurance: {d.aa}</Chip>}{readyScore(d) !== null && <Chip tone={readyScore(d)! >= READY_PASS ? 'gold' : ''}>{readyScore(d)! >= READY_PASS ? '◆ Investor Ready™ ' : 'Readiness '}{readyScore(d)}/40</Chip>}{d.private && <Chip tone="ink">Invite only</Chip>}</div>
       <Flash sp={sp} />
       <Stats items={[['Raising', money(d.round)], ['Valuation', d.valuation ? money(d.valuation) : '—'], ['Equity offered', d.valuation ? pct(equityPct(d)) : '—'], ['Minimum ticket', d.minTicket ? money(d.minTicket) : '—'], ['Round closes', d.closes ? fmtDay(d.closes) : '—']]} />
       <div className="split">
         <div className="col">
+          {d.video && embedUrl(d.video) && <Card title="Founder pitch"><div className="video"><iframe src={embedUrl(d.video)} title={`${d.company} pitch video`} loading="lazy" allow="fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></div></Card>}
+          {memo && (open ? <Card title="Investment memo" aside={memo.signedAt ? <Chip tone="ok">Signed off {fmtDay(memo.signedAt)}</Chip> : <Chip>Draft</Chip>}><p className="note" style={{ margin: 0 }}>{(memo.sections.Summary ?? '').slice(0, 240)}{(memo.sections.Summary ?? '').length > 240 ? '…' : ''}</p><Link className="btn sm o" href={`/memo/${d.id}`} style={{ alignSelf: 'flex-start' }}>Read the memo</Link></Card>
+            : <Card title="Investment memo"><p className="note" style={{ margin: 0 }}>Sign the NDA to read the analyst memo.</p></Card>)}
           <Card title="Overview">
             <div className="prose">{d.teaser.split('\n').filter(Boolean).map((p, i) => <p key={i}>{p}</p>)}</div>
             {d.highlights.length > 0 && <><span className="k">Highlights</span><ul className="prose">{d.highlights.map((h) => <li key={h}>{h}</li>)}</ul></>}
@@ -72,6 +76,9 @@ export default async function DealPage({ params, searchParams }: P) {
             <Meter value={st.pct} gold />
             <div className="row between"><span>Committed</span><b>{gbp(st.hard)}</b></div>
             <div className="row between"><span>Soft-circled</span><b>{gbp(st.soft)}</b></div>
+            <div className="row between"><span>Investors in</span><b>{st.n}</b></div>
+            {d.lead && <div className="row between"><span>Lead investor</span><b>{d.lead}{d.leadAmount ? ` · ${money(d.leadAmount)}` : ''}</b></div>}
+            {mine?.type === 'hard' && (() => { const spv = commits.filter((c) => c.type === 'hard').reduce((a, c) => a + c.amount, 0); return spv ? <p className="note" style={{ margin: 0 }}>Your share of the Dealflo SPV: <b>{pct((mine.amount / spv) * 100)}</b>{d.valuation ? <>, about <b>{pct((mine.amount / (d.valuation + d.round)) * 100, 2)}</b> of the company after the round</> : null}.</p> : null; })()}
             {d.preCommitted > 0 && <p className="note" style={{ margin: 0 }}>Includes {money(d.preCommitted)} the company reports as committed outside Dealflo.</p>}
             {d.minClose > 0 && <p className="note" style={{ margin: 0 }}>Minimum close {money(d.minClose)}: below it, no investor money moves.</p>}
             {me.role === 'investor' && open && isOpen(d) && !mine?.funds && (

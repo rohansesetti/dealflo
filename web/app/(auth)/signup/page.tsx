@@ -15,6 +15,7 @@ export default async function Signup({ searchParams }: { searchParams: Promise<R
       <h1>Create your account</h1>
       <Flash sp={sp} />
       <form action={signup} className="form" style={{ gridTemplateColumns: '1fr' }}>
+        {typeof sp.ref === 'string' && /^r[a-z0-9]{4,12}$/.test(sp.ref) && <input type="hidden" name="ref" value={sp.ref} />}
         <fieldset className="roles"><legend className="k" style={{ marginBottom: 8 }}>I am</legend>
           {ROLES.map(([v, l], i) => <label key={v}><input type="radio" name="role" value={v} defaultChecked={i === 0} /><span>{l}</span></label>)}
         </fieldset>

@@ -28,7 +28,7 @@ export default async function Outreach({ searchParams }: { searchParams: SP }) {
   const t0 = today();
 
   const count = (pred: (x: Prospect) => boolean) => all.filter(pred).length;
-  const spoken = count((x) => SPOKEN.includes(x.stage));
+  const spoken = count((x) => SPOKEN.includes(x.stage) && x.kind !== 'Founder');
   const due = all.filter((x) => OPEN.includes(x.stage) && x.next && x.next <= t0 && (!x.ownerId || x.ownerId === me.id)).sort((a, b) => (a.next ?? '').localeCompare(b.next ?? ''));
   const list = all.filter((x) => (!stage || x.stage === stage) && (!kind || x.kind === kind) && (owner === 'all' || (owner === 'me' ? x.ownerId === me.id : !x.ownerId))
     && (!q || `${x.name} ${x.email} ${x.firm} ${x.tags.join(' ')} ${x.source}`.toLowerCase().includes(q)))
@@ -54,7 +54,7 @@ export default async function Outreach({ searchParams }: { searchParams: SP }) {
       </PageHeader>
       <Flash sp={sp} />
       <Stats items={[['Contacts', all.length], ['Emailed', count((x) => x.sent > 0)], ['Spoken to', `${spoken} of ${OUTREACH_TARGET}`, spoken >= OUTREACH_TARGET ? 'ok' : 'gold'], ['Calls booked', count((x) => x.stage === 'Call booked')], ['Signed up', count((x) => x.stage === 'Signed up' || x.stage === 'Invested'), 'ok'], ['Follow-ups due', due.length, due.length ? 'bad' : '']]} />
-      <Card title={`Progress to ${OUTREACH_TARGET} investors spoken to`} aside={<span className="note">Replied, booked a call, signed up or invested</span>}><Meter value={(spoken / OUTREACH_TARGET) * 100} gold /></Card>
+      <Card title={`Progress to ${OUTREACH_TARGET} investors spoken to`} aside={<span className="note">Replied, booked a call, signed up or invested (founder leads not counted)</span>}><Meter value={(spoken / OUTREACH_TARGET) * 100} gold /></Card>
 
       <div className="split">
         <Card title="Follow-ups due today" aside={<span className="note">Yours and unassigned</span>}>

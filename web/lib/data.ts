@@ -4,6 +4,7 @@ import { store } from './store';
 import type { Snap } from './domain';
 import { today } from './format';
 import { OPEN } from './outreach';
+import type { Activity } from './points';
 
 const pub = (u: User): PublicUser => { const { passwordHash: _omit, ...rest } = u; return rest; };
 
@@ -27,4 +28,11 @@ export async function snapshot(me: PublicUser): Promise<Snap> {
 
 export async function usersById(): Promise<Map<string, PublicUser>> {
   return new Map((await db().list('users')).map((u) => [u.id, pub(u)]));
+}
+
+/** Everything the points rules need. */
+export async function activity(): Promise<Activity> {
+  const d = db();
+  const [ndas, commits, intros, records, requests, updates, questions, users] = await Promise.all([d.list('ndas'), d.list('commits'), d.list('intros'), d.list('records'), d.list('requests'), d.list('updates'), d.list('questions'), usersById()]);
+  return { ndas, commits, intros, records, requests, updates, questions, users: [...users.values()] };
 }

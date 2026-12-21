@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { requireUser } from '@/lib/auth';
 import { db, SECTORS } from '@/lib/db';
 import { DealCard } from '@/components/DealCard';
+import { visibleTo } from '@/lib/domain';
 import { Empty, PageHeader } from '@/components/ui';
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
@@ -12,8 +13,8 @@ export default async function Marketplace({ searchParams }: { searchParams: SP }
   const sector = typeof sp.sector === 'string' && (SECTORS as readonly string[]).includes(sp.sector) ? sp.sector : '';
   const q = typeof sp.q === 'string' ? sp.q.slice(0, 60).toLowerCase() : '';
   const [deals, commits] = await Promise.all([db().list('deals'), db().list('commits')]);
-  const list = deals.filter((d) => ['live', 'closing'].includes(d.status) && (!sector || d.sector === sector) && (!q || `${d.company} ${d.tagline} ${d.sector}`.toLowerCase().includes(q)))
-    .sort((a, b) => (a.closes || '9').localeCompare(b.closes || '9'));
+  const list = deals.filter((d) => ['live', 'closing'].includes(d.status) && visibleTo(d, me) && (!sector || d.sector === sector) && (!q || `${d.company} ${d.tagline} ${d.sector}`.toLowerCase().includes(q)))
+    .sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || (a.closes || '9').localeCompare(b.closes || '9'));
   return (
     <>
       <PageHeader title="Marketplace" sub="Every company here has been reviewed by the Dealflo team." />
