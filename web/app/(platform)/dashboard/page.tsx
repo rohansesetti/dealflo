@@ -9,8 +9,8 @@ import { addTask, deleteTask, dismissTodo, toggleTask } from '../actions';
 
 const QUICK: Record<Role, [string, string][]> = {
   founder: [['New deal', '/my-deals'], ['Messages', '/messages'], ['Support', '/support']],
-  investor: [['Browse deals', '/deals'], ['Portfolio', '/portfolio'], ['Tax relief', '/relief'], ['Saved deals', '/saved']],
-  irm: [['Applications', '/team'], ['Matchmaking', '/matching'], ['CRM', '/crm'], ['Reports', '/reports']],
+  investor: [['Browse deals', '/deals'], ['Deal requests', '/requests'], ['Portfolio', '/portfolio'], ['Tax relief', '/relief'], ['Saved deals', '/saved']],
+  irm: [['Outreach', '/outreach'], ['Applications', '/team'], ['Matchmaking', '/matching'], ['CRM', '/crm'], ['Reports', '/reports']],
   dealmaker: [['New introduction', '/intros'], ['Messages', '/messages']],
   advisor: [['Messages', '/messages'], ['Support', '/support']],
   student: [['Courses', '/courses'], ['Support', '/support']],

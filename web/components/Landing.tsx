@@ -40,7 +40,7 @@ export function Landing() {
         <header className="L-top">
             <Brand />
             <nav aria-label="Homepage" className="L-nav">
-              <a href="#product">Why Dealflo</a><a href="#who">Who it&apos;s for</a><a href="#how">How it works</a><a href="#faq">FAQ</a>
+              <a href="#product">Why Dealflo</a><a href="#who">Who it&apos;s for</a><a href="#how">How it works</a><a href="#tax">Tax relief</a><a href="#faq">FAQ</a>
             </nav>
             <span style={{ display: 'flex', gap: 8 }}><a className="L-btn L-sm L-ghost" href="/login">Log in</a><BookButton className="L-btn L-sm L-light">Book a call</BookButton></span>
           </header>

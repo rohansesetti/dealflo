@@ -24,9 +24,9 @@ Before deploying, run `npm run typecheck` and `npm run build`.
 
 | Role | Can do |
 |---|---|
-| Investor | Confirm investor status, browse the marketplace, sign NDAs, open data rooms, ask questions, soft-circle or commit, save and compare deals with private notes, track portfolio values, SEIS/EIS tracker and calculator |
+| Investor | Confirm investor status, browse the marketplace, sign NDAs, open data rooms, ask questions, soft-circle or commit, save and compare deals with private notes, track portfolio values, SEIS/EIS tracker and calculator with carry-back, deal requests with alerts when a matching deal goes live |
 | Founder | Create a deal (draft or submit for review), data room, answer questions, send updates to NDA signers, see investor engagement |
-| Team (IRM) | Everything on every deal: approve and publish, closing tracker (funds and certificates), homepage applications, matchmaking, CRM agenda and commission, introductions and payouts, reports with CSV, support desk |
+| Team (IRM) | Everything on every deal: approve and publish, investor outreach (CSV/LinkedIn import, email templates, follow-ups, progress to 500), investor demand from deal requests, closing tracker (funds and certificates), homepage applications, matchmaking, CRM agenda and commission, introductions and payouts, reports with CSV, support desk |
 | Dealmaker | Make introductions, track them, request payouts |
 | Student | Courses with lesson tracking |
 | Advisor | Dashboard, messages and support (more tools to port) |
@@ -36,6 +36,27 @@ Every role gets a dashboard with these:
 - private tasks
 - quick links
 - an 8-week activity chart
+
+### Tax-relief calculator
+
+The public calculator is on the homepage (`#tax`) and at `/tax-relief`, a page to link to from campaign emails. It runs in the browser and sends nothing anywhere. The rules it uses are in `lib/tax.ts`:
+* SEIS 50% relief, up to £200k a year;
+* EIS 30% relief, up to £1m a year;
+* carry-back to the previous tax year;
+* relief capped at the tax paid;
+* SEIS reinvestment relief;
+* EIS deferral.
+
+Have a tax adviser check the wording before a campaign.
+
+### Outreach
+
+Emails open in the team member's own mail app or Gmail with the template filled in, so they are sent from a real inbox and replies come back there. **Mark sent** logs the email and sets the follow-up date. Contacts move along the pipeline on their own:
+* applying on the homepage marks them **Call booked**;
+* creating an account marks them **Signed up**;
+* a firm commitment marks them **Invested**.
+
+Set `NEXT_PUBLIC_SITE_URL` so the `{calculator}` link points at the live site.
 
 ### Security
 
@@ -54,7 +75,7 @@ Every role gets a dashboard with these:
 
 * **Investor status wording.** The marketplace only shows deals to investors who confirm they are high net worth, sophisticated or restricted. The statements in `app/(platform)/profile/page.tsx` are plain-English placeholders: **have your compliance adviser supply the exact FCA wording** and any appropriateness test.
 * **Database.** Add an adapter that implements `DocStore` (see `db/schema.sql`: one JSON table works to start). The `memory` store refuses to run in production.
-* **Email.** Add email sending for: confirmations, password reset, new messages and booked calls.
+* **Email.** Add email sending for: confirmations, password reset, new messages, booked calls and deal-request alerts (alerts are in-app only for now).
 * **Rate limits.** Move them to a shared store once you run more than one server.
 * **Not ported yet.**
   * company treasury and spending
@@ -77,6 +98,9 @@ Every role gets a dashboard with these:
 | `lib/auth.ts` | Passwords, sessions, `requireUser` |
 | `lib/domain.ts` | Business rules: deal maths, tax relief, matching scores, investor interest, to-dos |
 | `lib/store`, `app/api/intake|slots|bookings` | Homepage applications and intro-call booking |
+| `lib/tax.ts`, `components/TaxCalculator.tsx`, `app/tax-relief` | SEIS/EIS calculator |
+| `lib/requests.ts`, `lib/pipeline.ts` | Deal-request matching, alerts, outreach stage changes |
+| `lib/outreach.ts`, `app/api/outreach` | Contact import, templates, outreach CSV |
 
 ## Private deal data
 

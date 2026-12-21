@@ -14,5 +14,5 @@ export function middleware(req: NextRequest) {
   return NextResponse.next();
 }
 
-export const config = { matcher: ['/dashboard/:path*', '/deals/:path*', '/portfolio/:path*', '/relief/:path*', '/saved/:path*', '/rooms/:path*', '/my-deals/:path*', '/matching/:path*', '/crm/:path*', '/reports/:path*', '/support/:path*', '/intros/:path*', '/courses/:path*', '/messages/:path*', '/profile/:path*', '/team/:path*'] };
+export const config = { matcher: ['/dashboard/:path*', '/deals/:path*', '/portfolio/:path*', '/relief/:path*', '/saved/:path*', '/rooms/:path*', '/my-deals/:path*', '/matching/:path*', '/crm/:path*', '/reports/:path*', '/support/:path*', '/intros/:path*', '/courses/:path*', '/messages/:path*', '/profile/:path*', '/team/:path*', '/requests/:path*', '/outreach/:path*'] };
 

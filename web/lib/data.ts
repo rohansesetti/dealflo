@@ -2,6 +2,8 @@ import 'server-only';
 import { db, type PublicUser, type User } from './db';
 import { store } from './store';
 import type { Snap } from './domain';
+import { today } from './format';
+import { OPEN } from './outreach';
 
 const pub = (u: User): PublicUser => { const { passwordHash: _omit, ...rest } = u; return rest; };
 
@@ -16,7 +18,11 @@ export async function snapshot(me: PublicUser): Promise<Snap> {
     d.list('tasks', { userId: me.id }),
   ]);
   const applicationsNew = me.role === 'irm' ? (await store().listApplications()).filter((a) => a.status === 'New').length : 0;
-  return { me, users: users.map(pub), deals, commits, ndas, questions, docs, views, touch, tickets, intros, tasks, applicationsNew };
+  const alerts = me.role === 'investor' ? await d.list('alerts', { userId: me.id, read: false }) : [];
+  const askingTeam = me.role === 'irm' ? (await d.list('requests', { active: true })).filter((r) => r.askTeam && !r.handledAt) : [];
+  let outreachDue = 0;
+  if (me.role === 'irm') { const t = today(); outreachDue = (await d.list('prospects')).filter((p) => OPEN.includes(p.stage) && p.next && p.next <= t && (!p.ownerId || p.ownerId === me.id)).length; }
+  return { me, users: users.map(pub), deals, commits, ndas, questions, docs, views, touch, tickets, intros, tasks, applicationsNew, alerts, askingTeam, outreachDue };
 }
 
 export async function usersById(): Promise<Map<string, PublicUser>> {

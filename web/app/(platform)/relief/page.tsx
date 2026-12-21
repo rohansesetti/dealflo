@@ -2,7 +2,7 @@ import { requireUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { reliefRate } from '@/lib/domain';
 import { fmtDay, gbp, money, nowYear, taxYear } from '@/lib/format';
-import { ReliefCalculator } from '@/components/ReliefCalculator';
+import { TaxCalculator } from '@/components/TaxCalculator';
 import { Back, Card, Chip, Flash, Hidden, Meter, PageHeader, Table } from '@/components/ui';
 import { toggleClaim } from '../actions';
 
@@ -24,13 +24,13 @@ export default async function Relief({ searchParams }: { searchParams: SP }) {
       <Flash sp={sp} />
       <Table head={['Tax year', '#SEIS invested', '#SEIS relief (50%)', '#EIS invested', '#EIS relief (30%)', '#Total relief']} empty="No SEIS or EIS investments yet."
         rows={[...years.entries()].sort().reverse().map(([y, v]) => [y, gbp(v.SEIS), gbp(v.SEIS * 0.5), gbp(v.EIS), gbp(v.EIS * 0.3), <b key="t">{gbp(v.SEIS * 0.5 + v.EIS * 0.3)}</b>])} />
-      <div className="split">
+      <div>
         <Card title="Allowance used this tax year">
           {(['SEIS', 'EIS'] as const).map((s) => <div key={s} className="col" style={{ gap: 6 }}><div className="row between"><b>{s} · {ty}</b><span className="note">{money(used(s))} of {money(LIMIT[s])}</span></div><Meter value={(used(s) / LIMIT[s]) * 100} /><span className="note">{money(Math.max(0, LIMIT[s] - used(s)))} left this tax year</span></div>)}
           <p className="note" style={{ margin: 0 }}>The EIS limit is £2m if anything above £1m goes into knowledge-intensive companies.</p>
         </Card>
-        <Card title="Relief calculator"><ReliefCalculator /></Card>
       </div>
+      <Card title="Tax calculator, with carry-back"><TaxCalculator variant="app" /></Card>
       <Card title="Claim checklist">
         <Table head={['Company', 'Scheme', '#Invested', 'Certificate', 'Relief claimed', '3-year hold']} empty="Nothing to claim yet." rows={rows.map(({ c, d }) => {
           const until = new Date(c.createdAt); until.setFullYear(until.getFullYear() + 3); const left = Math.ceil((until.getTime() - Date.now()) / 86_400_000);

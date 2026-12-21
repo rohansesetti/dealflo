@@ -6,6 +6,7 @@ import { db, nowIso, SELF_SERVE_ROLES, type Role } from '@/lib/db';
 import { dummyPasswordHash, endSession, hashPassword, startSession, teamEmails, verifyPassword } from '@/lib/auth';
 import { clientIp, rateLimited } from '@/lib/security';
 import { str } from '@/lib/form';
+import { advanceProspect } from '@/lib/pipeline';
 
 const EMAIL_RE = /^[^\s@<>"]{1,64}@[^\s@<>"]{1,190}\.[a-z]{2,24}$/i;
 const back = (path: string, msg: string) => redirect(`${path}?error=${encodeURIComponent(msg)}`);
@@ -23,6 +24,7 @@ export async function signup(fd: FormData): Promise<void> {
   const userId = randomUUID();
   if (!(await db().create('emails', { id: email, userId }))) back('/signup', 'That email already has an account. Log in instead.');
   await db().put('users', { id: userId, email, name, role, org: str(fd, 'org', 160), passwordHash: await hashPassword(password), createdAt: nowIso() });
+  await advanceProspect(email, 'Signed up', userId);
   await startSession(userId);
   redirect('/dashboard');
 }

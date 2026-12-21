@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { BookButton } from './BookButton';
+import { TaxCalculator } from './TaxCalculator';
 import type { Role } from '@/lib/validation';
 
 // Homepage body, after the hero: feature cards, one row per audience, how it works, FAQ, closing section, footer.
@@ -102,6 +103,11 @@ export function LandingBody() {
           </section>
         ))}
 
+        <section id="tax" className="L-wrap M-sec M-taxw" aria-label="Tax relief calculator">
+          <div className="M-head2 L-rv"><span className="M-eye">SEIS and EIS</span><h2 className="M-h2">See what an SEIS or EIS investment could save you</h2><p className="M-lead">Relief can be carried back a year, so an investment made before 5 April can cut the bill you pay in January. Put in your numbers: nothing you type leaves this page.</p></div>
+          <div className="L-rv"><TaxCalculator /></div>
+        </section>
+
         <section id="how" className="L-wrap M-sec M-howw" aria-label="How it works">
           <div id="book" />
           <div className="M-head2 L-rv"><span className="M-eye">How it works</span><h2 className="M-h2">Start with a 20-minute call</h2><p className="M-lead">Send us your material, then pick a time. We read everything before we meet, so the call is about your deal.</p></div>
@@ -139,7 +145,7 @@ export function LandingBody() {
         <div className="L-wrap">
           <div className="M-fgrid">
             <div className="M-fbrand"><span className="L-brand"><span className="L-dia" style={{ background: '#C9A227' }} /><span className="L-h" style={{ fontSize: 22, fontWeight: 700, color: '#F2F0EA' }}>Dealflo</span></span><p>The investment platform for UK startups.</p></div>
-            <nav aria-label="Platform"><h3>Platform</h3><a href="#product">Why Dealflo</a><a href="#how">How it works</a><a href="#faq">FAQ</a></nav>
+            <nav aria-label="Platform"><h3>Platform</h3><a href="#product">Why Dealflo</a><a href="/tax-relief">Tax relief calculator</a><a href="#how">How it works</a><a href="#faq">FAQ</a></nav>
             <nav aria-label="For"><h3>For</h3><a href="#who">Founders</a><a href="#who-investor">Investors</a><a href="#who-dealmaker">Dealmakers</a></nav>
             <nav aria-label="Get started"><h3>Get started</h3><BookButton plain>Book an intro call</BookButton></nav>
           </div>

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { store, type Application } from '@/lib/store';
 import { validateIntake } from '@/lib/validation';
+import { advanceProspect } from '@/lib/pipeline';
 import { clientIp, newId, newToken, rateLimited, sameOrigin } from '@/lib/security';
 
 export const dynamic = 'force-dynamic';
@@ -30,5 +31,7 @@ export async function POST(req: Request) {
   const now = new Date().toISOString();
   const app: Application = { ...v.data, id: newId(), status: 'New', createdAt: now, updatedAt: now, tokenHash: hash, slot: null, meetLink: null };
   await store().createApplication(app);
+  // Someone the team has been emailing just applied for a call: move them along the outreach pipeline.
+  await advanceProspect(app.email, 'Call booked');
   return NextResponse.json({ id: app.id, token }, { status: 201 });
 }

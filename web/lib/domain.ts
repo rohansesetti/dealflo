@@ -1,5 +1,5 @@
 // Business rules, as pure functions over loaded data, so they are easy to test and reuse.
-import type { Commit, Deal, DealDoc, DealView, Intro, Nda, PublicUser, Question, Task, Ticket, Touch } from './db/types';
+import type { Alert, Commit, Deal, DealDoc, DealRequest, DealView, Intro, Nda, PublicUser, Question, Task, Ticket, Touch } from './db/types';
 import { daysTo, money, today } from './format';
 import { COURSES } from './courses';
 
@@ -9,6 +9,12 @@ export interface Snap {
   deals: Deal[]; commits: Commit[]; ndas: Nda[]; questions: Question[]; docs: DealDoc[]; views: DealView[];
   touch: Touch[]; tickets: Ticket[]; intros: Intro[]; tasks: Task[];
   applicationsNew: number;
+  /** investor: their unread deal alerts. */
+  alerts?: Alert[];
+  /** team: requests where an investor asked the team and nobody has replied. */
+  askingTeam?: DealRequest[];
+  /** team: outreach follow-ups due today for this member (or unassigned). */
+  outreachDue?: number;
 }
 
 export const isOpen = (d: Deal) => d.status === 'live' || d.status === 'closing';
@@ -84,14 +90,22 @@ export function todos(s: Snap): Todo[] {
       if (c.type === 'hard' && !c.funds) add({ id: 'fund-' + c.id, text: `Send funds for your ${money(c.amount)} commitment to ${d.company}`, sub: 'The team sends the client account details.', href: `/deals/${d.id}`, tone: 'bad' });
       if (c.type === 'hard' && c.funds && !c.cert && reliefRate(d)) add({ id: 'cert-' + c.id, text: `Chase your SEIS/EIS certificate from ${d.company}`, sub: 'You need it to claim relief.', href: '/relief' });
     }
+    const al = s.alerts ?? [];
+    if (al.length) {
+      const d = s.deals.find((x) => x.id === al[0]!.dealId);
+      add({ id: `alerts-${al.length}-${al[0]!.id}`, text: al.length > 1 ? `${al.length} new deals fit your requests` : d && me.investorCertifiedAt ? `${d.company} fits your deal request` : 'A new deal fits your deal request', sub: 'Reviewed and live now.', href: '/requests', tone: 'gold' });
+    }
     if (!(me.sectors ?? []).length) add({ id: 'thesis', text: 'Set your investment thesis', sub: 'We use it to match you to deals.', href: '/profile' });
     const signed = new Set(s.ndas.filter((n) => n.userId === me.id).map((n) => n.dealId));
-    s.deals.filter((d) => d.status === 'live' && !signed.has(d.id) && fitScore(me, d).score >= 60 && !(me.declined ?? []).includes(d.id)).slice(0, 3)
+    if (me.investorCertifiedAt) s.deals.filter((d) => d.status === 'live' && !signed.has(d.id) && fitScore(me, d).score >= 60 && !(me.declined ?? []).includes(d.id)).slice(0, 3)
       .forEach((d) => add({ id: 'match-' + d.id, text: `New match: ${d.company}`, sub: `${d.sector} · ${d.stage} · ${money(d.round)}`, href: `/deals/${d.id}` }));
   }
   if (me.role === 'irm') {
     s.touch.filter((t) => t.irmId === me.id && !t.done && t.next && t.next <= today())
       .forEach((t) => add({ id: 'touch-' + t.id, text: `Follow up ${nm(t.investorId)}`, sub: t.note, href: '/crm', tone: 'bad' }));
+    if (s.outreachDue) add({ id: `outreach-${today()}-${s.outreachDue}`, text: `${s.outreachDue} outreach follow-up${s.outreachDue > 1 ? 's' : ''} due`, sub: 'Email them, then mark sent.', href: '/outreach', tone: 'bad' });
+    const ask = s.askingTeam ?? [];
+    if (ask.length) add({ id: `ask-${ask.length}-${ask[0]!.id}`, text: `${ask.length} investor${ask.length > 1 ? 's' : ''} asked the team to find a deal`, sub: 'Reply from Deal requests.', href: '/requests', tone: 'gold' });
     const rv = s.deals.filter((d) => d.status === 'review').length;
     if (rv) add({ id: 'review-' + rv, text: `${rv} deal${rv > 1 ? 's' : ''} waiting for review`, sub: 'Approve or send back.', href: '/my-deals', tone: 'gold' });
     if (s.applicationsNew) add({ id: 'intake-' + s.applicationsNew, text: `${s.applicationsNew} new application${s.applicationsNew > 1 ? 's' : ''} from the homepage`, sub: 'Read their material before the call.', href: '/team', tone: 'gold' });

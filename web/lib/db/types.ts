@@ -91,10 +91,43 @@ export interface Intro {
   raised?: number; commission?: number; paid?: boolean; payoutRequestedAt?: string; createdAt: string;
 }
 
+/** What an investor is looking for. Live deals that fit raise an alert. */
+export interface DealRequest {
+  id: string; userId: string; title: string;
+  sectors: string[]; stages: string[]; relief: 'Any' | 'SEIS' | 'EIS';
+  /** the cheque they'd write; deals with a higher minimum ticket don't fit */
+  ticket: number;
+  maxValuation: number;
+  keywords: string;
+  active: boolean;
+  /** investor asked the team to look for this directly */
+  askTeam: boolean;
+  handledBy?: string; handledAt?: string; teamNote?: string;
+  createdAt: string;
+}
+export interface Alert { id: string; userId: string; requestId: string; dealId: string; read: boolean; createdAt: string }
+
+export const PROSPECT_STAGES = ['New', 'Contacted', 'Replied', 'Call booked', 'Signed up', 'Invested', 'Not now'] as const;
+export type ProspectStage = (typeof PROSPECT_STAGES)[number];
+export const PROSPECT_KINDS = ['Angel', 'Exited founder', 'Family office', 'Wealth manager', 'Accountant', 'VC fund', 'Other'] as const;
+/** Someone the team is reaching out to who isn't a member yet. Id is derived from the email, so imports never duplicate. */
+export interface Prospect {
+  id: string; email: string; name: string; firm: string; title: string; phone: string; linkedin: string;
+  kind: (typeof PROSPECT_KINDS)[number]; source: string; tags: string[];
+  stage: ProspectStage; ownerId?: string;
+  /** outreach emails sent so far */
+  sent: number; lastTouch?: string; next?: string;
+  notes: { by: string; text: string; at: string }[];
+  userId?: string;
+  createdAt: string;
+}
+export interface Template { id: string; name: string; subject: string; body: string; createdBy: string; createdAt: string }
+
 export interface Collections {
   users: User; sessions: Session; emails: EmailIndex;
   deals: Deal; docs: DealDoc; ndas: Nda; commits: Commit; views: DealView; questions: Question; saved: Saved;
   notes: Note; tasks: Task; updates: DealUpdate; messages: Message; touch: Touch; tickets: Ticket; intros: Intro;
+  requests: DealRequest; alerts: Alert; prospects: Prospect; templates: Template;
 }
 export type Col = keyof Collections;
 export type Row<K extends Col> = Collections[K];

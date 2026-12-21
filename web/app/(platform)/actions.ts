@@ -5,11 +5,13 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { randomUUID } from 'node:crypto';
 import { requireUser } from '@/lib/auth';
-import { db, nowIso, DEAL_STATUSES, DOC_FOLDERS, RELIEFS, SECTORS, STAGES, INVESTOR_CATEGORIES, type PublicUser, type Role, type Deal, type Commit } from '@/lib/db';
+import { db, nowIso, DEAL_STATUSES, DOC_FOLDERS, RELIEFS, SECTORS, STAGES, INVESTOR_CATEGORIES, PROSPECT_KINDS, PROSPECT_STAGES, type PublicUser, type Role, type Deal, type Commit, type DealRequest, type Prospect } from '@/lib/db';
 import { FormError, str, num, oneOf, link, day, id, lines } from '@/lib/form';
 import { fitScore, isOpen } from '@/lib/domain';
 import { COURSES } from '@/lib/courses';
 import { addDays, today } from '@/lib/format';
+import { advanceProspect, alertMatches, markCurrentSeen, prospectId } from '@/lib/pipeline';
+import { readContacts } from '@/lib/outreach';
 
 const safeBack = (fd: FormData) => {
   const b = str(fd, 'back', 200);
@@ -114,8 +116,9 @@ export const saveDeal = act(['founder', 'irm'], async (fd, u) => {
   if (old && !owns(old, u)) throw new FormError('Not your deal.');
   const deal = parseDeal(fd, u, old);
   await db().put('deals', deal);
+  const alerted = isOpen(deal) ? await alertMatches(deal) : 0;
   if (!old) redirect(withMsg(`/my-deals/${deal.id}`, 'ok', deal.status === 'review' ? 'Submitted for review.' : 'Deal saved.'));
-  return 'Saved.';
+  return alerted ? `Saved. ${alerted} investor${alerted === 1 ? '' : 's'} alerted: it fits their deal request.` : 'Saved.';
 });
 /** Team only: load deals from a JSON file (an array of objects with the same fields as the deal form). */
 export const importDeals = act(['irm'], async (fd, u) => {
@@ -129,7 +132,9 @@ export const importDeals = act(['irm'], async (fd, u) => {
     for (const [k, v] of Object.entries(o as Record<string, unknown>)) f.set(k, Array.isArray(v) ? v.join('\n') : String(v ?? ''));
     return parseDeal(f, u, null);
   });
-  for (const d of deals) await db().put('deals', d);
+  let alerted = 0;
+  for (const d of deals) { await db().put('deals', d); if (isOpen(d)) alerted += await alertMatches(d); }
+  if (alerted) return `Imported ${deals.length} deal${deals.length === 1 ? '' : 's'}. ${alerted} investor alert${alerted === 1 ? '' : 's'} sent.`;
   return `Imported ${deals.length} deal${deals.length === 1 ? '' : 's'}.`;
 });
 export const addDoc = act(['founder', 'irm'], async (fd, u) => {
@@ -195,6 +200,7 @@ export const commit = act(['investor'], async (fd, u) => {
   const old = await db().get('commits', key);
   if (old?.funds) throw new FormError('Your funds are already received; contact the team to change this.');
   await db().put('commits', { ...(old ?? {}), id: key, dealId: d.id, userId: u.id, type, amount, createdAt: old?.createdAt ?? nowIso() });
+  if (type === 'hard') await advanceProspect(u.email, 'Invested', u.id);
   return type === 'hard' ? 'Commitment recorded. The team will send payment details.' : 'Soft-circle recorded.';
 });
 export const withdrawCommit = act(['investor'], async (fd, u) => {
@@ -328,4 +334,144 @@ export const toggleLesson = act(null, async (fd, u) => {
 export const sendMessage = act(null, async (fd, u) => {
   const to = must(await db().get('users', id(fd, 'to')));
   await db().put('messages', { id: newId(), from: u.id, to: to.id, text: str(fd, 'text', 4000, true), createdAt: nowIso() });
+});
+
+/* ---------------- deal requests and alerts ---------------- */
+function parseRequest(fd: FormData, u: PublicUser, old: DealRequest | null): DealRequest {
+  const pick = (k: string, list: readonly string[]) => [...new Set(fd.getAll(k).filter((x): x is string => typeof x === 'string' && list.includes(x)))];
+  const r: DealRequest = {
+    id: old?.id ?? newId(), userId: old?.userId ?? u.id,
+    title: str(fd, 'title', 120) || 'My deal request',
+    sectors: pick('sectors', SECTORS), stages: pick('stages', STAGES),
+    relief: oneOf(fd, 'relief', ['Any', 'SEIS', 'EIS'] as const, 'Any'),
+    ticket: num(fd, 'ticket', 0, 1e8), maxValuation: num(fd, 'maxValuation', 0, 1e11),
+    keywords: str(fd, 'keywords', 200), active: old?.active ?? true,
+    askTeam: fd.get('askTeam') === 'on',
+    createdAt: old?.createdAt ?? nowIso(),
+  };
+  // A changed request asks the team afresh.
+  if (old?.handledAt && !(r.askTeam && !old.askTeam)) Object.assign(r, { handledBy: old.handledBy, handledAt: old.handledAt, teamNote: old.teamNote });
+  return r;
+}
+export const saveRequest = act(['investor'], async (fd, u) => {
+  const existing = str(fd, 'id', 120);
+  const old = existing ? await db().get('requests', existing) : null;
+  if (existing && (!old || old.userId !== u.id)) throw new FormError('Not your request.');
+  if (!old && (await db().list('requests', { userId: u.id })).length >= 10) throw new FormError('You can keep up to 10 requests. Delete one first.');
+  const r = parseRequest(fd, u, old);
+  await db().put('requests', r);
+  const now = await markCurrentSeen(r);
+  return `${old ? 'Request updated' : 'Request saved'}. ${now ? `${now} deal${now === 1 ? '' : 's'} fit${now === 1 ? 's' : ''} it now.` : 'Nothing fits yet; we\u2019ll alert you when a deal does.'}${r.askTeam ? ' The team will look for this too.' : ''}`;
+});
+export const toggleRequest = act(['investor'], async (fd, u) => {
+  const r = must(await db().get('requests', id(fd)));
+  if (r.userId !== u.id) throw new FormError('Not your request.');
+  await db().patch('requests', r.id, { active: !r.active });
+  if (!r.active) await markCurrentSeen({ ...r, active: true });
+  return r.active ? 'Alerts paused.' : 'Alerts back on.';
+});
+export const deleteRequest = act(['investor'], async (fd, u) => {
+  const r = must(await db().get('requests', id(fd)));
+  if (r.userId !== u.id) throw new FormError('Not your request.');
+  await db().remove('requests', r.id);
+  for (const a of await db().list('alerts', { requestId: r.id })) await db().remove('alerts', a.id);
+  return 'Request deleted.';
+});
+export const readAlerts = act(['investor'], async (_fd, u) => {
+  for (const a of await db().list('alerts', { userId: u.id, read: false })) await db().patch('alerts', a.id, { read: true });
+});
+export const handleRequest = act(['irm'], async (fd, u) => {
+  const r = must(await db().get('requests', id(fd)));
+  await db().patch('requests', r.id, { handledBy: u.id, handledAt: nowIso(), teamNote: str(fd, 'note', 1000) });
+  const note = str(fd, 'note', 1000);
+  if (note) await db().put('messages', { id: newId(), from: u.id, to: r.userId, text: `About your deal request \u201c${r.title}\u201d: ${note}`, createdAt: nowIso() });
+  return note ? 'Marked as handled and the investor has your note.' : 'Marked as handled.';
+});
+
+/* ---------------- investor outreach ---------------- */
+export const importProspects = act(['irm'], async (fd, u) => {
+  const f = fd.get('file');
+  let text = str(fd, 'csv', 2_000_000);
+  if (f && typeof f === 'object' && 'text' in f && (f as File).size) {
+    if ((f as File).size > 2_000_000) throw new FormError('That file is over 2 MB. Split it and import in parts.');
+    text = await (f as File).text();
+  }
+  if (!text.trim()) throw new FormError('Choose a CSV file or paste the rows.');
+  const { rows, skipped, error } = readContacts(text);
+  if (error) throw new FormError(error);
+  if (!rows.length) throw new FormError('No rows with a valid email address.');
+  const source = str(fd, 'source', 80) || 'Import', kind = oneOf(fd, 'kind', PROSPECT_KINDS, 'Other'), mine = fd.get('mine') === 'on';
+  const extra = str(fd, 'tags', 200).split(',').map((t) => t.trim()).filter(Boolean).slice(0, 5);
+  const emails = new Map((await db().list('emails')).map((e) => [e.id, e.userId]));
+  let added = 0, existing = 0;
+  for (const r of rows) {
+    const userId = emails.get(r.email);
+    const p: Prospect = {
+      id: prospectId(r.email), email: r.email, name: r.name, firm: r.firm, title: r.title, phone: r.phone, linkedin: r.linkedin,
+      kind: r.kind === 'Other' ? kind : r.kind, source, tags: [...new Set([...r.tags, ...extra])].slice(0, 10),
+      stage: userId ? 'Signed up' : 'New', ownerId: mine ? u.id : undefined, sent: 0,
+      notes: r.note ? [{ by: u.id, text: r.note, at: nowIso() }] : [], userId, createdAt: nowIso(),
+    };
+    if (await db().create('prospects', p)) added++; else existing++;
+  }
+  return `Imported ${added} contact${added === 1 ? '' : 's'}.${existing ? ` ${existing} already in the list.` : ''}${skipped ? ` ${skipped} row${skipped === 1 ? '' : 's'} skipped (no valid email or repeated).` : ''}`;
+});
+export const addProspect = act(['irm'], async (fd, u) => {
+  const email = str(fd, 'email', 254, true).toLowerCase();
+  const { rows } = readContacts(`email,name,firm\n"${email.replace(/"/g, '')}","${str(fd, 'name', 120).replace(/"/g, '')}","${str(fd, 'firm', 160).replace(/"/g, '')}"`);
+  const r = rows[0];
+  if (!r) throw new FormError('Add a valid email.');
+  const userId = (await db().get('emails', r.email))?.userId;
+  const ok = await db().create('prospects', { id: prospectId(r.email), email: r.email, name: r.name, firm: r.firm, title: '', phone: '', linkedin: link(fd, 'linkedin'),
+    kind: oneOf(fd, 'kind', PROSPECT_KINDS, 'Other'), source: str(fd, 'source', 80) || 'Added by hand', tags: [], stage: userId ? 'Signed up' : 'New', ownerId: u.id, sent: 0, notes: [], userId, createdAt: nowIso() });
+  if (!ok) throw new FormError(`${r.email} is already in the list.`);
+  return `Added ${r.name}.`;
+});
+const mustProspect = async (fd: FormData) => must(await db().get('prospects', id(fd)), 'Contact not found');
+export const updateProspect = act(['irm'], async (fd, u) => {
+  const p = await mustProspect(fd);
+  const fields: Partial<Prospect> = {};
+  if (fd.has('stage')) { const st = oneOf(fd, 'stage', PROSPECT_STAGES); if (st !== p.stage) Object.assign(fields, { stage: st, lastTouch: nowIso() }); }
+  if (fd.has('next')) fields.next = day(fd, 'next') || undefined;
+  if (fd.has('kind')) fields.kind = oneOf(fd, 'kind', PROSPECT_KINDS, p.kind);
+  if (fd.has('owner')) { const o = str(fd, 'owner', 120); fields.ownerId = o === 'me' ? u.id : o === 'none' ? undefined : p.ownerId; }
+  const note = str(fd, 'note', 1000);
+  if (note) fields.notes = [...p.notes, { by: u.id, text: note, at: nowIso() }].slice(-30);
+  await db().patch('prospects', p.id, fields);
+  return note ? 'Note added.' : 'Saved.';
+});
+/** Records an outreach email as sent: moves New to Contacted and sets the next follow-up. */
+export const markSent = act(['irm'], async (fd, u) => {
+  const p = await mustProspect(fd);
+  const days = [2, 4, 7, 14].includes(num(fd, 'days', 0, 30)) ? num(fd, 'days', 0, 30) : 4;
+  await db().patch('prospects', p.id, { sent: p.sent + 1, stage: p.stage === 'New' ? 'Contacted' : p.stage, lastTouch: nowIso(), next: addDays(today(), days), ownerId: p.ownerId ?? u.id });
+  return `Logged. Follow up with ${p.name.split(' ')[0]} on ${addDays(today(), days)}.`;
+});
+export const bulkProspects = act(['irm'], async (fd, u) => {
+  const ids = [...new Set(fd.getAll('ids').filter((x): x is string => typeof x === 'string' && /^p_[a-f0-9]{32}$/.test(x)))].slice(0, 500);
+  if (!ids.length) throw new FormError('Tick at least one contact.');
+  const what = oneOf(fd, 'do', ['assign', 'stage', 'sent', 'delete'] as const);
+  const st = what === 'stage' ? oneOf(fd, 'stage', PROSPECT_STAGES) : null;
+  let n = 0;
+  for (const pid of ids) {
+    const p = await db().get('prospects', pid);
+    if (!p) continue;
+    n++;
+    if (what === 'assign') await db().patch('prospects', pid, { ownerId: u.id });
+    else if (what === 'stage') await db().patch('prospects', pid, { stage: st!, lastTouch: nowIso() });
+    else if (what === 'sent') await db().patch('prospects', pid, { sent: p.sent + 1, stage: p.stage === 'New' ? 'Contacted' : p.stage, lastTouch: nowIso(), next: addDays(today(), 4), ownerId: p.ownerId ?? u.id });
+    else await db().remove('prospects', pid);
+  }
+  return { assign: `${n} assigned to you.`, stage: `${n} moved to ${st}.`, sent: `${n} logged as emailed. Follow-ups set for 4 days' time.`, delete: `${n} deleted.` }[what];
+});
+export const saveTemplate = act(['irm'], async (fd, u) => {
+  const existing = str(fd, 'id', 120);
+  const old = existing ? await db().get('templates', existing) : null;
+  if (existing && !old) throw new FormError('Template not found.');
+  await db().put('templates', { id: old?.id ?? newId(), name: str(fd, 'name', 80, true), subject: str(fd, 'subject', 200, true), body: str(fd, 'body', 5000, true), createdBy: old?.createdBy ?? u.id, createdAt: old?.createdAt ?? nowIso() });
+  return 'Template saved.';
+});
+export const deleteTemplate = act(['irm'], async (fd) => {
+  await db().remove('templates', id(fd));
+  return 'Template deleted.';
 });
