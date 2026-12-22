@@ -28,7 +28,7 @@ export default async function Notifications() {
   ].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 80);
   return (
     <>
-      <PageHeader title="Notifications" sub="The last 30 days." />
+      <PageHeader icon="bell" title="Notifications" sub="The last 30 days." />
       {items.length ? <div className="feed">{items.map((x) => <div key={x.key}><i aria-hidden="true">•</i><div style={{ flex: 1 }}><Link href={x.href} style={{ color: 'inherit' }}>{x.text}</Link><br /><span className="note">{ago(x.at)}</span></div></div>)}</div> : <Empty>Nothing new.</Empty>}
     </>
   );

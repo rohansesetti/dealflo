@@ -16,7 +16,7 @@ export default async function MyDeals({ searchParams }: { searchParams: SP }) {
   const mine = deals.filter((d) => me.role === 'irm' || d.founderId === me.id).sort((a, b) => ['review', 'live', 'closing', 'draft', 'closed'].indexOf(a.status) - ['review', 'live', 'closing', 'draft', 'closed'].indexOf(b.status));
   return (
     <>
-      <PageHeader title={me.role === 'irm' ? 'All deals' : 'My deals'} sub={me.role === 'irm' ? 'Review, approve and manage every deal on Dealflo.' : 'Your rounds, data rooms and investor activity.'} />
+      <PageHeader icon="folder" title={me.role === 'irm' ? 'All deals' : 'My deals'} sub={me.role === 'irm' ? 'Review, approve and manage every deal on Dealflo.' : 'Your rounds, data rooms and investor activity.'} />
       <Flash sp={sp} />
       <Table head={['Deal', 'Status', '#Raising', 'Progress', '#NDAs', '']} empty="No deals yet." rows={mine.map((d) => { const s = dealStats(d, commits); return [
         <span key="c"><b>{d.company}</b><br /><span className="note">{d.sector} · {d.stage}</span></span>, <Chip key="s" tone={statusTone(d.status)}>{STATUS_LABEL[d.status]}</Chip>, money(d.round),

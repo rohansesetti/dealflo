@@ -16,5 +16,5 @@ export default async function Rooms() {
       q.length ? `${q.filter((x) => x.answer).length}/${q.length} answered` : '—', `${pct(s.pct, 0)} of ${money(s.round)}`,
       d!.closes ? <Chip tone={left != null && left >= 0 && left <= 7 ? 'gold' : ''}>{fmtDay(d!.closes)}</Chip> : '—', <Link key="o" className="btn xs" href={`/deals/${d!.id}#room`}>Open room</Link>];
   });
-  return (<><PageHeader title="Deal rooms" sub="Rooms for deals where you signed the NDA, and how far you have got." /><Table head={['Deal', 'NDA signed', 'Documents read', 'Your questions', 'Round', 'Closes', '']} rows={rows} empty={<>You haven&apos;t signed any NDAs yet. <Link href="/deals">Browse deals</Link></>} /></>);
+  return (<><PageHeader icon="lock" title="Deal rooms" sub="Rooms for deals where you signed the NDA, and how far you have got." /><Table head={['Deal', 'NDA signed', 'Documents read', 'Your questions', 'Round', 'Closes', '']} rows={rows} empty={<>You haven&apos;t signed any NDAs yet. <Link href="/deals">Browse deals</Link></>} /></>);
 }

@@ -6,6 +6,7 @@ import { usersById } from '@/lib/data';
 import { visibleTo } from '@/lib/domain';
 import { MODULE, canEdit, canSee, canWrite, type Field, type Module } from '@/lib/modules';
 import { fmtDay, gbp, ago, fmtWhen as when } from '@/lib/format';
+import { iconFor } from '@/components/Icon';
 import { Back, Bars, Card, Chip, Flash, Hidden, PageHeader, Stats, Table } from '@/components/ui';
 import { bookRecord, cancelBooking, deleteRecord, saveRecord } from '../../actions';
 
@@ -74,7 +75,7 @@ export default async function Tool({ params, searchParams }: { params: Promise<{
   const showAuthor = mod.vis !== 'own' || me.role === 'irm';
   return (
     <>
-      <PageHeader title={mod.title} sub={mod.sub} />
+      <PageHeader icon={iconFor(`/t/${module}`)} title={mod.title} sub={mod.sub} />
       <Flash sp={sp} />
       {sum?.stats && <Stats items={sum.stats} />}
       {(sum?.bars || sum?.table) && <div className={sum.bars && sum.table ? 'split' : undefined}>

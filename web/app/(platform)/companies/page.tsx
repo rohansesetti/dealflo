@@ -13,7 +13,7 @@ export default async function Companies() {
   const canOpen = ['investor', 'irm'].includes(me.role) && (me.role === 'irm' || !!me.investorCertifiedAt);
   return (
     <>
-      <PageHeader title="Companies" sub="Every company that has raised, or is raising, on Dealflo." />
+      <PageHeader icon="building" title="Companies" sub="Every company that has raised, or is raising, on Dealflo." />
       {list.length ? <Table head={['Company', 'Sector', 'Stage', 'Status', '#Round', 'Raised so far', 'Investor Ready™']} rows={list.map((d) => { const s = readyScore(d); return [
         canOpen ? <Link key="c" href={`/deals/${d.id}`}><b>{d.company}</b></Link> : <b key="c">{d.company}</b>, d.sector, d.stage, <Chip key="s" tone={statusTone(d.status)}>{STATUS_LABEL[d.status]}</Chip>, money(d.round), money(dealStats(d, commits).hard),
         s === null ? '—' : s >= READY_PASS ? <Chip key="r" tone="gold">◆ {s}/40</Chip> : `${s}/40`]; })} /> : <Empty>No companies yet.</Empty>}

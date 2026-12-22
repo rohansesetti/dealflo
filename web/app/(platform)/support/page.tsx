@@ -22,7 +22,7 @@ export default async function Support({ searchParams }: { searchParams: SP }) {
   const act = (t: (typeof all)[number], what: string, label: string, cls = 'btn xs o') => <form action={ticketAction}><Back to="/support" /><Hidden name="id" value={t.id} /><Hidden name="do" value={what} /><button className={cls}>{label}</button></form>;
   return (
     <>
-      <PageHeader title="Support" sub={team ? 'Member questions and problems. Assign, reply and close them here.' : 'Questions about a deal, your account or how Dealflo works. The team replies here.'} />
+      <PageHeader icon="help" title="Support" sub={team ? 'Member questions and problems. Assign, reply and close them here.' : 'Questions about a deal, your account or how Dealflo works. The team replies here.'} />
       <Flash sp={sp} />
       {team ? <>
         <Stats items={[['Open', String(open.length), open.length ? 'gold' : ''], ['No reply yet', String(open.filter((t) => !t.reply).length), open.some((t) => !t.reply) ? 'bad' : ''], ['Assigned to me', String(open.filter((t) => t.assignee === me.id).length)], ['Oldest open', open.length ? `${Math.max(...open.map((t) => age(t.createdAt)))} days` : '—']]} />

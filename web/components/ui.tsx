@@ -1,14 +1,19 @@
 import type { ReactNode } from 'react';
+import { Icon } from './Icon';
 
 // Small server-rendered building blocks shared by every platform page.
-export const PageHeader = ({ title, sub, children }: { title: string; sub?: string; children?: ReactNode }) => (
-  <header className="ph"><div><h1>{title}</h1>{sub && <p>{sub}</p>}</div>{children && <div className="row">{children}</div>}</header>
+export const PageHeader = ({ title, sub, icon, eye, children }: { title: string; sub?: string; icon?: string; eye?: string; children?: ReactNode }) => (
+  <header className="ph">
+    <div className="phi">{icon && <span className="ic gold"><Icon name={icon} size={20} /></span>}
+      <div className="col" style={{ gap: 0 }}>{eye && <span className="eye" style={{ marginBottom: 10 }}>{eye}</span>}<h1>{title}</h1>{sub && <p>{sub}</p>}</div></div>
+    {children && <div className="row">{children}</div>}
+  </header>
 );
-export const Stats = ({ items }: { items: [string, ReactNode, ('ok' | 'bad' | 'gold' | '')?][] }) => (
-  <div className="stats">{items.map(([k, v, c]) => <div key={k}><span>{k}</span><b className={c || undefined}>{v}</b></div>)}</div>
+export const Stats = ({ items }: { items: [string, ReactNode, ('ok' | 'bad' | 'gold' | '')?, string?][] }) => (
+  <div className="stats">{items.map(([k, v, c, ic]) => <div key={k}><div className="st"><span>{k}</span>{ic && <Icon name={ic} size={17} />}</div><b className={c || undefined}>{v}</b></div>)}</div>
 );
-export const Card = ({ title, aside, children, id, className }: { title?: string; aside?: ReactNode; children: ReactNode; id?: string; className?: string }) => (
-  <section className={`card col${className ? ' ' + className : ''}`} id={id}>{(title || aside) && <div className="row between"><h2 className="s">{title}</h2>{aside}</div>}{children}</section>
+export const Card = ({ title, aside, icon, children, id, className }: { title?: string; aside?: ReactNode; icon?: string; children: ReactNode; id?: string; className?: string }) => (
+  <section className={`card col${className ? ' ' + className : ''}`} id={id}>{(title || aside) && <div className="row between"><div className="ch">{icon && <span className="ic sm"><Icon name={icon} size={16} /></span>}<h2 className="s">{title}</h2></div>{aside}</div>}{children}</section>
 );
 export const Chip = ({ tone, children }: { tone?: 'ok' | 'bad' | 'gold' | 'blue' | 'ink' | ''; children: ReactNode }) => <span className={`chip${tone ? ' ' + tone : ''}`}>{children}</span>;
 export const Meter = ({ value, gold }: { value: number; gold?: boolean }) => <div className="meter" role="img" aria-label={`${Math.round(value)}%`}><i style={{ width: `${Math.max(0, Math.min(100, value))}%`, background: gold ? 'var(--gold)' : undefined }} /></div>;

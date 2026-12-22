@@ -19,7 +19,7 @@ export default async function Saved({ searchParams }: { searchParams: SP }) {
   const rows: [string, (d: (typeof list)[number]) => string][] = [['Sector', (d) => d.sector], ['Stage', (d) => d.stage], ['Raising', (d) => money(d.round)], ['Valuation', (d) => d.valuation ? money(d.valuation) : '—'], ['Equity offered', (d) => d.valuation ? pct(equityPct(d)) : '—'], ['Minimum ticket', (d) => money(d.minTicket)], ['Tax relief', (d) => d.relief], ['Committed', (d) => pct(dealStats(d, commits).pct, 0)], ['Closes', (d) => d.closes ? fmtDay(d.closes) : '—'], ['Your NDA', (d) => ndas.some((n) => n.dealId === d.id) ? 'Signed' : 'Not yet']];
   return (
     <>
-      <PageHeader title="Saved deals" sub="Keep private notes and compare deals side by side." />
+      <PageHeader icon="bookmark" title="Saved deals" sub="Keep private notes and compare deals side by side." />
       <Flash sp={sp} />
       {cmp.length >= 2 ? (
         <Card title={`Comparing ${cmp.length} deals`} aside={<Link className="btn xs o" href="/saved">Clear</Link>}>

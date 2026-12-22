@@ -20,7 +20,7 @@ export default async function Messages({ searchParams }: { searchParams: SP }) {
   const nm = (id: string) => users.get(id)?.name ?? 'Member';
   return (
     <>
-      <PageHeader title="Messages" />
+      <PageHeader icon="chat" title="Messages" />
       <Flash sp={sp} />
       <div className="split">
         <Card title={withId ? nm(withId) : 'Conversation'}>

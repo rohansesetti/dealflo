@@ -40,7 +40,7 @@ async function InvestorView({ me, sp }: { me: PublicUser; sp: Record<string, str
   const reqName = new Map(requests.map((r) => [r.id, r.title]));
   return (
     <>
-      <PageHeader title="Deal requests" sub="Tell us what you're looking for. When a reviewed deal that fits goes live, it shows up here and on your dashboard." />
+      <PageHeader icon="search" title="Deal requests" sub="Tell us what you're looking for. When a reviewed deal that fits goes live, it shows up here and on your dashboard." />
       <Flash sp={sp} />
       {!certified && <div className="card col"><b>Confirm your investor status to see which deals match.</b><p className="note" style={{ margin: 0 }}>You can save requests now. Deal names appear once your status is confirmed.</p><span className="row"><Link className="btn sm g" href="/profile">Confirm on your profile</Link></span></div>}
       {unread.length > 0 && (
@@ -84,7 +84,7 @@ async function TeamView({ sp }: { sp: Record<string, string | string[] | undefin
   const median = tickets.length ? tickets[Math.floor(tickets.length / 2)]! : 0;
   return (
     <>
-      <PageHeader title="Deal requests" sub="What investors have told us they want. Use it to choose which founders to bring on next." />
+      <PageHeader icon="search" title="Deal requests" sub="What investors have told us they want. Use it to choose which founders to bring on next." />
       <Flash sp={sp} />
       <Stats items={[['Active requests', active.length], ['Investors asking the team', asking.length, asking.length ? 'gold' : ''], ['Not matched by any live deal', unmet.length, unmet.length ? 'bad' : ''], ['Typical cheque', median ? money(median) : '—']]} />
       <div className="split">

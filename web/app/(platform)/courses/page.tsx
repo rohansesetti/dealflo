@@ -10,7 +10,7 @@ export default async function Courses({ searchParams }: { searchParams: SP }) {
   const c = me.course ?? {};
   return (
     <>
-      <PageHeader title="Courses" sub="Short, self-paced courses on early-stage investing. Tick each lesson as you finish it." />
+      <PageHeader icon="cap" title="Courses" sub="Short, self-paced courses on early-stage investing. Tick each lesson as you finish it." />
       <Flash sp={sp} />
       <div className="grid">{COURSES.map((k) => { const done = c[k.id] ?? [], p = (done.length / k.lessons.length) * 100; return (
         <article key={k.id} className="card col">

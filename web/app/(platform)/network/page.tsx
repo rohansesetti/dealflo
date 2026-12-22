@@ -15,7 +15,7 @@ export default async function Network({ searchParams }: { searchParams: SP }) {
   const list = all.filter((u) => (!role || u.role === role) && (!q || `${u.name} ${u.org} ${u.bio ?? ''}`.toLowerCase().includes(q))).sort((a, b) => a.name.localeCompare(b.name)).slice(0, 300);
   return (
     <>
-      <PageHeader title="Members" sub="Everyone on Dealflo. Message anyone directly." />
+      <PageHeader icon="users" title="Members" sub="Everyone on Dealflo. Message anyone directly." />
       <form className="row" role="search"><input className="in" name="q" defaultValue={q} placeholder="Search name or organisation" aria-label="Search members" style={{ flex: '1 1 220px' }} />
         <select className="in" name="role" defaultValue={role} aria-label="Role"><option value="">Everyone</option>{([...SELF_SERVE_ROLES, 'irm'] as Role[]).map((r) => <option key={r} value={r}>{r === 'irm' ? 'Dealflo team' : ROLE_LABEL[r] + 's'}</option>)}</select><button className="btn sm o">Filter</button></form>
       {list.length ? <div className="grid">{list.map((u) => (

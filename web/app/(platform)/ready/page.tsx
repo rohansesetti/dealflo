@@ -9,7 +9,7 @@ export default async function Ready() {
   const deals = (await db().list('deals', { founderId: me.id })).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   return (
     <>
-      <PageHeader title="Investor Ready™" sub={`The team scores every company across eight areas, five points each. ${READY_PASS} or more out of 40 earns the Investor Ready™ mark, shown to investors on your deal.`} />
+      <PageHeader icon="diamond" title="Investor Ready™" sub={`The team scores every company across eight areas, five points each. ${READY_PASS} or more out of 40 earns the Investor Ready™ mark, shown to investors on your deal.`} />
       {!deals.length && <Empty>Create a deal and submit it for review to get scored. <Link href="/my-deals">Go to My deals</Link></Empty>}
       {deals.map((d) => { const s = readyScore(d); return (
         <Card key={d.id} title={d.company} aside={s === null ? <Chip>Waiting for review</Chip> : s >= READY_PASS ? <Chip tone="gold">◆ Investor Ready™ · {s}/40</Chip> : <Chip>{s}/40</Chip>}>

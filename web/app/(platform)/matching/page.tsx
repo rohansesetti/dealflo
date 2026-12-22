@@ -18,7 +18,7 @@ export default async function Matching({ searchParams }: { searchParams: SP }) {
   const back = `/matching`;
   return (
     <>
-      <PageHeader title="Matchmaking" sub="Every investor scored against each live deal on sector, stage, tax relief and ticket size." />
+      <PageHeader icon="shuffle" title="Matchmaking" sub="Every investor scored against each live deal on sector, stage, tax relief and ticket size." />
       <Flash sp={sp} />
       <form className="row"><label className="f">Show matches scoring at least<select name="min" defaultValue={String(min)}>{[[20, '20 (loose)'], [40, '40'], [60, '60'], [80, '80 (strong)']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label><button className="btn sm o" style={{ alignSelf: 'flex-end' }}>Apply</button></form>
       {live.length ? live.map((d) => {

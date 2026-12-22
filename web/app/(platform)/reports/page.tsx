@@ -13,7 +13,7 @@ export default async function Reports({ searchParams }: { searchParams: SP }) {
   const show = (h: string, v: string | number) => (h.startsWith('£') ? gbp(Number(v)) : h.startsWith('%') ? `${v}%` : String(v));
   return (
     <>
-      <PageHeader title="Reports" sub="Build a report, then download it for a spreadsheet or board pack."><a className="btn o" href={`/api/reports?type=${type}&months=${months}`}>Download CSV</a></PageHeader>
+      <PageHeader icon="chart" title="Reports" sub="Build a report, then download it for a spreadsheet or board pack."><a className="btn o" href={`/api/reports?type=${type}&months=${months}`}>Download CSV</a></PageHeader>
       <form className="row">
         <label className="f">Report<select name="type" defaultValue={type}>{Object.entries(REPORTS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
         <label className="f">Period<select name="months" defaultValue={String(months)}>{[3, 6, 12].map((n) => <option key={n} value={n}>Last {n} months</option>)}</select></label>

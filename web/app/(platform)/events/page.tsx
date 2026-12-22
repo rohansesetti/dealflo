@@ -32,7 +32,7 @@ export default async function Events({ searchParams }: { searchParams: SP }) {
   };
   return (
     <>
-      <PageHeader title="Events" sub="Deal nights, founder demo evenings and investor sessions." />
+      <PageHeader icon="calendar" title="Events" sub="Deal nights, founder demo evenings and investor sessions." />
       <Flash sp={sp} />
       {me.role === 'irm' && <Card title="New event"><details open={!events.length}><summary className="btn sm o">Create an event</summary>
         <form action={saveEvent} className="form" style={{ marginTop: 14 }}><Back to="/events" />

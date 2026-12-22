@@ -35,7 +35,7 @@ export default async function Calendar() {
   const days = [...new Set(ahead.map((x) => x.day))];
   return (
     <>
-      <PageHeader title="Calendar" sub="The next 60 days: events, calls, round closes and follow-ups." />
+      <PageHeader icon="calendar" title="Calendar" sub="The next 60 days: events, calls, round closes and follow-ups." />
       {overdue.length > 0 && <div className="card col"><b>Overdue · {overdue.length}</b>{overdue.slice(0, 10).map((x, i) => <Link key={i} href={x.href}>{fmtDay(x.day)} · {x.text}</Link>)}</div>}
       {days.length ? <div className="cal">{days.map((dd) => <div key={dd} className="card col" style={{ gap: 6 }}><h3>{dd === t0 ? 'Today' : new Date(dd + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })}</h3>
         {ahead.filter((x) => x.day === dd).map((x, i) => <Link key={i} href={x.href} className="row" style={{ color: 'inherit', textDecoration: 'none' }}>{x.time && <Chip>{x.time}</Chip>}<Chip tone={x.tone}>{x.tone === 'gold' ? 'Event' : x.tone === 'blue' ? 'Call' : x.tone === 'bad' ? 'Deadline' : 'To do'}</Chip><span>{x.text}</span></Link>)}</div>)}</div> : <Empty>Nothing in the next 60 days.</Empty>}

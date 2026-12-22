@@ -16,7 +16,7 @@ export default async function Intros({ searchParams }: { searchParams: SP }) {
   const sum = (f: (i: (typeof list)[number]) => boolean) => money(list.filter(f).reduce((a, i) => a + (i.commission ?? 0), 0));
   return (
     <>
-      <PageHeader title={team ? 'Introductions' : 'Introductions & payouts'} sub={team ? 'Founders and investors introduced by dealmakers. Update their stage and approve commission.' : 'Your introductions from first contact to payout. Amounts are confirmed by the team under your dealmaker terms.'} />
+      <PageHeader icon="share" title={team ? 'Introductions' : 'Introductions & payouts'} sub={team ? 'Founders and investors introduced by dealmakers. Update their stage and approve commission.' : 'Your introductions from first contact to payout. Amounts are confirmed by the team under your dealmaker terms.'} />
       <Flash sp={sp} />
       <Stats items={[['Introductions', String(list.length)], ['In progress', String(list.filter((i) => ['Reviewing', 'Listed', 'Raising'].includes(i.status)).length)], ['Approved', sum((i) => !!i.commission)], ['Payout requested', sum((i) => !!i.payoutRequestedAt && !i.paid), 'gold'], ['Paid', sum((i) => !!i.paid), 'ok']]} />
       <Card title="Pipeline"><Bars rows={STAGES.map((s) => [s, list.filter((i) => i.status === s).length])} /></Card>

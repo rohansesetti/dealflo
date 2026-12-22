@@ -17,7 +17,7 @@ export default async function Users({ searchParams }: { searchParams: SP }) {
   const back = '/users';
   return (
     <>
-      <PageHeader title="Members" sub="Every account: change roles, assign relationship managers, suspend access." />
+      <PageHeader icon="users" title="Members" sub="Every account: change roles, assign relationship managers, suspend access." />
       <Flash sp={sp} />
       <Stats items={[['Members', String(all.length)], ...SELF_SERVE_ROLES.map((r) => [ROLE_LABEL[r] + 's', String(all.filter((u) => u.role === r).length)] as [string, string]), ['Suspended', String(all.filter((u) => u.suspended).length), 'bad']]} />
       <form className="row" role="search"><input className="in" name="q" defaultValue={q} placeholder="Search name, email, organisation" aria-label="Search members" style={{ flex: '1 1 240px' }} />

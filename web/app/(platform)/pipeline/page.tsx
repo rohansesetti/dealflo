@@ -15,7 +15,7 @@ export default async function Pipeline() {
   const hard = commits.filter((c) => c.type === 'hard');
   return (
     <>
-      <PageHeader title="Pipeline" sub="Every deal by stage, the tax-year-end board and money still to close." />
+      <PageHeader icon="kanban" title="Pipeline" sub="Every deal by stage, the tax-year-end board and money still to close." />
       <Stats items={[['Days to 5 April', String(end.daysLeft), end.daysLeft < 45 ? 'bad' : 'gold'], ['SEIS/EIS deals open', String(relief.length)], ['Advance assurance approved', `${relief.filter((d) => d.aa === 'Approved').length} of ${relief.length}`], ['Committed, funds not in', money(hard.filter((c) => !c.funds).reduce((a, c) => a + c.amount, 0)), 'bad'], ['Certificates outstanding', String(hard.filter((c) => c.funds && !c.cert && deals.find((d) => d.id === c.dealId)?.relief !== 'None').length)]]} />
       <Card title="Deals by stage">
         <div className="kan">{DEAL_STATUSES.map((s) => <div key={s}><h3>{STATUS_LABEL[s]} · {deals.filter((d) => d.status === s).length}</h3>

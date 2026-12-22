@@ -16,7 +16,7 @@ export default async function Portfolio({ searchParams }: { searchParams: SP }) 
   const by = (k: 'sector' | 'stage') => { const m = new Map<string, number>(); commits.forEach((c) => { const d = deals.find((x) => x.id === c.dealId); if (d) m.set(d[k], (m.get(d[k]) ?? 0) + val(c)); }); return [...m.entries()].sort((a, b) => b[1] - a[1]); };
   return (
     <>
-      <PageHeader title="Portfolio" sub="What you hold, what it cost, and what you think it is worth now."><Link className="btn sm o" href="/relief">SEIS/EIS tracker</Link></PageHeader>
+      <PageHeader icon="pie" title="Portfolio" sub="What you hold, what it cost, and what you think it is worth now."><Link className="btn sm o" href="/relief">SEIS/EIS tracker</Link></PageHeader>
       <Flash sp={sp} />
       <Stats items={[['Invested', money(inv)], ['Current value', money(now), now >= inv ? 'ok' : 'bad'], ['Gain / loss', `${now - inv >= 0 ? '+' : '−'}${money(Math.abs(now - inv))}`, now >= inv ? 'ok' : 'bad'], ['Multiple', inv ? `${(now / inv).toFixed(2)}×` : '—'], ['Companies', String(commits.length)]]} />
       {commits.length > 0 && <div className="split"><Card title="By sector"><Bars rows={by('sector')} fmt={money} /></Card><Card title="By stage"><Bars rows={by('stage')} fmt={money} /></Card></div>}

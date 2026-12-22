@@ -21,7 +21,7 @@ export default async function Crm({ searchParams }: { searchParams: SP }) {
   const sum = (k: string) => cm.filter((c) => status(c) === k).reduce((a, c) => a + (c.amount * rate) / 100, 0);
   return (
     <>
-      <PageHeader title="CRM" sub="Your investors, follow-ups and commission." />
+      <PageHeader icon="contact" title="CRM" sub="Your investors, follow-ups and commission." />
       <Flash sp={sp} />
       <Stats items={[['Investors in my book', String(book.length)], ['Due this week', String(agenda.length), agenda.some((t) => (daysTo(t.next) ?? 1) < 0) ? 'bad' : ''], ['Client capital committed', money(cm.reduce((a, c) => a + c.amount, 0))], ['Commission due', money(sum('Due')), 'gold'], ['Commission paid', money(sum('Paid')), 'ok']]} />
       <div className="split">

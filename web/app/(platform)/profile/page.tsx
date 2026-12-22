@@ -15,7 +15,7 @@ export default async function Profile({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
   return (
     <>
-      <PageHeader title="Profile" sub={`${ROLE_LABEL[me.role]} · ${me.email}`} />
+      <PageHeader icon="user" title="Profile" sub={`${ROLE_LABEL[me.role]} · ${me.email}`} />
       <Flash sp={sp} />
       {me.role === 'investor' && (
         <Card title="Investor status" id="status">

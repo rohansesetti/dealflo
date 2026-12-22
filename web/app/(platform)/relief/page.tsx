@@ -20,7 +20,7 @@ export default async function Relief({ searchParams }: { searchParams: SP }) {
   const used = (s: 'SEIS' | 'EIS') => rows.filter(({ c, d }) => scheme(d!.relief) === s && taxYear(c.createdAt) === ty).reduce((a, x) => a + x.c.amount, 0);
   return (
     <>
-      <PageHeader title="SEIS/EIS tracker" sub="Estimated income tax relief on your commitments, by UK tax year." />
+      <PageHeader icon="percent" title="SEIS/EIS tracker" sub="Estimated income tax relief on your commitments, by UK tax year." />
       <Flash sp={sp} />
       <Table head={['Tax year', '#SEIS invested', '#SEIS relief (50%)', '#EIS invested', '#EIS relief (30%)', '#Total relief']} empty="No SEIS or EIS investments yet."
         rows={[...years.entries()].sort().reverse().map(([y, v]) => [y, gbp(v.SEIS), gbp(v.SEIS * 0.5), gbp(v.EIS), gbp(v.EIS * 0.3), <b key="t">{gbp(v.SEIS * 0.5 + v.EIS * 0.3)}</b>])} />

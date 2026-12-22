@@ -49,7 +49,7 @@ export default async function Outreach({ searchParams }: { searchParams: SP }) {
 
   return (
     <>
-      <PageHeader title="Investor outreach" sub="Import contact lists, email from your own inbox, and track every reply against the target.">
+      <PageHeader icon="send" title="Investor outreach" sub="Import contact lists, email from your own inbox, and track every reply against the target.">
         <a className="btn sm o" href="/api/outreach">Download CSV</a>
       </PageHeader>
       <Flash sp={sp} />

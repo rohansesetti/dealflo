@@ -14,7 +14,7 @@ export default async function Rewards({ searchParams }: { searchParams: SP }) {
   const ranked = a.users.filter((u: PublicUser) => u.role === board && !u.suspended).map((u) => ({ u, p: score(u, a).points })).filter((x) => x.p > 0).sort((x, y) => y.p - x.p).slice(0, 20);
   return (
     <>
-      <PageHeader title="Rewards" sub="Points for what you do on Dealflo: referring members, introductions, investing, learning." />
+      <PageHeader icon="award" title="Rewards" sub="Points for what you do on Dealflo: referring members, introductions, investing, learning." />
       {me.role !== 'irm' && <>
         <Stats items={[['Your points', String(mine.points), 'gold'], ['Tier', tier(mine.points)], ['Next tier', nt ? `${nt[0]} at ${nt[1]}` : 'Top tier']]} />
         {nt && <Card title={`${nt[1] - mine.points} points to ${nt[0]}`}><Meter value={(mine.points / nt[1]) * 100} gold /></Card>}

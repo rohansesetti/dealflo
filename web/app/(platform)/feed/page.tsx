@@ -25,7 +25,7 @@ export default async function Feed({ searchParams }: { searchParams: SP }) {
   const m = MODULE.get('posts')!;
   return (
     <>
-      <PageHeader title="Feed" sub="What's happening on Dealflo, and news from members." />
+      <PageHeader icon="activity" title="Feed" sub="What's happening on Dealflo, and news from members." />
       <Flash sp={sp} />
       <Card><form action={saveRecord} className="col" style={{ gap: 8 }}><Back to="/feed" /><Hidden name="module" value={m.id} />
         <textarea className="in" name="text" rows={3} maxLength={5000} required placeholder="Share news, a milestone or a question" aria-label="Post" />
