@@ -1,0 +1,96 @@
+import 'server-only';
+// Demo mode, for previewing the app (for example in GitHub Codespaces). Never on in production.
+// Every company, person and figure here is invented.
+import { randomUUID } from 'node:crypto';
+import { db, nowIso, type Col, type Deal, type User } from './db';
+import { hashPassword } from './auth';
+
+export const demoMode = () => process.env.DEALFLO_DEMO === '1' && process.env.NODE_ENV !== 'production';
+export const DEMO_PASSWORD = 'dealflo-demo-1';
+
+export const DEMO_ACCOUNTS: { key: string; email: string; name: string; label: string }[] = [
+  { key: 'admin', email: 'admin@demo.dealflo.uk', name: 'Priya Shah', label: 'Team admin: admin portal, requests, every deal' },
+  { key: 'team', email: 'team@demo.dealflo.uk', name: 'Tom Ellis', label: 'Team member (not an admin)' },
+  { key: 'investor', email: 'investor@demo.dealflo.uk', name: 'Hannah Brooks', label: 'Investor, set up, with a portfolio' },
+  { key: 'newinvestor', email: 'new@demo.dealflo.uk', name: 'Sam Okafor', label: 'New investor, not set up yet' },
+  { key: 'founder', email: 'founder@demo.dealflo.uk', name: 'Leah Morgan', label: 'Founder raising on Dealflo' },
+  { key: 'dealmaker', email: 'dealmaker@demo.dealflo.uk', name: 'Marcus Reid', label: 'Dealmaker running a syndicate' },
+  { key: 'accountant', email: 'accountant@demo.dealflo.uk', name: 'Ruth Adeyemi', label: 'Partner firm: accountant' },
+  { key: 'rnd', email: 'rnd@demo.dealflo.uk', name: 'Owen Price', label: 'Partner firm: R&D and grants' },
+  { key: 'advisor', email: 'advisor@demo.dealflo.uk', name: 'Claire Whitfield', label: 'Advisor' },
+  { key: 'student', email: 'student@demo.dealflo.uk', name: 'Jas Kaur', label: 'Student' },
+];
+
+const day = (n: number) => new Date(Date.now() + n * 86400_000).toISOString();
+const date = (n: number) => day(n).slice(0, 10);
+
+/** Wipes the demo store and loads the sample data. */
+export async function seedDemo(): Promise<void> {
+  if (!demoMode()) throw new Error('Demo mode is off.');
+  const d = db();
+  const cols: Col[] = ['users', 'sessions', 'emails', 'deals', 'docs', 'ndas', 'commits', 'views', 'questions', 'saved', 'tickets', 'syndicates', 'events', 'rsvps', 'partnerFees', 'rnd', 'daystats', 'audit', 'outbox', 'errors', 'settings', 'onetime', 'alerts', 'requests', 'messages'];
+  for (const c of cols) for (const r of await d.list(c)) await d.remove(c, (r as { id: string }).id);
+
+  const hash = await hashPassword(DEMO_PASSWORD);
+  const id: Record<string, string> = {};
+  const base = (key: string, extra: Partial<User>): User => {
+    const a = DEMO_ACCOUNTS.find((x) => x.key === key)!;
+    id[key] = id[key] ?? randomUUID();
+    return { id: id[key]!, email: a.email, name: a.name, role: 'investor', org: '', passwordHash: hash, createdAt: day(-20), emailVerifiedAt: day(-20), lastLoginAt: day(-1), ...extra };
+  };
+  for (const k of DEMO_ACCOUNTS.map((a) => a.key)) id[k] = randomUUID();
+  const onboardedInvestor: Partial<User> = { investorCategory: 'High net worth', investorCertifiedAt: day(-18), kyc: { status: 'verified', provider: 'manual', at: day(-17), note: 'Passport on video call' }, quiz: { passedAt: day(-17), attempts: [{ at: day(-17), score: 6, of: 6 }] }, offerRequestedAt: day(-17), offerConfirmedAt: day(-16) };
+  const users: User[] = [
+    base('admin', { role: 'irm', org: 'Dealflo', createdAt: day(-60) }),
+    base('team', { role: 'irm', org: 'Dealflo', createdAt: day(-40) }),
+    base('investor', { ...onboardedInvestor, org: 'Angel investor', sectors: ['Climate', 'Consumer', 'Health'], stages: ['Seed'], reliefPref: 'Any', ticketMax: 25000, irmId: id.admin, partnerId: id.accountant, sharePartner: true, source: 'Partner: Adeyemi & Co', createdAt: day(-25) }),
+    base('newinvestor', { org: '', emailVerifiedAt: undefined, createdAt: day(-3), source: 'linkedin', lastLoginAt: day(-3) }),
+    base('founder', { role: 'founder', org: 'Tidewell Energy', createdAt: day(-30) }),
+    base('dealmaker', { role: 'dealmaker', org: 'Reid Ventures', createdAt: day(-28) }),
+    base('accountant', { role: 'partner', org: 'Adeyemi & Co', partnerType: 'Accountant', partnerSlug: 'adeyemi-and-co', createdAt: day(-35) }),
+    base('rnd', { role: 'partner', org: 'Price R&D Advisory', partnerType: 'R&D and grants', partnerSlug: 'price-rnd-advisory', createdAt: day(-33) }),
+    base('advisor', { role: 'advisor', org: 'Independent CFO', createdAt: day(-22) }),
+    base('student', { role: 'student', org: 'University of Leeds', createdAt: day(-12) }),
+  ];
+  // A few more investors, so the numbers and funnel look like a real week.
+  const more = [['Aisha Rahman', -9, true], ['Ben Carter', -7, true], ['Chloe Wright', -6, false], ['Dev Patel', -4, false], ['Ella Fraser', -2, false], ['Finn Doyle', -1, false]] as const;
+  for (const [name, ago, set] of more) users.push({ id: randomUUID(), email: name.toLowerCase().replace(/\s/g, '.') + '@example.com', name, role: 'investor', org: '', passwordHash: hash, createdAt: day(ago), emailVerifiedAt: set ? day(ago) : undefined, source: ['linkedin', 'Referral', 'newsletter', 'Partner: Adeyemi & Co'][Math.abs(ago) % 4], ...(set ? onboardedInvestor : { investorCertifiedAt: day(ago) }) });
+  for (const u of users) { await d.put('users', u); await d.put('emails', { id: u.email, userId: u.id }); }
+
+  const deal = (x: Partial<Deal> & Pick<Deal, 'company' | 'tagline' | 'sector'>): Deal => ({ id: randomUUID(), founderId: id.founder!, stage: 'Seed', location: 'London', relief: 'SEIS/EIS', round: 600000, valuation: 4000000, minTicket: 5000, minClose: 300000, instrument: 'Ordinary shares', closes: date(30), teaser: '', highlights: [], risks: [], status: 'live', preCommitted: 0, createdAt: day(-20), aa: 'Approved', readiness: { Team: 5, Market: 4, Product: 4, Traction: 4, Financials: 4, Legal: 5, 'Round terms': 4, 'Data room': 4 }, ...x });
+  const deals = [
+    deal({ company: 'Tidewell Energy', tagline: 'Heat batteries that let small factories run on off-peak power', sector: 'Climate', teaser: 'Tidewell stores cheap overnight electricity as heat and releases it through the working day. Eight pilot sites cut energy bills by about a third.', highlights: ['8 paid pilots across the Midlands', '£410k contracted revenue', 'Innovate UK grant secured', 'Founding team from Rolls-Royce and Octopus'], risks: ['Hardware takes longer and costs more to scale than software', 'Depends on energy price spreads staying wide'], preCommitted: 150000, lead: 'Northern Angels', leadAmount: 100000, featured: true }),
+    deal({ company: 'Quillmark', tagline: 'Contract review for small law firms, priced per matter', sector: 'B2B software', stage: 'Pre-seed', relief: 'SEIS', round: 250000, valuation: 2000000, minTicket: 2500, minClose: 150000, closes: date(18), teaser: 'Quillmark flags risky clauses and missing terms in commercial contracts. 41 firms pay monthly after a free trial.', highlights: ['41 paying firms', '£9k monthly recurring revenue', '4% monthly churn'], risks: ['Crowded market with well-funded competitors'], preCommitted: 40000 }),
+    deal({ company: 'Orchard & Oak Foods', tagline: 'Chilled ready meals for nurseries and schools', sector: 'Consumer', relief: 'EIS', round: 900000, valuation: 6500000, minTicket: 10000, minClose: 500000, closes: date(45), teaser: 'Orchard & Oak supplies nutritionist-designed meals to 160 nurseries, delivered chilled twice a week.', highlights: ['160 nurseries supplied', '£1.4m revenue last year', 'Gross margin 38%'], risks: ['Food safety and supply chain risk', 'Thin margins in food manufacturing'], preCommitted: 300000 }),
+    deal({ company: 'Pellucid Health', tagline: 'At-home eye tests for diabetic patients', sector: 'Health', status: 'review', teaser: 'Pellucid’s phone attachment lets patients check for diabetic eye disease between clinic visits.', highlights: ['NHS pilot with two trusts'], risks: ['Needs medical device approval'] }),
+  ];
+  for (const x of deals) await d.put('deals', x);
+  const [tide, quill, orchard] = deals as [Deal, Deal, Deal, Deal];
+
+  const commit = (dealId: string, userId: string, type: 'soft' | 'hard', amount: number, ago: number) => d.put('commits', { id: randomUUID(), dealId, userId, type, amount, createdAt: day(ago) });
+  const investors = users.filter((u) => u.role === 'investor' && u.offerConfirmedAt);
+  for (const u of investors) await d.put('ndas', { id: randomUUID(), dealId: tide.id, userId: u.id, createdAt: day(-10) });
+  await d.put('ndas', { id: randomUUID(), dealId: orchard.id, userId: id.investor!, createdAt: day(-8) });
+  await commit(tide.id, id.investor!, 'hard', 20000, -9); await commit(orchard.id, id.investor!, 'soft', 15000, -5);
+  await commit(tide.id, investors[1]!.id, 'hard', 10000, -6); await commit(quill.id, investors[2]!.id, 'soft', 5000, -2);
+
+  await d.put('syndicates', { id: randomUUID(), leadId: id.dealmaker!, name: 'Climate Operators', thesis: 'Hardware and industrial climate companies with paying customers before they raise.', carry: 10, minTicket: 5000, status: 'Approved', members: [id.investor!], applicants: [investors[1]!.id], picks: { [tide.id]: 'Real pilots, real bills cut. The best industrial heat team I’ve met this year.' }, createdAt: day(-15) });
+  await d.put('events', { id: randomUUID(), title: 'Tax-year-end pitch night', starts: date(21) + 'T18:30', place: 'Shoreditch, London', online: '', capacity: 60, about: 'Three SEIS/EIS companies pitch before 5 April. Drinks after.', dealIds: [tide.id, quill.id], guests: [], createdBy: id.admin!, createdAt: day(-5) });
+  await d.put('partnerFees', { id: randomUUID(), partnerId: id.accountant!, text: 'Introduction: Hannah Brooks', amount: 400, status: 'Due', createdAt: day(-4) });
+  await d.put('rnd', { id: `rnd_${id.founder}`, founderId: id.founder!, company: 'Tidewell Energy', periodEnd: '2026-03-31', firstClaim: true, spend: 180000, total: 420000, lossMaking: true, estimate: Math.round(180000 * 1.86 * 0.145), scheme: 'ERIS', grant: { name: 'Innovate UK Smart', amount: 250000, matchNeeded: 85000 }, wantsHelp: true, share: true, status: 'Open', createdAt: day(-6), updatedAt: day(-6) });
+
+  const now = nowIso();
+  await d.put('tickets', { id: randomUUID(), userId: id.investor!, subject: 'Climate deals before April', topic: 'Find me deals', body: 'I’d like to put about £30k into two or three climate companies before the end of the tax year. EIS preferred.', status: 'Waiting on member', priority: 'Normal', due: day(1), assignee: id.admin, notes: [{ by: id.admin!, text: 'Good fit for Tidewell and the March pipeline.', at: day(-1) }], thread: [{ by: id.admin!, text: 'Tidewell Energy is live now and fits well. Two more climate rounds open in February; I’ll send them as soon as they do.', at: day(-1), team: true }], createdAt: day(-2), updatedAt: day(-1) });
+  await d.put('tickets', { id: randomUUID(), userId: id.founder!, subject: 'Intro to a heat-pump distributor', topic: 'Introduce me to someone', body: 'Do you know anyone at a national heat-pump distributor? We want a channel partner for 2027.', status: 'New', priority: 'Normal', due: day(1), assignee: id.team, notes: [], thread: [], createdAt: now, updatedAt: now });
+  await d.put('tickets', { id: randomUUID(), userId: users.find((u) => u.name === 'Dev Patel')!.id, subject: 'My ID check link didn’t work', topic: 'Something is broken', body: 'The link to book my ID call goes to a blank page.', status: 'New', priority: 'High', due: day(-0.1), notes: [], thread: [], createdAt: day(-1.2), updatedAt: day(-1.2) });
+
+  // Two weeks of visits, so Growth has something to show.
+  const pages = ['/', '/tax-relief', '/signup', '/login', '/for/advisors', '/deals'], srcs = ['Direct', 'linkedin.com', 'google.com', 'newsletter', 'seedlegals.com'];
+  for (let i = 13; i >= 0; i--) {
+    const v = 60 + ((i * 37) % 50) + (i < 4 ? 40 : 0), row = { id: date(-i), views: v, pages: {} as Record<string, number>, sources: {} as Record<string, number> };
+    pages.forEach((p, j) => (row.pages[p] = Math.round(v / (j + 2))));
+    srcs.forEach((s, j) => (row.sources[s] = Math.round(v / (j + 1.6))));
+    await d.put('daystats', row);
+  }
+  for (const [by, action, detail] of [[id.admin, 'Team sign-in', 'demo'], [id.admin, 'Verified an ID', 'Hannah Brooks'], [id.team, 'Replied to a request', 'Climate deals before April']] as const) await d.put('audit', { id: randomUUID(), by: by!, action, detail, at: day(-1) });
+}
