@@ -13,10 +13,10 @@ import { Icon, iconFor } from '@/components/Icon';
 import { addTask, deleteTask, dismissTodo, toggleTask } from '../actions';
 
 const QUICK: Record<Role, [string, string][]> = {
-  founder: [['New deal', '/my-deals'], ['Investor Ready™', '/ready'], ['Treasury', '/t/treasury'], ['Cap table', '/t/captable'], ['Messages', '/messages'], ['Support', '/support']],
-  investor: [['Browse deals', '/deals'], ['Deal requests', '/requests'], ['Events', '/events'], ['Portfolio', '/portfolio'], ['Tax relief', '/relief'], ['Saved deals', '/saved']],
+  founder: [['New deal', '/my-deals'], ['Raise calculator', '/calc/raise'], ['Investor Ready™', '/ready'], ['Treasury', '/t/treasury'], ['Cap table', '/t/captable'], ['Messages', '/messages'], ['Support', '/support']],
+  investor: [['Browse deals', '/deals'], ['Deal requests', '/requests'], ['Events', '/events'], ['Portfolio', '/portfolio'], ['Returns and relief', '/calc/returns'], ['Saved deals', '/saved']],
   irm: [['Outreach', '/outreach'], ['Pipeline', '/pipeline'], ['Applications', '/team'], ['Matchmaking', '/matching'], ['CRM', '/crm'], ['Reports', '/reports']],
-  dealmaker: [['New introduction', '/intros'], ['Invite and earn', '/invite'], ['Playbook', '/courses'], ['Messages', '/messages']],
+  dealmaker: [['New introduction', '/intros'], ['Earnings calculator', '/calc/earnings'], ['Invite and earn', '/invite'], ['Playbook', '/courses'], ['Messages', '/messages']],
   advisor: [['My clients', '/t/clients'], ['Services', '/t/services'], ['Invoices', '/t/invoices'], ['Messages', '/messages'], ['Support', '/support']],
   partner: [],
   student: [['Courses', '/courses'], ['Deal analyses', '/t/analyses'], ['Mentors', '/t/mentors'], ['Support', '/support']],

@@ -30,7 +30,7 @@ export default async function Marketplace({ searchParams }: { searchParams: SP }
   const href = (k: string) => { const p = new URLSearchParams(); if (k) p.set('f', k); if (q) p.set('q', q); if (sector) p.set('sector', sector); const x = p.toString(); return x ? `/deals?${x}` : '/deals'; };
   return (
     <>
-      <PageHeader icon="compass" title="Marketplace" sub="Every company here has been reviewed by the Dealflo team." />
+      <PageHeader icon="compass" title="Marketplace" sub="Every company here has been reviewed by the Dealflo team.">{me.role === 'investor' && <Link className="btn sm o" href="/calc/portfolio">How many companies to back?</Link>}</PageHeader>
       <p className="note" style={{ margin: 0 }}><b>{RISK_WARNING}</b> <Link href="/risk">Take 2 mins to learn more</Link></p>
       <nav className="tabs" aria-label="Filter deals">{TABS.map(([k, l, fn]) => <Link key={k} href={href(k)} aria-current={k === f ? 'page' : undefined}>{l}<span>{open.filter(fn).length}</span></Link>)}</nav>
       <form className="row" role="search">{f && <input type="hidden" name="f" value={f} />}<input className="in" name="q" defaultValue={q} placeholder="Search by company or sector" aria-label="Search deals" style={{ flex: '1 1 220px' }} />

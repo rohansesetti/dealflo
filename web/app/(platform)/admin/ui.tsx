@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-const TABS: [string, string][] = [['/admin', 'Overview'], ['/admin/members', 'People and access'], ['/admin/growth', 'Growth'], ['/admin/health', 'Site health'], ['/admin/log', 'Activity log'], ['/support', 'Requests']];
+const TABS: [string, string][] = [['/admin', 'Overview'], ['/admin/members', 'People and access'], ['/admin/growth', 'Growth'], ['/admin/health', 'Site health'], ['/admin/log', 'Activity log'], ['/admin/seedlegals', 'SeedLegals'], ['/support', 'Requests']];
 export function AdminTabs({ at }: { at: string }) {
   return <nav className="tabs" aria-label="Admin">{TABS.map(([h, l]) => <Link key={h} href={h} aria-current={h === at ? 'page' : undefined}>{l}</Link>)}</nav>;
 }

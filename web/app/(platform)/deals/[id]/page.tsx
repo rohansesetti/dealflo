@@ -95,7 +95,7 @@ export default async function DealPage({ params, searchParams }: P) {
           {f?.milestones.length ? <Card title="Milestones"><Milestones items={f.milestones} /><Source f={f} /></Card> : null}
           {f?.team.length ? <Card title="Team" id="team"><TeamGrid team={f.team} /></Card> : null}
           {d.readiness && Object.keys(d.readiness).length > 0 && <Card title="How Dealflo scored it" aside={readyScore(d) !== null ? <Chip tone={readyScore(d)! >= READY_PASS ? 'gold' : ''}>{readyScore(d)}/40</Chip> : undefined}><ReadyBars scores={d.readiness} /><p className="src">Our analysts score every company on eight areas before it’s listed. It’s our view, not a recommendation.</p></Card>}
-          {d.relief !== 'None' && <Card title="Tax relief, illustrated" id="relief"><ReliefIllustration relief={d.relief} amount={Math.max(10000, d.minTicket || 0)} /></Card>}
+          {d.relief !== 'None' && <Card title="Tax relief, illustrated" id="relief" aside={me.role === 'investor' ? <Link className="btn xs o" href={`/calc/returns?deal=${d.id}`}>Model your own numbers</Link> : undefined}><ReliefIllustration relief={d.relief} amount={Math.max(10000, d.minTicket || 0)} /></Card>}
           {memo && (open ? <Card title="Investment memo" aside={memo.signedAt ? <Chip tone="ok">Signed off {fmtDay(memo.signedAt)}</Chip> : <Chip>Draft</Chip>}><p className="note" style={{ margin: 0 }}>{(memo.sections.Summary ?? '').slice(0, 240)}{(memo.sections.Summary ?? '').length > 240 ? '…' : ''}</p><Link className="btn sm o" href={`/memo/${d.id}`} style={{ alignSelf: 'flex-start' }}>Read the memo</Link></Card>
             : <Card title="Investment memo"><p className="note" style={{ margin: 0 }}>Sign the NDA to read the analyst memo.</p></Card>)}
           {!open ? (

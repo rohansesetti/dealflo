@@ -11,13 +11,13 @@ const earn: NavItem[] = [['/rewards', 'Rewards'], ['/invite', 'Invite and earn']
 
 export const NAV: Record<Role, NavGroup[]> = {
   founder: [DASH,
-    { label: 'Raise', items: [['/my-deals', 'My deals'], ['/ready', 'Investor Ready™'], ['/t/opps', 'Opportunities'], ['/t/services', 'Find advisors'], ['/t/negotiations', 'Negotiations'], ['/t/invoices', 'Invoices']] },
+    { label: 'Raise', items: [['/my-deals', 'My deals'], ['/calc/raise', 'Raise calculator'], ['/ready', 'Investor Ready™'], ['/t/opps', 'Opportunities'], ['/t/services', 'Find advisors'], ['/t/negotiations', 'Negotiations'], ['/t/invoices', 'Invoices']] },
     { label: 'Company', items: [['/t/treasury', 'Treasury'], ['/t/financials', 'Financials'], ['/t/captable', 'Cap table'], ['/rnd', 'R&D and grants'], ['/connections', 'Accounting software']] },
     { label: 'IP royalties', items: [['/t/ip', 'IP assets'], ['/t/ipoffer', 'Royalty offerings'], ['/t/royalties', 'Royalty payments']] },
     community([['/companies', 'Companies'], ['/t/library', 'Library'], ['/t/hours', 'Office hours']]), account(earn)],
   investor: [DASH,
     { label: 'Invest', items: [['/deals', 'Marketplace'], ['/requests', 'Deal requests'], ['/syndicates', 'Syndicates'], ['/saved', 'Saved deals'], ['/rooms', 'Deal rooms'], ['/companies', 'Companies']] },
-    { label: 'Portfolio', items: [['/portfolio', 'Portfolio'], ['/relief', 'SEIS/EIS tracker'], ['/tax-pack', 'Tax pack'], ['/t/secondary', 'Secondary market']] },
+    { label: 'Portfolio', items: [['/portfolio', 'Portfolio'], ['/calc/returns', 'Returns and relief'], ['/calc/portfolio', 'Spreading your money'], ['/relief', 'SEIS/EIS tracker'], ['/tax-pack', 'Tax pack'], ['/t/secondary', 'Secondary market']] },
     { label: 'IP royalties', items: [['/t/ipoffer', 'Royalty offerings'], ['/t/ipinvest', 'My IP investments']] },
     community([['/t/news', 'News'], ['/t/library', 'Library']]), account([['/t/negotiations', 'Negotiations'], ...earn])],
   irm: [DASH,
@@ -27,7 +27,7 @@ export const NAV: Record<Role, NavGroup[]> = {
     community([['/t/news', 'News'], ['/t/library', 'Library'], ['/t/cases', 'Case studies'], ['/t/mentors', 'Mentor sessions'], ['/t/hours', 'Office hours']]),
     { label: 'Account', items: [['/messages', 'Messages'], ['/notifications', 'Notifications'], ['/calendar', 'Calendar'], ['/t/calls', 'Video calls'], ['/two-step', 'Two-step login'], ['/profile', 'Profile']] }],
   dealmaker: [DASH,
-    { label: 'Deals', items: [['/intros', 'Introductions & payouts'], ['/syndicates', 'My syndicates'], ['/companies', 'Companies']] },
+    { label: 'Deals', items: [['/intros', 'Introductions & payouts'], ['/calc/earnings', 'Earnings calculator'], ['/syndicates', 'My syndicates'], ['/companies', 'Companies']] },
     { label: 'Learn', items: [['/courses', 'Dealmaker playbook'], ['/t/library', 'Library'], ['/t/cases', 'Case studies']] },
     community(), account(earn)],
   advisor: [DASH,
@@ -51,7 +51,7 @@ export const PARTNER_TOOLS: Record<PartnerType, NavItem[]> = {
 /** Each firm type only gets its own tools: an accountant never sees R&D cases, an R&D firm never sees the relief planner. */
 export const partnerMay = (u: { role: string; partnerType?: string }, path: string) => u.role === 'partner' && PARTNER_TOOLS[(u.partnerType as PartnerType) ?? 'Other']?.some(([h]) => h === path) === true;
 
-export const ADMIN: NavGroup = { label: 'Admin', items: [['/admin', 'Overview'], ['/admin/members', 'People and access'], ['/admin/growth', 'Growth'], ['/admin/health', 'Site health'], ['/admin/log', 'Activity log']] };
+export const ADMIN: NavGroup = { label: 'Admin', items: [['/admin', 'Overview'], ['/admin/members', 'People and access'], ['/admin/growth', 'Growth'], ['/admin/health', 'Site health'], ['/admin/log', 'Activity log'], ['/admin/seedlegals', 'SeedLegals model']] };
 
 /** The sidebar for one person: their role's groups, tailored by firm type and onboarding progress. Admins get the admin portal. */
 export function navFor(u: PublicUser, admin = false): NavGroup[] {
