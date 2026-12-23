@@ -37,7 +37,7 @@ export async function sendEmail(m: Mail): Promise<'sent' | 'failed' | 'not sent'
       });
       if (res.ok) status = 'sent'; else { status = 'failed'; error = `Resend ${res.status}: ${(await res.text()).slice(0, 200)}`; }
     } catch (e) { status = 'failed'; error = e instanceof Error ? e.message.slice(0, 200) : 'Network error'; }
-  } else if (process.env.NODE_ENV !== 'production') {
+  } else if (process.env.NODE_ENV !== 'production' || process.env.DEALFLO_DEMO === '1') {
     (globalThis as { __mail?: unknown[] }).__mail?.push({ to: m.to, kind: m.kind, subject: m.subject, text });
     if (!(globalThis as { __mail?: unknown[] }).__mail) console.info(`[email not sent: no RESEND_API_KEY] to ${m.to}: ${m.subject}\n${text}`);
   }

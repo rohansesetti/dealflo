@@ -175,3 +175,13 @@ For team accounts listed in `ADMIN_EMAILS` (or every team account while it is em
 ## Requests (`/support`)
 
 Members ask the team for something specific: deals that fit them, an introduction, help with a raise, tax certificates, a call, or a problem. Each request is assigned automatically (to the investor’s relationship manager, otherwise the team member with the fewest open requests), gets a reply-by time from its priority (urgent 4 working hours, high 1 working day, normal 2), and is a conversation both sides can add to. The team can reassign, change priority and status, and leave notes only the team sees. Members are emailed at every team reply.
+
+## Deal pages and charts
+
+Investor deal pages show the company's figures as charts: key numbers, revenue by year (forecasts hatched and labelled), monthly revenue and costs from the founder's books (Xero, QuickBooks or typed in; only to investors who signed the NDA, and only if the founder opts in), use of funds in percent and pounds, market size, milestones, team, the Investor Ready™ score by area, and a tax relief illustration. Every chart says where its figures came from and whether a Dealflo analyst has checked them.
+
+Founders fill these in on their deal page ("Charts on your investor page"). With `ANTHROPIC_API_KEY` set they can upload the pitch deck (or paste a Dropbox or Google Drive link) and the figures are pulled out for them to review; nothing shows to investors until the founder publishes and confirms the figures are accurate. Any edit clears the team's "checked" mark until someone checks again.
+
+## Preview speed
+
+`npm run dev` now uses Turbopack. `npm run preview` builds and serves the production version (fast pages). In Codespaces, `.devcontainer/live.sh` starts the dev server at once, switches to a production build when it's ready, and rebuilds in the background after each new commit.

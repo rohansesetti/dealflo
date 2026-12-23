@@ -10,6 +10,9 @@ import { STATUS_LABEL, statusTone } from '@/components/DealCard';
 import { Back, Card, Chip, Flash, Hidden, PageHeader } from '@/components/ui';
 import { askQuestion, commit, signNda, toggleSave, withdrawCommit } from '../../actions';
 import { onboarded, RISK_WARNING } from '@/lib/onboarding';
+import { accountsSeries } from '@/lib/facts';
+import { FundsBar, KeyNumbers, MarketRings, Milestones, ReadyBars, ReliefIllustration, RevenueColumns, TeamGrid } from '@/components/Infographics';
+import type { DealFacts } from '@/lib/db';
 
 type P = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 export default async function DealPage({ params, searchParams }: P) {
@@ -34,6 +37,12 @@ export default async function DealPage({ params, searchParams }: P) {
   const mine = commits.find((c) => c.userId === me.id);
   const open = owner || !!nda;
   const seen = new Set((await db().get('views', `${d.id}_${me.id}`))?.docs ?? []);
+  const f = d.facts;
+  // Monthly figures from the founder's own books (Xero, QuickBooks or typed in), if they chose to share them. NDA first.
+  const books = f?.useAccounts ? accountsSeries(await db().list('records', { userId: d.founderId })) : null;
+  const founder = books ? await db().get('users', d.founderId) : null;
+  const deckSeries = f?.revenue.length ? f.revenue : [];
+  const sections: [string, string, boolean][] = [['overview', 'Overview', true], ['traction', 'Traction', deckSeries.length > 1 || (books?.months.length ?? 0) > 1], ['funds', 'Use of funds', !!f?.useOfFunds.length], ['market', 'Market', !!f?.market], ['team', 'Team', !!f?.team.length], ['relief', 'Tax relief', d.relief !== 'None'], ['room', 'Data room', true]];
   return (
     <>
       <nav className="note"><Link href={me.role === 'investor' ? '/deals' : '/my-deals'}>{me.role === 'investor' ? 'Marketplace' : 'Deals'}</Link> / {d.company}</nav>
@@ -50,6 +59,7 @@ export default async function DealPage({ params, searchParams }: P) {
       <Flash sp={sp} />
       <p className="note" style={{ margin: 0 }}><b>{RISK_WARNING}</b> <Link href="/risk">Take 2 mins to learn more</Link></p>
       {synds.length > 0 && <p className="row" style={{ margin: 0, gap: 6 }}><span className="note">Backed by</span>{synds.map((x) => <Link key={x.id} className="chip gold" href={`/syndicates/${x.id}`}>{x.name} syndicate</Link>)}</p>}
+      {f?.metrics.length ? <KeyNumbers metrics={f.metrics} /> : null}
       <dl className="terms">
         <div><dt>Raising</dt><dd>{money(d.round)}</dd></div>
         <div><dt>Valuation</dt><dd>{d.valuation ? money(d.valuation) : '—'}<small>pre-money</small></dd></div>
@@ -57,19 +67,33 @@ export default async function DealPage({ params, searchParams }: P) {
         <div><dt>Minimum ticket</dt><dd>{d.minTicket ? money(d.minTicket) : '—'}</dd></div>
         <div><dt>Round closes</dt><dd>{d.closes ? fmtDay(d.closes) : '—'}{d.closes && (daysTo(d.closes) ?? -1) >= 0 && <small>{daysTo(d.closes)} days left</small>}</dd></div>
       </dl>
+      <nav className="tabs dnav" aria-label="On this page">{sections.filter((x) => x[2]).map(([h, l]) => <a key={h} href={`#${h}`}>{l}</a>)}</nav>
       <div className="split">
         <div className="col">
           {d.video && embedUrl(d.video) && <Card title="Founder pitch"><div className="video"><iframe src={embedUrl(d.video)} title={`${d.company} pitch video`} loading="lazy" allow="fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></div></Card>}
-          {memo && (open ? <Card title="Investment memo" aside={memo.signedAt ? <Chip tone="ok">Signed off {fmtDay(memo.signedAt)}</Chip> : <Chip>Draft</Chip>}><p className="note" style={{ margin: 0 }}>{(memo.sections.Summary ?? '').slice(0, 240)}{(memo.sections.Summary ?? '').length > 240 ? '…' : ''}</p><Link className="btn sm o" href={`/memo/${d.id}`} style={{ alignSelf: 'flex-start' }}>Read the memo</Link></Card>
-            : <Card title="Investment memo"><p className="note" style={{ margin: 0 }}>Sign the NDA to read the analyst memo.</p></Card>)}
-          <Card title="Overview">
+          <Card title="Overview" id="overview">
             <div className="prose">{d.teaser.split('\n').filter(Boolean).map((p, i) => <p key={i}>{p}</p>)}</div>
-            {d.highlights.length > 0 && <><span className="k">Highlights</span><ul className="prose">{d.highlights.map((h) => <li key={h}>{h}</li>)}</ul></>}
-            {d.risks.length > 0 && <><span className="k">Risks</span><ul className="prose">{d.risks.map((h) => <li key={h}>{h}</li>)}</ul></>}
+            {d.highlights.length > 0 && <><span className="k">Why investors are looking</span><ul className="hl">{d.highlights.map((h) => <li key={h}>{h}</li>)}</ul></>}
+            {d.risks.length > 0 && <><span className="k">Risks to weigh up</span><ul className="hl risks">{d.risks.map((h) => <li key={h}>{h}</li>)}</ul></>}
             {(d.contactName || d.website) && <p className="note" style={{ margin: 0 }}>{d.contactName}{d.website && <> · <a href={d.website} target="_blank" rel="noopener noreferrer">{d.website.replace(/^https:\/\//, '').replace(/\/$/, '')}</a></>}</p>}
           </Card>
+          {(deckSeries.length > 1 || (books?.months.length ?? 0) > 1) && <Card title="Traction" id="traction">
+            {deckSeries.length > 1 && <><p className="rev-h">{f!.revenueKind}{deckSeries.some((x) => /^\d{4}$/.test(x.period)) ? ' by year' : ''}, from the pitch deck</p><RevenueColumns series={deckSeries} label={f!.revenueKind} /><Source f={f!} /></>}
+            {books && books.months.length > 1 && (open
+              ? <><p className="rev-h">Monthly revenue and costs, from their books</p><RevenueColumns series={books.months} label="Monthly revenue" /><p className="src">{books.synced ? `Monthly revenue and costs from ${d.company}’s accounting software` : `Monthly revenue and costs entered by ${d.company}`}{founder?.ledger?.syncedAt ? `, updated ${fmtDay(founder.ledger.syncedAt)}` : ''}.{books.synced && <Chip tone="ok">From their books</Chip>}</p>
+                {(() => { const last = books.months.at(-1)!, burn = last.costs - last.amount, cash = founder?.ledger?.cash; return burn > 0 && cash ? <p className="note" style={{ margin: 0 }}>Spending about <b>{gbp(burn)}</b> a month more than it earns, with <b>{gbp(cash)}</b> in the bank: roughly <b>{Math.max(0, Math.floor(cash / burn))} months</b> of runway before this round.</p> : null; })()}</>
+              : <p className="note" style={{ margin: 0 }}>{d.company} shares monthly figures from its accounts. Sign the NDA to see them.</p>)}
+          </Card>}
+          {f?.useOfFunds.length ? <Card title="What the money is for" id="funds"><FundsBar funds={f.useOfFunds} round={d.round} /><Source f={f} /></Card> : null}
+          {f?.market && <Card title="Market" id="market"><MarketRings market={f.market} /><Source f={f} /></Card>}
+          {f?.milestones.length ? <Card title="Milestones"><Milestones items={f.milestones} /><Source f={f} /></Card> : null}
+          {f?.team.length ? <Card title="Team" id="team"><TeamGrid team={f.team} /></Card> : null}
+          {d.readiness && Object.keys(d.readiness).length > 0 && <Card title="How Dealflo scored it" aside={readyScore(d) !== null ? <Chip tone={readyScore(d)! >= READY_PASS ? 'gold' : ''}>{readyScore(d)}/40</Chip> : undefined}><ReadyBars scores={d.readiness} /><p className="src">Our analysts score every company on eight areas before it’s listed. It’s our view, not a recommendation.</p></Card>}
+          {d.relief !== 'None' && <Card title="Tax relief, illustrated" id="relief"><ReliefIllustration relief={d.relief} amount={Math.max(10000, d.minTicket || 0)} /></Card>}
+          {memo && (open ? <Card title="Investment memo" aside={memo.signedAt ? <Chip tone="ok">Signed off {fmtDay(memo.signedAt)}</Chip> : <Chip>Draft</Chip>}><p className="note" style={{ margin: 0 }}>{(memo.sections.Summary ?? '').slice(0, 240)}{(memo.sections.Summary ?? '').length > 240 ? '…' : ''}</p><Link className="btn sm o" href={`/memo/${d.id}`} style={{ alignSelf: 'flex-start' }}>Read the memo</Link></Card>
+            : <Card title="Investment memo"><p className="note" style={{ margin: 0 }}>Sign the NDA to read the analyst memo.</p></Card>)}
           {!open ? (
-            <Card title="Data room">
+            <Card title="Data room" id="room">
               <p style={{ margin: 0 }}>Sign the NDA to open the data room, ask the founder questions and commit.</p>
               <form action={signNda}><Back to={here} /><Hidden name="dealId" value={d.id} /><button className="btn g">Sign the NDA</button></form>
               <p className="note" style={{ margin: 0 }}>Signing is recorded against your account. Everything in the room is confidential.</p>
@@ -119,4 +143,9 @@ export default async function DealPage({ params, searchParams }: P) {
       </div>
     </>
   );
+}
+
+/** Where a chart's figures came from, and whether the team has checked them. */
+function Source({ f }: { f: DealFacts }) {
+  return <p className="src">{f.source === 'deck' ? `From the company’s pitch deck${f.deckName ? ` (${f.deckName})` : ''}` : 'Figures provided by the company'}.{f.checkedAt ? <Chip tone="ok">Checked by Dealflo {fmtDay(f.checkedAt)}</Chip> : <Chip>Not yet checked by Dealflo</Chip>}</p>;
 }

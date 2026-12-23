@@ -120,6 +120,31 @@ export interface Deal {
   video?: string;
   /** later rounds, used to value holdings */
   rounds?: { date: string; valuation: number; note: string }[];
+  /** figures for the investor page's charts, read from the pitch deck or typed in by the founder */
+  facts?: DealFacts;
+  /** what the deck reader found, waiting for the founder to review before it's shown */
+  factsDraft?: DealFacts;
+}
+
+/** The numbers behind a deal page's charts. Every figure comes from the company: its deck, its accounts or the founder. */
+export interface DealFacts {
+  /** headline numbers, e.g. { label: 'Contracted revenue', value: '£410k' } */
+  metrics: { label: string; value: string; note?: string }[];
+  /** revenue by period, in pounds; kind says what was measured */
+  revenue: { period: string; amount: number }[];
+  revenueKind: 'Revenue' | 'Annual recurring revenue' | 'Monthly recurring revenue' | 'Sales';
+  /** how the round will be spent, in percent */
+  useOfFunds: { label: string; pct: number }[];
+  market?: { tam?: number; sam?: number; som?: number; note?: string };
+  milestones: { when: string; text: string; done: boolean }[];
+  team: { name: string; role: string; background?: string }[];
+  /** show monthly revenue from the founder's Financials (Xero, QuickBooks or typed in) instead of the deck's */
+  useAccounts?: boolean;
+  source: 'deck' | 'founder';
+  deckName?: string;
+  updatedAt: string;
+  /** a Dealflo analyst compared the figures with the deck and accounts */
+  checkedBy?: string; checkedAt?: string;
 }
 export interface DealDoc { id: string; dealId: string; name: string; folder: string; url: string; createdAt: string }
 export interface Nda { id: string; dealId: string; userId: string; createdAt: string }
