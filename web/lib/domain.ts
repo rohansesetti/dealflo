@@ -71,6 +71,17 @@ export function weekly<T extends { createdAt: string }>(items: T[], n = 8): [str
   return out;
 }
 
+/** Running total at the end of each of the last n weeks (count, or the sum of val). */
+export function trend<T extends { createdAt: string }>(items: T[], val: (x: T) => number = () => 1, n = 12): [string, number][] {
+  const out: [string, number][] = [];
+  for (let i = n - 1; i >= 0; i--) {
+    const end = Date.now() - i * 7 * 86_400_000;
+    const label = i === 0 ? 'Today' : new Date(end).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    out.push([label, items.reduce((a, x) => (new Date(x.createdAt).getTime() <= end ? a + val(x) : a), 0)]);
+  }
+  return out;
+}
+
 export interface Todo { id: string; text: string; sub?: string; href: string; tone?: 'bad' | 'gold' | 'ok' }
 
 /** What this member should do next, built from their own data. Dismissed items stay hidden. */
