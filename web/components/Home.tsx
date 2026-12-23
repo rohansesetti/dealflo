@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { BookButton } from './BookButton';
-import { Calculators } from './Calculators';
+import { TaxCalculator } from './TaxCalculator';
 
 // Public homepage. Every deal, person and figure in the pictures is an illustration and is labelled as one:
 // real deal figures on a public page would be a financial promotion and need sign-off first.
@@ -162,7 +162,7 @@ export function Home() {
       id: 'earn', tone: 'navy', title: 'Earn when the rounds you bring close.', shot: <EarnShot />,
       lede: 'Dealmakers introduce founders and investors. We do the review, the memo and the paperwork, and pay your share when the round completes. Advisors list their services and work with founders who are getting ready.',
       items: [['Paid introductions', 'A tracked link and credit on every introduction.'], ['Earnings and payouts', 'See what each introduction is worth and request payment.'], ['Advisor services', 'List what you offer, take bookings, invoice founders.'], ['Rewards', 'Leaderboards for the members who bring the most.']],
-      cta: <div className="H-row"><BookButton role="dealmaker" className="H-btn light">Book a dealmaker call</BookButton><a className="H-more" href="#tax">Work out your earnings</a><a className="H-more" href="/for/advisors">For advisors</a></div>,
+      cta: <div className="H-row"><BookButton role="dealmaker" className="H-btn light">Book a dealmaker call</BookButton><a className="H-more" href="/for/advisors">For advisors</a></div>,
     },
     {
       id: 'learn', flip: true, title: 'Learn venture on live deals.', shot: <LearnShot />,
@@ -212,9 +212,9 @@ export function Home() {
           <div className="H-w">
             <div className="H-taxh">
               <h2 className="H-d2" id="tax-h">Up to half of what you invest, back from your tax bill.</h2>
-              <p className="H-lede" style={{ fontSize: 17 }}>SEIS gives 50% income tax relief and EIS 30%, and both can be carried back a year, so an investment made before 5 April can cut the bill you pay in January. Dealmakers can work out what their introductions pay. Nothing you type leaves this page.</p>
+              <p className="H-lede" style={{ fontSize: 17 }}>SEIS gives 50% income tax relief and EIS 30%, and both can be carried back a year, so an investment made before 5 April can cut the bill you pay in January. Nothing you type leaves this page.</p>
             </div>
-            <Calculators />
+            <TaxCalculator />
           </div>
         </section>
 
