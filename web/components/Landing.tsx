@@ -40,7 +40,7 @@ export function Landing() {
         <header className="L-top">
             <Brand />
             <nav aria-label="Homepage" className="L-nav">
-              <a href="#product">Why Dealflo</a><a href="#who">Who it&apos;s for</a><a href="#how">How it works</a><a href="#tax">Tax relief</a><a href="#faq">FAQ</a>
+              <a href="#product">Why Dealflo</a><a href="#everything">Features</a><a href="#who">Who it&apos;s for</a><a href="#how">How it works</a><a href="#tax">Calculators</a><a href="#faq">FAQ</a>
             </nav>
             <span style={{ display: 'flex', gap: 8 }}><a className="L-btn L-sm L-ghost" href="/login">Log in</a><BookButton className="L-btn L-sm L-light">Book a call</BookButton></span>
           </header>
@@ -89,6 +89,10 @@ export function Landing() {
           </div>
         </div>
         <div className="L-mq" aria-label="What's included"><div className="L-mq-t">{[...FEATURES, ...FEATURES, ...FEATURES].map((f, i) => <span className="L-mq-i" key={i}><b>{f}</b></span>)}</div></div>
+      </section>
+
+      <section className="M-partner" aria-label="Partner">
+        <div className="L-wrap"><span>In partnership with</span><b>SeedLegals</b><small>Legal partner</small></div>
       </section>
 
       <LandingBody />

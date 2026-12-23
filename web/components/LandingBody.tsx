@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { BookButton } from './BookButton';
-import { TaxCalculator } from './TaxCalculator';
+import { Calculators } from './Calculators';
+import { FeatureMap } from './FeatureMap';
 import type { Role } from '@/lib/validation';
 
 // Homepage body, after the hero: feature cards, one row per audience, how it works, FAQ, closing section, footer.
@@ -90,6 +91,8 @@ export function LandingBody() {
           </div>
         </section>
 
+        <FeatureMap />
+
         {ROWS.map((r, i) => (
           <section key={r.role} id={r.id} className={`L-wrap M-row${i % 2 ? ' M-flip' : ''}`} aria-label={r.eye}>
             <div className="M-txt L-rv">
@@ -103,9 +106,15 @@ export function LandingBody() {
           </section>
         ))}
 
-        <section id="tax" className="L-wrap M-sec M-taxw" aria-label="Tax relief calculator">
-          <div className="M-head2 L-rv"><span className="M-eye">SEIS and EIS</span><h2 className="M-h2">See what an SEIS or EIS investment could save you</h2><p className="M-lead">Relief can be carried back a year, so an investment made before 5 April can cut the bill you pay in January. Put in your numbers: nothing you type leaves this page.</p></div>
-          <div className="L-rv"><TaxCalculator /></div>
+        <section className="L-wrap M-also" aria-labelledby="also-h">
+          <h2 id="also-h">Also on Dealflo</h2>
+          <a href="/for/students" className="M-alsoc"><b>Students</b><span>Learn venture on live deals, with graded analyses, mentors and a certificate.</span><i aria-hidden="true">Read more</i></a>
+          <a href="/for/advisors" className="M-alsoc"><b>Advisors</b><span>Lawyers, accountants and CFOs working with founders who are getting ready to raise.</span><i aria-hidden="true">Read more</i></a>
+        </section>
+
+        <section id="tax" className="L-wrap M-sec M-taxw" aria-label="Calculators">
+          <div className="M-head2 L-rv"><span className="M-eye">Calculators</span><h2 className="M-h2">See what you could save, or earn</h2><p className="M-lead">Investors: see what SEIS or EIS relief could take off your tax bill. It can be carried back a year, so an investment made before 5 April can cut the bill you pay in January. Dealmakers: see what your introductions could pay. Nothing you type leaves this page.</p></div>
+          <div className="L-rv"><Calculators /></div>
         </section>
 
         <section id="how" className="L-wrap M-sec M-howw" aria-label="How it works">
@@ -145,8 +154,8 @@ export function LandingBody() {
         <div className="L-wrap">
           <div className="M-fgrid">
             <div className="M-fbrand"><span className="L-brand"><span className="L-dia" style={{ background: '#C9A227' }} /><span className="L-h" style={{ fontSize: 22, fontWeight: 700, color: '#F2F0EA' }}>Dealflo</span></span><p>The investment platform for UK startups.</p></div>
-            <nav aria-label="Platform"><h3>Platform</h3><a href="#product">Why Dealflo</a><a href="/tax-relief">Tax relief calculator</a><a href="#how">How it works</a><a href="#faq">FAQ</a></nav>
-            <nav aria-label="For"><h3>For</h3><a href="#who">Founders</a><a href="#who-investor">Investors</a><a href="#who-dealmaker">Dealmakers</a></nav>
+            <nav aria-label="Platform"><h3>Platform</h3><a href="#product">Why Dealflo</a><a href="#everything">Everything on Dealflo</a><a href="/tax-relief">Tax relief calculator</a><a href="#how">How it works</a><a href="#faq">FAQ</a></nav>
+            <nav aria-label="For"><h3>For</h3><a href="#who">Founders</a><a href="#who-investor">Investors</a><a href="#who-dealmaker">Dealmakers</a><a href="/for/students">Students</a><a href="/for/advisors">Advisors</a></nav>
             <nav aria-label="Get started"><h3>Get started</h3><BookButton plain>Book an intro call</BookButton></nav>
           </div>
           <p className="M-risk"><strong>Capital at risk.</strong> Investing in early-stage companies is high risk. You could lose all the money you invest, and shares are illiquid. Dealflo does not give investment advice.</p>
