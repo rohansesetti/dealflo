@@ -64,6 +64,16 @@ export interface User {
   offerConfirmedAt?: string;
   /* accounting software (tokens encrypted at rest) */
   ledger?: { provider: 'xero' | 'quickbooks'; tenantId: string; org: string; token: string; expiresAt: string; connectedAt: string; syncedAt?: string; cash?: number };
+  /* account security */
+  emailVerifiedAt?: string;
+  /** two-step login with an authenticator app. secret is encrypted; recovery holds hashes of unused recovery codes */
+  totp?: { secret: string; enabledAt?: string; recovery: string[]; lastStep?: number; show?: string };
+  passwordChangedAt?: string;
+  lastLoginAt?: string;
+  /** where they came from: utm_source, a partner firm, a referral */
+  source?: string;
+  /** reminder emails already sent, so each goes once: key -> when */
+  nudges?: Record<string, string>;
 }
 export type PublicUser = Omit<User, 'passwordHash'>;
 
@@ -126,9 +136,26 @@ export interface Task { id: string; userId: string; text: string; due: string; d
 export interface DealUpdate { id: string; dealId: string; userId: string; title: string; body: string; sentTo: number; createdAt: string }
 export interface Message { id: string; from: string; to: string; text: string; createdAt: string }
 export interface Touch { id: string; irmId: string; investorId: string; dealId?: string; kind: string; note: string; next: string; done: boolean; createdAt: string }
+/** A member's request to the team: a question, a problem, or something they want done for them. */
+export const REQUEST_TYPES = ['Find me deals', 'Introduce me to someone', 'Help with my raise', 'Tax relief and certificates', 'Book a call with the team', 'A deal', 'My account', 'Payments and fees', 'Something is broken', 'Other'] as const;
+export const TICKET_STATUSES = ['New', 'In progress', 'Waiting on member', 'Done'] as const;
+export type TicketStatus = (typeof TICKET_STATUSES)[number];
+export const PRIORITIES = ['Normal', 'High', 'Urgent'] as const;
 export interface Ticket {
-  id: string; userId: string; subject: string; topic: string; body: string; status: 'Open' | 'Closed';
-  reply?: string; repliedBy?: string; assignee?: string; notes: { by: string; text: string; at: string }[]; createdAt: string;
+  id: string; userId: string; subject: string; topic: string; body: string;
+  /** 'Open' and 'Closed' are from before the request desk; read them with ticketStatus() */
+  status: TicketStatus | 'Open' | 'Closed';
+  priority?: (typeof PRIORITIES)[number];
+  /** reply-by time for the team */
+  due?: string;
+  /** the conversation after the first message; team: true marks the team's replies */
+  thread?: { by: string; text: string; at: string; team: boolean }[];
+  /** first-version single reply, still shown */
+  reply?: string; repliedBy?: string;
+  assignee?: string; notes: { by: string; text: string; at: string }[];
+  /** error reference the member was shown, if they came from an error page */
+  ref?: string;
+  createdAt: string; updatedAt?: string; doneAt?: string;
 }
 export interface Intro {
   id: string; userId: string; kind: 'founder' | 'investor'; name: string; company: string; email: string; note: string;
@@ -199,6 +226,19 @@ export interface DealEvent {
 }
 export interface Rsvp { id: string; eventId: string; userId: string; status: 'Going' | 'Waitlist'; checkedIn: boolean; createdAt: string }
 
+/** A one-time link or login step. id is the sha256 of the token, so the token itself is never stored. */
+export interface OneTime { id: string; userId: string; kind: 'verify' | 'reset' | 'login'; expiresAt: string; attempts: number; createdAt: string }
+/** Every email the site tried to send (never the body: some hold sign-in links). */
+export interface OutboxRow { id: string; to: string; userId?: string; kind: string; subject: string; status: 'sent' | 'failed' | 'not sent'; error?: string; createdAt: string }
+/** Server errors, grouped: id is a hash of the message and the page. */
+export interface ErrorRow { id: string; message: string; path: string; kind: string; digest?: string; count: number; firstAt: string; lastAt: string; resolved: boolean; alerted?: string }
+/** Who did what. Team and admin actions, sign-ins to team accounts, security changes. */
+export interface AuditRow { id: string; by: string; action: string; target?: string; detail?: string; at: string }
+/** Cookieless page counts for one day: no visitor ids, no IP addresses. id: YYYY-MM-DD */
+export interface DayStats { id: string; views: number; pages: Record<string, number>; sources: Record<string, number> }
+/** Site-wide switches the admins control. One row, id 'site'. */
+export interface SiteSettings { id: string; banner?: string; bannerTone?: 'info' | 'warn'; signupsPaused?: boolean; updatedBy?: string; updatedAt?: string }
+
 export interface Collections {
   users: User; sessions: Session; emails: EmailIndex;
   deals: Deal; docs: DealDoc; ndas: Nda; commits: Commit; views: DealView; questions: Question; saved: Saved;
@@ -206,6 +246,7 @@ export interface Collections {
   requests: DealRequest; alerts: Alert; prospects: Prospect; templates: Template;
   records: Rec; memos: Memo; events: DealEvent; rsvps: Rsvp;
   partnerFees: PartnerFee; rnd: RndCase; syndicates: Syndicate;
+  onetime: OneTime; outbox: OutboxRow; errors: ErrorRow; audit: AuditRow; daystats: DayStats; settings: SiteSettings;
 }
 export type Col = keyof Collections;
 export type Row<K extends Col> = Collections[K];

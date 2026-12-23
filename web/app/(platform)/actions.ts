@@ -17,6 +17,9 @@ import { onboarded, onboarding, nextAttemptAt, scoreQuiz, QUIZ_PASS } from '@/li
 import { identityProvider, startStripeCheck } from '@/lib/integrations/identity';
 import { sync as ledgerSync } from '@/lib/integrations/ledger';
 import { rndEstimate } from '@/lib/rnd';
+import { dueFor } from '@/lib/tickets';
+import { audit } from '@/lib/audit';
+import { sendEmail, link as mailLink } from '@/lib/email';
 
 const safeBack = (fd: FormData) => {
   const b = str(fd, 'back', 200);
@@ -43,6 +46,15 @@ const must = <T,>(v: T | null | undefined, msg = 'Not found'): T => { if (v == n
 const owns = (d: Deal, u: PublicUser) => u.role === 'irm' || d.founderId === u.id;
 const newId = () => randomUUID();
 const certified = (u: PublicUser) => onboarded(u);
+
+/* ---------------- email confirmation ---------------- */
+export const resendVerification = act(null, async (_fd, u) => {
+  if (u.emailVerifiedAt) return 'Your email is already confirmed.';
+  const { issue } = await import('@/lib/onetime');
+  const t = await issue(u.id, 'verify', 7 * 24 * 60);
+  await sendEmail({ to: u.email, userId: u.id, kind: 'confirm email', subject: 'Confirm your email for Dealflo', lines: [`Hi ${u.name.split(' ')[0]},`, 'Please confirm this is your email address. The link works for 7 days.'], button: { label: 'Confirm my email', url: mailLink(`/api/verify?t=${t}`) } });
+  return `We’ve sent a new link to ${u.email}.`;
+});
 
 /* ---------------- profile ---------------- */
 export const saveProfile = act(null, async (fd, u) => {
@@ -316,7 +328,7 @@ export const requestPayout = act(['dealmaker'], async (fd, u) => {
   const i = must(await db().get('intros', id(fd)));
   if (i.userId !== u.id || !i.commission || i.paid || i.payoutRequestedAt) throw new FormError('Not available.');
   await db().patch('intros', i.id, { payoutRequestedAt: nowIso() });
-  await db().put('tickets', { id: newId(), userId: u.id, subject: `Payout request: ${i.company || i.name}`, topic: 'Payments and fees', body: `Please pay my commission of £${i.commission.toLocaleString('en-GB')} for introducing ${i.name}${i.company ? ` (${i.company})` : ''}.`, status: 'Open', notes: [], createdAt: nowIso() });
+  await db().put('tickets', { id: newId(), userId: u.id, subject: `Payout request: ${i.company || i.name}`, topic: 'Payments and fees', body: `Please pay my commission of £${i.commission.toLocaleString('en-GB')} for introducing ${i.name}${i.company ? ` (${i.company})` : ''}.`, status: 'New', priority: 'High', due: dueFor('High'), notes: [], thread: [], createdAt: nowIso() });
   return 'Payout requested. The team will confirm.';
 });
 export const updateIntro = act(['irm'], async (fd) => {
@@ -661,6 +673,7 @@ export const manageUser = act(['irm'], async (fd, u) => {
   const t = must(await db().get('users', id(fd)));
   if (t.id === u.id) throw new FormError('You can’t change your own account here.');
   const what = oneOf(fd, 'do', ['suspend', 'restore', 'role', 'irm'] as const);
+  await audit(u.id, what === 'irm' ? 'Assigned a relationship manager' : what === 'role' ? 'Changed a role' : what === 'suspend' ? 'Suspended a member' : 'Restored a member', t.id, t.email);
   if (what === 'suspend') { if (t.role === 'irm') throw new FormError('Team accounts are managed with TEAM_EMAILS.'); await db().patch('users', t.id, { suspended: true }); for (const s of await db().list('sessions', { userId: t.id })) await db().remove('sessions', s.id); return `${t.name} is suspended and signed out.`; }
   if (what === 'restore') { await db().patch('users', t.id, { suspended: false }); return `${t.name} can sign in again.`; }
   if (what === 'irm') { if (t.role !== 'investor') throw new FormError('Only investors have a relationship manager.'); const irm = str(fd, 'irmId', 120); const m = irm ? await db().get('users', irm) : null; if (irm && m?.role !== 'irm') throw new FormError('Pick a team member.'); await db().patch('users', t.id, { irmId: m?.id }); return 'Relationship manager updated.'; }
@@ -681,10 +694,12 @@ export const startIdentity = act(['investor'], async (_fd, u) => {
   await db().patch('users', u.id, { kyc: { status: 'pending', provider: 'manual', at: nowIso() } });
   return 'Thanks. The team will book a short video call to check your ID.';
 });
-export const verifyIdentity = act(['irm'], async (fd) => {
+export const verifyIdentity = act(['irm'], async (fd, u) => {
   const target = must(await db().get('users', id(fd, 'userId')));
   const status = oneOf(fd, 'result', ['verified', 'failed'] as const);
   await db().patch('users', target.id, { kyc: { status, provider: target.kyc?.provider ?? 'manual', ref: target.kyc?.ref, at: nowIso(), note: str(fd, 'note', 200) || undefined } });
+  await audit(u.id, status === 'verified' ? 'Verified an ID' : 'Marked an ID check as failed', target.id, target.email);
+  await sendEmail({ to: target.email, userId: target.id, kind: status === 'verified' ? 'ID verified' : 'ID check failed', subject: status === 'verified' ? 'Your ID is verified' : 'We couldn’t verify your ID yet', lines: [`Hi ${target.name.split(' ')[0]},`, status === 'verified' ? 'Thanks, your identity is verified. That’s one step done on getting set up to invest.' : 'We couldn’t verify your identity from the check. The team will be in touch, or you can try again from Get set up.'], button: { label: 'Get set up', url: mailLink('/onboarding') } });
   return status === 'verified' ? `${target.name} is verified.` : `${target.name} marked as not verified.`;
 });
 export const submitQuiz = act(['investor'], async (fd, u) => {

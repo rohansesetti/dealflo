@@ -23,6 +23,7 @@ export default async function Signup({ searchParams }: { searchParams: Promise<R
       <form action={signup} className="form" style={{ gridTemplateColumns: '1fr' }}>
         {typeof sp.ref === 'string' && /^r[a-z0-9]{4,12}$/.test(sp.ref) && <input type="hidden" name="ref" value={sp.ref} />}
         {firm && <input type="hidden" name="partner" value={slug} />}
+        {typeof sp.utm_source === 'string' && /^[\w .-]{1,40}$/.test(sp.utm_source) && <input type="hidden" name="src" value={sp.utm_source} />}
         <fieldset className="roles"><legend className="k" style={{ marginBottom: 8 }}>I am</legend>
           {roles.map(([v, l]) => <label key={v}><input type="radio" name="role" value={v} defaultChecked={v === pre} /><span>{l}</span></label>)}
         </fieldset>
@@ -35,7 +36,7 @@ export default async function Signup({ searchParams }: { searchParams: Promise<R
         <label className="f">Company or firm{firm ? ' (optional)' : ''}<input name="org" maxLength={160} /></label>
         <label className="f">Password<input name="password" type="password" autoComplete="new-password" required minLength={10} /><span className="note" style={{ fontWeight: 400 }}>At least 10 characters.</span></label>
         {firm && <label className="check"><input type="checkbox" name="sharePartner" defaultChecked /><span>Let {firm.org || firm.name} see my Dealflo investments and tax certificates. You can change this any time.</span></label>}
-        <label className="check"><input type="checkbox" name="terms" required /><span>I agree to the terms and privacy policy.</span></label>
+        <label className="check"><input type="checkbox" name="terms" required /><span>I agree to the <Link href="/terms" target="_blank">terms of use</Link> and have read the <Link href="/privacy" target="_blank">privacy policy</Link>.</span></label>
         <button className="btn g">Create account</button>
       </form>
       <p className="note">Already a member? <Link href="/login">Log in</Link></p>

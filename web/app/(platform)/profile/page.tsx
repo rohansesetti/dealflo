@@ -1,8 +1,10 @@
+import Link from 'next/link';
 import { requireUser } from '@/lib/auth';
 import { INVESTOR_CATEGORIES, ROLE_LABEL, SECTORS, STAGES } from '@/lib/db/types';
 import { fmtDay } from '@/lib/format';
 import { Back, Card, Flash, PageHeader } from '@/components/ui';
 import { certifyInvestor, saveProfile, setPartnerShare } from '../actions';
+import { changePassword } from '../../(auth)/actions';
 import { db } from '@/lib/db';
 import type { PublicUser } from '@/lib/db/types';
 
@@ -46,6 +48,20 @@ export default async function Profile({ searchParams }: { searchParams: SP }) {
           {me.role === 'irm' && <label className="f">Commission rate (%)<input name="commissionPct" type="number" min={0} max={20} step={0.1} defaultValue={me.commissionPct ?? ''} /></label>}
           <button className="btn full" style={{ justifySelf: 'start' }}>Save</button>
         </form>
+      </Card>
+      <Card title="Sign-in and security">
+        <div className="kv">
+          <div><span>Email</span><b>{me.email}{me.emailVerifiedAt ? ' (confirmed)' : ' (not confirmed yet)'}</b></div>
+          <div><span>Two-step login</span><b>{me.totp?.enabledAt ? 'On' : 'Off'}</b></div>
+        </div>
+        <div className="row"><Link className="btn sm o" href="/two-step">{me.totp?.enabledAt ? 'Manage two-step login' : 'Turn on two-step login'}</Link></div>
+        <details><summary className="btn sm o">Change password</summary>
+          <form action={changePassword} className="form" style={{ marginTop: 12 }}>
+            <label className="f">Current password<input name="current" type="password" autoComplete="current-password" required /></label>
+            <label className="f">New password<input name="password" type="password" autoComplete="new-password" required minLength={10} /></label>
+            <label className="f">New password again<input name="again" type="password" autoComplete="new-password" required minLength={10} /></label>
+            <button className="btn sm full" style={{ justifySelf: 'start' }}>Change password</button>
+          </form></details>
       </Card>
     </>
   );

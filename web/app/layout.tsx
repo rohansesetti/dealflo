@@ -5,6 +5,7 @@ import './landing.css';
 import './globals.css';
 import './home.css';
 import { BookingDialog } from '@/components/BookingDialog';
+import { Track } from '@/components/Track';
 
 export const metadata: Metadata = {
   title: 'Dealflo · Where private deals get done',
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className={`${ui.variable} ${display.variable}`}>
         {children}
         <BookingDialog />
+        <Track />
       </body>
     </html>
   );

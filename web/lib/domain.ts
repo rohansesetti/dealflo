@@ -3,6 +3,7 @@ import type { Alert, Commit, Deal, DealDoc, DealRequest, DealView, Intro, Nda, P
 import { daysTo, money, today } from './format';
 import { COURSES } from './courses';
 import { onboarded } from './onboarding';
+import { overdue, ticketStatus } from './tickets';
 
 export interface Snap {
   me: PublicUser;
@@ -135,8 +136,9 @@ export function todos(s: Snap): Todo[] {
     const rv = s.deals.filter((d) => d.status === 'review').length;
     if (rv) add({ id: 'review-' + rv, text: `${rv} deal${rv > 1 ? 's' : ''} waiting for review`, sub: 'Approve or send back.', href: '/my-deals', tone: 'gold' });
     if (s.applicationsNew) add({ id: 'intake-' + s.applicationsNew, text: `${s.applicationsNew} new application${s.applicationsNew > 1 ? 's' : ''} from the homepage`, sub: 'Read their material before the call.', href: '/team', tone: 'gold' });
-    const tk = s.tickets.filter((t) => t.status !== 'Closed' && !t.reply).length;
-    if (tk) add({ id: 'tk-' + tk, text: `${tk} support ticket${tk > 1 ? 's' : ''} without a reply`, href: '/support' });
+    const mine = s.tickets.filter((t) => ['New', 'In progress'].includes(ticketStatus(t)) && (t.assignee === me.id || !t.assignee));
+    const late = mine.filter((t) => overdue(t)).length;
+    if (mine.length) add({ id: `tk-${mine.length}-${late}`, text: `${mine.length} request${mine.length > 1 ? 's' : ''} waiting on you${late ? `, ${late} late` : ''}`, sub: 'Yours, plus any nobody has picked up.', href: '/support?v=todo', tone: late ? 'bad' : 'gold' });
     const intros = s.intros.filter((i) => i.status === 'Submitted').length;
     if (intros) add({ id: 'intros-' + intros, text: `${intros} new introduction${intros > 1 ? 's' : ''} from dealmakers`, href: '/intros' });
   }

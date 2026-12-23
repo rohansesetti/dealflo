@@ -5,7 +5,7 @@ export type NavItem = [href: string, label: string];
 export type NavGroup = { label?: string; items: NavItem[] };
 
 const DASH: NavGroup = { items: [['/dashboard', 'Dashboard']] };
-const account = (extra: NavItem[] = []): NavGroup => ({ label: 'Account', items: [['/messages', 'Messages'], ['/notifications', 'Notifications'], ['/calendar', 'Calendar'], ['/t/calls', 'Video calls'], ...extra, ['/support', 'Support'], ['/profile', 'Profile']] });
+const account = (extra: NavItem[] = []): NavGroup => ({ label: 'Account', items: [['/messages', 'Messages'], ['/notifications', 'Notifications'], ['/calendar', 'Calendar'], ['/t/calls', 'Video calls'], ...extra, ['/support', 'Ask the team'], ['/profile', 'Profile']] });
 const community = (extra: NavItem[] = []): NavGroup => ({ label: 'Community', items: [['/feed', 'Feed'], ['/events', 'Events'], ['/network', 'Members'], ['/t/videos', 'Videos'], ...extra] });
 const earn: NavItem[] = [['/rewards', 'Rewards'], ['/invite', 'Invite and earn']];
 
@@ -23,8 +23,9 @@ export const NAV: Record<Role, NavGroup[]> = {
   irm: [DASH,
     { label: 'Deals', items: [['/my-deals', 'All deals'], ['/pipeline', 'Pipeline'], ['/deals', 'Marketplace'], ['/team', 'Applications'], ['/syndicates', 'Syndicates'], ['/companies', 'Companies']] },
     { label: 'Investors', items: [['/outreach', 'Outreach'], ['/requests', 'Deal requests'], ['/matching', 'Matchmaking'], ['/crm', 'CRM'], ['/intros', 'Introductions'], ['/t/connections', 'Connections'], ['/t/secondary', 'Secondary market']] },
-    { label: 'Firm', items: [['/reports', 'Reports'], ['/users', 'Members'], ['/partners', 'Partner firms'], ['/t/contracts', 'Contracts'], ['/t/analyses', 'Student analyses'], ['/rewards', 'Leaderboards']] },
-    community([['/t/news', 'News'], ['/t/library', 'Library'], ['/t/cases', 'Case studies'], ['/t/mentors', 'Mentor sessions'], ['/t/hours', 'Office hours']]), account()],
+    { label: 'Firm', items: [['/support', 'Requests'], ['/reports', 'Reports'], ['/users', 'Members'], ['/partners', 'Partner firms'], ['/t/contracts', 'Contracts'], ['/t/analyses', 'Student analyses'], ['/rewards', 'Leaderboards']] },
+    community([['/t/news', 'News'], ['/t/library', 'Library'], ['/t/cases', 'Case studies'], ['/t/mentors', 'Mentor sessions'], ['/t/hours', 'Office hours']]),
+    { label: 'Account', items: [['/messages', 'Messages'], ['/notifications', 'Notifications'], ['/calendar', 'Calendar'], ['/t/calls', 'Video calls'], ['/two-step', 'Two-step login'], ['/profile', 'Profile']] }],
   dealmaker: [DASH,
     { label: 'Deals', items: [['/intros', 'Introductions & payouts'], ['/syndicates', 'My syndicates'], ['/companies', 'Companies']] },
     { label: 'Learn', items: [['/courses', 'Dealmaker playbook'], ['/t/library', 'Library'], ['/t/cases', 'Case studies']] },
@@ -48,13 +49,16 @@ const PARTNER_TOOLS: Record<PartnerType, NavItem[]> = {
   Other: [['/partner/clients', 'Clients'], ['/partner/kit', 'Campaign kit']],
 };
 
-/** The sidebar for one person: their role's groups, tailored by firm type and onboarding progress. */
-export function navFor(u: PublicUser): NavGroup[] {
+export const ADMIN: NavGroup = { label: 'Admin', items: [['/admin', 'Overview'], ['/admin/members', 'People and access'], ['/admin/growth', 'Growth'], ['/admin/health', 'Site health'], ['/admin/log', 'Activity log']] };
+
+/** The sidebar for one person: their role's groups, tailored by firm type and onboarding progress. Admins get the admin portal. */
+export function navFor(u: PublicUser, admin = false): NavGroup[] {
+  if (u.role === 'irm' && admin) return [NAV.irm[0]!, ADMIN, ...NAV.irm.slice(1)];
   if (u.role === 'partner') return [
     { items: [['/partner', 'Overview']] },
     { label: u.partnerType ?? 'Your firm', items: PARTNER_TOOLS[u.partnerType ?? 'Other'] },
     { label: 'Community', items: [['/events', 'Events'], ['/feed', 'Feed'], ['/network', 'Members']] },
-    { label: 'Account', items: [['/messages', 'Messages'], ['/notifications', 'Notifications'], ['/calendar', 'Calendar'], ['/support', 'Support'], ['/profile', 'Profile']] },
+    { label: 'Account', items: [['/messages', 'Messages'], ['/notifications', 'Notifications'], ['/calendar', 'Calendar'], ['/support', 'Ask the team'], ['/profile', 'Profile']] },
   ];
   const groups = NAV[u.role];
   if (u.role === 'investor' && !onboarded(u)) return [{ items: [['/dashboard', 'Dashboard'], ['/onboarding', 'Get set up']] }, ...groups.slice(1)];

@@ -11,6 +11,8 @@ import { NavLinks } from '@/components/NavLinks';
 import { Icon, iconFor } from '@/components/Icon';
 import { CommandPalette, type PaletteItem } from '@/components/CommandPalette';
 import { logout } from '../(auth)/actions';
+import { isAdmin, siteSettings } from '@/lib/admin';
+import { resendVerification } from './actions';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +22,8 @@ const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2)
 
 export default async function PlatformLayout({ children }: { children: ReactNode }) {
   const me = await requireUser();
-  const groups = navFor(me);
+  const groups = navFor(me, isAdmin(me));
+  const site = await siteSettings();
 
   // What the search box can jump to: this role's pages, then the deals this person can open.
   const items: PaletteItem[] = groups.flatMap((g) => g.items.map(([href, label]) => ({ href, label, group: g.label ?? 'Home', icon: iconFor(href) })));
@@ -53,6 +56,8 @@ export default async function PlatformLayout({ children }: { children: ReactNode
           <span className="sp" />
           <Link className="bell" href="/notifications" aria-label={unread ? `Notifications, ${unread} new` : 'Notifications'}><Icon name="bell" size={19} />{unread > 0 && <b>{unread > 9 ? '9+' : unread}</b>}</Link>
         </header>
+        {site.banner && <div className={`sitebar${site.bannerTone === 'warn' ? ' warn' : ''}`} role="status">{site.banner}</div>}
+        {!me.emailVerifiedAt && <form action={resendVerification} className="verifybar"><input type="hidden" name="back" value="/dashboard" /><span>Please confirm your email: we sent a link to <b>{me.email}</b>.</span><button className="btn xs o">Send it again</button></form>}
         <main className="main" id="main">{children}</main>
       </div>
     </div>

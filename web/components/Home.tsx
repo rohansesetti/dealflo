@@ -42,6 +42,7 @@ export function HomeFooter() {
           <p><b>Capital at risk.</b> Investing in early-stage companies is high risk. You could lose all the money you invest, and shares are illiquid: you may not be able to sell them when you want to, or at all. Dividends are rare. Your shareholding may be diluted by later rounds.</p>
           <p>Tax relief depends on your circumstances and on the company keeping its SEIS or EIS status, and the rules can change. Dealflo does not give investment, tax or legal advice. Speak to a qualified adviser before you invest.</p>
           <p>Secondary trades and royalty investments carry their own risks, and there may be no buyer when you want to sell. Companies, people and figures shown on this site are illustrations, not real deals.</p>
+          <p className="H-legal-links"><a href="/terms">Terms of use</a><a href="/privacy">Privacy policy</a><a href="/cookies">Cookies</a><a href="/complaints">Complaints</a><a href="/risk">Risk summary</a></p>
           <p>© {new Date().getFullYear()} Dealflo, dealflo.uk</p>
         </div>
       </div>
