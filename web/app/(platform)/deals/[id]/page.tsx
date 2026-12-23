@@ -9,6 +9,7 @@ import { MeterKey, RoundMeter } from '@/components/RoundMeter';
 import { STATUS_LABEL, statusTone } from '@/components/DealCard';
 import { Back, Card, Chip, Flash, Hidden, PageHeader } from '@/components/ui';
 import { askQuestion, commit, signNda, toggleSave, withdrawCommit } from '../../actions';
+import { onboarded, RISK_WARNING } from '@/lib/onboarding';
 
 type P = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 export default async function DealPage({ params, searchParams }: P) {
@@ -17,7 +18,7 @@ export default async function DealPage({ params, searchParams }: P) {
   const d = /^[A-Za-z0-9_-]{1,120}$/.test(id) ? await db().get('deals', id) : null;
   if (!d || !visibleTo(d, me) || !['investor', 'irm', 'founder'].includes(me.role)) notFound();
   if (me.role === 'founder' && d.founderId !== me.id) notFound();
-  if (me.role === 'investor' && !me.investorCertifiedAt) return (<><PageHeader title={d.company} /><div className="card col"><b>Confirm your investor status to see this deal.</b><Link className="btn g" href="/profile" style={{ alignSelf: 'flex-start' }}>Confirm my status</Link></div></>);
+  if (me.role === 'investor' && !onboarded(me)) return (<><PageHeader title={d.company} /><div className="card col"><b>Finish getting set up to see deals.</b><p className="note" style={{ margin: 0 }}>UK rules ask us to confirm your investor status, check your identity, make sure you understand the risks and give you 24 hours to think before we show you investments.</p><Link className="btn g" href="/onboarding" style={{ alignSelf: 'flex-start' }}>Get set up</Link></div></>);
   const here = `/deals/${d.id}`;
   const owner = me.role === 'irm' || d.founderId === me.id;
   const [commits, docs, questions, updates, nda, saved, memo] = await Promise.all([
@@ -29,6 +30,7 @@ export default async function DealPage({ params, searchParams }: P) {
     await db().put('views', { id: key, dealId: d.id, userId: me.id, count: (v?.count ?? 0) + 1, first: v?.first ?? at, last: at, docs: v?.docs ?? [] });
   }
   const st = dealStats(d, commits);
+  const synds = (await db().list('syndicates')).filter((x) => x.status === 'Approved' && d.id in x.picks);
   const mine = commits.find((c) => c.userId === me.id);
   const open = owner || !!nda;
   const seen = new Set((await db().get('views', `${d.id}_${me.id}`))?.docs ?? []);
@@ -46,6 +48,8 @@ export default async function DealPage({ params, searchParams }: P) {
         </div>
       </header>
       <Flash sp={sp} />
+      <p className="note" style={{ margin: 0 }}><b>{RISK_WARNING}</b> <Link href="/risk">Take 2 mins to learn more</Link></p>
+      {synds.length > 0 && <p className="row" style={{ margin: 0, gap: 6 }}><span className="note">Backed by</span>{synds.map((x) => <Link key={x.id} className="chip gold" href={`/syndicates/${x.id}`}>{x.name} syndicate</Link>)}</p>}
       <dl className="terms">
         <div><dt>Raising</dt><dd>{money(d.round)}</dd></div>
         <div><dt>Valuation</dt><dd>{d.valuation ? money(d.valuation) : '—'}<small>pre-money</small></dd></div>

@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { randomUUID } from 'node:crypto';
 import { requireUser } from '@/lib/auth';
-import { db, nowIso, DEAL_STATUSES, DOC_FOLDERS, RELIEFS, SECTORS, STAGES, INVESTOR_CATEGORIES, PROSPECT_KINDS, PROSPECT_STAGES, SELF_SERVE_ROLES, AA_STATUSES, READY_AREAS, MEMO_SECTIONS, type PublicUser, type Role, type Deal, type Commit, type DealRequest, type Prospect, type Rec } from '@/lib/db';
+import { db, nowIso, PARTNER_TYPES, RND_STATUSES, DEAL_STATUSES, DOC_FOLDERS, RELIEFS, SECTORS, STAGES, INVESTOR_CATEGORIES, PROSPECT_KINDS, PROSPECT_STAGES, SELF_SERVE_ROLES, AA_STATUSES, READY_AREAS, MEMO_SECTIONS, type PublicUser, type Role, type Deal, type Commit, type DealRequest, type Prospect, type Rec } from '@/lib/db';
 import { FormError, str, num, oneOf, link, day, id, lines } from '@/lib/form';
 import { fitScore, isOpen, visibleTo, READY_PASS } from '@/lib/domain';
 import { MODULE, canEdit, canWrite, embedUrl, type Module } from '@/lib/modules';
@@ -13,6 +13,13 @@ import { COURSES } from '@/lib/courses';
 import { addDays, today } from '@/lib/format';
 import { advanceProspect, alertMatches, markCurrentSeen, prospectId } from '@/lib/pipeline';
 import { readContacts } from '@/lib/outreach';
+import { onboarded, onboarding, nextAttemptAt, scoreQuiz, QUIZ_PASS } from '@/lib/onboarding';
+import { identityProvider, startStripeCheck } from '@/lib/integrations/identity';
+import { sync as ledgerSync } from '@/lib/integrations/ledger';
+import { rndEstimate } from '@/lib/rnd';
+import { dueFor } from '@/lib/tickets';
+import { audit } from '@/lib/audit';
+import { sendEmail, link as mailLink } from '@/lib/email';
 
 const safeBack = (fd: FormData) => {
   const b = str(fd, 'back', 200);
@@ -38,7 +45,16 @@ function act(roles: readonly Role[] | null, handler: (fd: FormData, u: PublicUse
 const must = <T,>(v: T | null | undefined, msg = 'Not found'): T => { if (v == null) throw new FormError(msg); return v; };
 const owns = (d: Deal, u: PublicUser) => u.role === 'irm' || d.founderId === u.id;
 const newId = () => randomUUID();
-const certified = (u: PublicUser) => u.role === 'irm' || !!u.investorCertifiedAt;
+const certified = (u: PublicUser) => onboarded(u);
+
+/* ---------------- email confirmation ---------------- */
+export const resendVerification = act(null, async (_fd, u) => {
+  if (u.emailVerifiedAt) return 'Your email is already confirmed.';
+  const { issue } = await import('@/lib/onetime');
+  const t = await issue(u.id, 'verify', 7 * 24 * 60);
+  await sendEmail({ to: u.email, userId: u.id, kind: 'confirm email', subject: 'Confirm your email for Dealflo', lines: [`Hi ${u.name.split(' ')[0]},`, 'Please confirm this is your email address. The link works for 7 days.'], button: { label: 'Confirm my email', url: mailLink(`/api/verify?t=${t}`) } });
+  return `We’ve sent a new link to ${u.email}.`;
+});
 
 /* ---------------- profile ---------------- */
 export const saveProfile = act(null, async (fd, u) => {
@@ -176,7 +192,7 @@ export const setClosingStep = act(['irm'], async (fd) => {
 
 /* ---------------- deals: investors ---------------- */
 export const signNda = act(['investor', 'irm'], async (fd, u) => {
-  if (!certified(u)) throw new FormError('Confirm your investor status first, on your profile.');
+  if (!certified(u)) throw new FormError('Finish getting set up first: see Get set up.');
   const d = must(await db().get('deals', id(fd, 'dealId')));
   if (!isOpen(d) && d.status !== 'closed') throw new FormError('This deal is not open.');
   await db().create('ndas', { id: `${d.id}_${u.id}`, dealId: d.id, userId: u.id, createdAt: nowIso() });
@@ -189,7 +205,7 @@ export const askQuestion = act(['investor'], async (fd, u) => {
   return 'Question sent to the founder.';
 });
 export const commit = act(['investor'], async (fd, u) => {
-  if (!certified(u)) throw new FormError('Confirm your investor status first.');
+  if (!certified(u)) throw new FormError('Finish getting set up first: see Get set up.');
   const d = must(await db().get('deals', id(fd, 'dealId')));
   if (!isOpen(d)) throw new FormError('This round is not open.');
   if (!(await db().get('ndas', `${d.id}_${u.id}`))) throw new FormError('Sign the NDA first.');
@@ -312,7 +328,7 @@ export const requestPayout = act(['dealmaker'], async (fd, u) => {
   const i = must(await db().get('intros', id(fd)));
   if (i.userId !== u.id || !i.commission || i.paid || i.payoutRequestedAt) throw new FormError('Not available.');
   await db().patch('intros', i.id, { payoutRequestedAt: nowIso() });
-  await db().put('tickets', { id: newId(), userId: u.id, subject: `Payout request: ${i.company || i.name}`, topic: 'Payments and fees', body: `Please pay my commission of £${i.commission.toLocaleString('en-GB')} for introducing ${i.name}${i.company ? ` (${i.company})` : ''}.`, status: 'Open', notes: [], createdAt: nowIso() });
+  await db().put('tickets', { id: newId(), userId: u.id, subject: `Payout request: ${i.company || i.name}`, topic: 'Payments and fees', body: `Please pay my commission of £${i.commission.toLocaleString('en-GB')} for introducing ${i.name}${i.company ? ` (${i.company})` : ''}.`, status: 'New', priority: 'High', due: dueFor('High'), notes: [], thread: [], createdAt: nowIso() });
   return 'Payout requested. The team will confirm.';
 });
 export const updateIntro = act(['irm'], async (fd) => {
@@ -657,6 +673,7 @@ export const manageUser = act(['irm'], async (fd, u) => {
   const t = must(await db().get('users', id(fd)));
   if (t.id === u.id) throw new FormError('You can’t change your own account here.');
   const what = oneOf(fd, 'do', ['suspend', 'restore', 'role', 'irm'] as const);
+  await audit(u.id, what === 'irm' ? 'Assigned a relationship manager' : what === 'role' ? 'Changed a role' : what === 'suspend' ? 'Suspended a member' : 'Restored a member', t.id, t.email);
   if (what === 'suspend') { if (t.role === 'irm') throw new FormError('Team accounts are managed with TEAM_EMAILS.'); await db().patch('users', t.id, { suspended: true }); for (const s of await db().list('sessions', { userId: t.id })) await db().remove('sessions', s.id); return `${t.name} is suspended and signed out.`; }
   if (what === 'restore') { await db().patch('users', t.id, { suspended: false }); return `${t.name} can sign in again.`; }
   if (what === 'irm') { if (t.role !== 'investor') throw new FormError('Only investors have a relationship manager.'); const irm = str(fd, 'irmId', 120); const m = irm ? await db().get('users', irm) : null; if (irm && m?.role !== 'irm') throw new FormError('Pick a team member.'); await db().patch('users', t.id, { irmId: m?.id }); return 'Relationship manager updated.'; }
@@ -664,4 +681,164 @@ export const manageUser = act(['irm'], async (fd, u) => {
   const role = oneOf(fd, 'role', SELF_SERVE_ROLES);
   await db().patch('users', t.id, { role });
   return `${t.name} is now a ${role}.`;
+});
+
+/* ---------------- investor onboarding: identity, appropriateness, cooling-off ---------------- */
+export const startIdentity = act(['investor'], async (_fd, u) => {
+  if (u.kyc?.status === 'verified') return 'Your identity is already verified.';
+  if (identityProvider() === 'stripe') {
+    const s = await startStripeCheck(u.id, u.email).catch((e: unknown) => { throw new FormError(e instanceof Error ? e.message : 'Could not start the check.'); });
+    await db().patch('users', u.id, { kyc: { status: 'pending', provider: 'stripe', ref: s.ref, at: nowIso() } });
+    redirect(s.url);
+  }
+  await db().patch('users', u.id, { kyc: { status: 'pending', provider: 'manual', at: nowIso() } });
+  return 'Thanks. The team will book a short video call to check your ID.';
+});
+export const verifyIdentity = act(['irm'], async (fd, u) => {
+  const target = must(await db().get('users', id(fd, 'userId')));
+  const status = oneOf(fd, 'result', ['verified', 'failed'] as const);
+  await db().patch('users', target.id, { kyc: { status, provider: target.kyc?.provider ?? 'manual', ref: target.kyc?.ref, at: nowIso(), note: str(fd, 'note', 200) || undefined } });
+  await audit(u.id, status === 'verified' ? 'Verified an ID' : 'Marked an ID check as failed', target.id, target.email);
+  await sendEmail({ to: target.email, userId: target.id, kind: status === 'verified' ? 'ID verified' : 'ID check failed', subject: status === 'verified' ? 'Your ID is verified' : 'We couldn’t verify your ID yet', lines: [`Hi ${target.name.split(' ')[0]},`, status === 'verified' ? 'Thanks, your identity is verified. That’s one step done on getting set up to invest.' : 'We couldn’t verify your identity from the check. The team will be in touch, or you can try again from Get set up.'], button: { label: 'Get set up', url: mailLink('/onboarding') } });
+  return status === 'verified' ? `${target.name} is verified.` : `${target.name} marked as not verified.`;
+});
+export const submitQuiz = act(['investor'], async (fd, u) => {
+  if (u.quiz?.passedAt) return 'You have already passed.';
+  const wait = nextAttemptAt(u);
+  if (wait) throw new FormError(`You can try again after ${new Date(wait).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/London' })}.`);
+  const answers: Record<string, number> = {};
+  for (const [k, v] of fd.entries()) if (k.startsWith('q_') && typeof v === 'string' && /^[0-3]$/.test(v)) answers[k.slice(2)] = Number(v);
+  const r = scoreQuiz(answers);
+  if (!r) throw new FormError('Answer every question.');
+  const pass = r.score >= QUIZ_PASS, at = nowIso();
+  const attempts = [...(u.quiz?.attempts ?? []), { at, score: r.score, of: r.of, wrong: r.wrong.map((q) => q.id) }];
+  await db().patch('users', u.id, { quiz: { attempts, passedAt: pass ? at : undefined } });
+  if (!pass) throw new FormError(`You got ${r.score} of ${r.of}. Read the notes below and try again.`);
+  return `Passed: ${r.score} of ${r.of}.`;
+});
+export const requestOffers = act(['investor'], async (fd, u) => {
+  if (fd.get('understand') !== 'on') throw new FormError('Tick the box to confirm you have read the warning.');
+  if (!u.offerRequestedAt) await db().patch('users', u.id, { offerRequestedAt: nowIso() });
+  return 'Your 24 hours have started. You can finish the other steps meanwhile.';
+});
+export const confirmOffers = act(['investor'], async (_fd, u) => {
+  const o = onboarding(u);
+  if (!o.requested) throw new FormError('Start the 24 hours first.');
+  if (!o.cooled) throw new FormError('The 24 hours are not up yet.');
+  await db().patch('users', u.id, { offerConfirmedAt: nowIso() });
+  return o.status && o.identity && o.quiz ? 'All set. The marketplace is open to you.' : 'Confirmed. Finish the remaining steps to open the marketplace.';
+});
+
+/* ---------------- partner firms ---------------- */
+export const setPartnerShare = act(['investor', 'founder'], async (fd, u) => {
+  if (!u.partnerId) throw new FormError('You did not join through a partner firm.');
+  const on = fd.get('share') === 'on';
+  await db().patch('users', u.id, { sharePartner: on });
+  return on ? 'Your firm can now see your Dealflo investments.' : 'Your firm can no longer see your investments.';
+});
+export const savePartnerFirm = act(['partner'], async (fd, u) => {
+  await db().patch('users', u.id, { partnerType: oneOf(fd, 'partnerType', PARTNER_TYPES), org: str(fd, 'org', 160, true) });
+  return 'Firm details saved.';
+});
+export const addPartnerFee = act(['irm'], async (fd) => {
+  const p = must(await db().get('users', id(fd, 'partnerId')));
+  if (p.role !== 'partner') throw new FormError('That member is not a partner firm.');
+  await db().put('partnerFees', { id: newId(), partnerId: p.id, text: str(fd, 'text', 160, true), amount: num(fd, 'amount', 1, 1e7), status: 'Due', createdAt: nowIso() });
+  return `Fee added for ${p.org || p.name}.`;
+});
+export const markPartnerFeePaid = act(['irm'], async (fd) => {
+  const f = must(await db().get('partnerFees', id(fd)));
+  await db().patch('partnerFees', f.id, { status: 'Paid', paidAt: nowIso() });
+  return 'Marked as paid.';
+});
+
+/* ---------------- R&D tax relief and grants ---------------- */
+export const saveRnd = act(['founder'], async (fd, u) => {
+  const spend = num(fd, 'spend', 0, 1e9), total = num(fd, 'total', 0, 1e10);
+  if (total && spend > total) throw new FormError('R&D spend can’t be more than total spend.');
+  const lossMaking = fd.get('lossMaking') === 'yes';
+  const e = rndEstimate(spend, total, lossMaking);
+  const grantName = str(fd, 'grantName', 120), grantAmount = num(fd, 'grantAmount', 0, 1e9), matchNeeded = num(fd, 'matchNeeded', 0, 1e9);
+  const key = `rnd_${u.id}`, old = await db().get('rnd', key), now = nowIso();
+  const wantsHelp = fd.get('wantsHelp') === 'on', share = fd.get('share') === 'on';
+  await db().put('rnd', {
+    id: key, founderId: u.id, company: str(fd, 'company', 120, true), periodEnd: day(fd, 'periodEnd') || (() => { throw new FormError('Add the date your accounting period ends.'); })(), firstClaim: fd.get('firstClaim') === 'yes',
+    spend, total, lossMaking, estimate: Math.round(spend * e.rate), scheme: e.scheme,
+    grant: grantName || grantAmount || matchNeeded ? { name: grantName, amount: grantAmount, matchNeeded } : undefined,
+    wantsHelp, share, partnerId: wantsHelp && share ? old?.partnerId : undefined,
+    status: old?.status && wantsHelp ? old.status : 'Open', createdAt: old?.createdAt ?? now, updatedAt: now,
+  });
+  return 'Saved.';
+});
+export const takeRndCase = act(['partner'], async (fd, u) => {
+  if (u.partnerType !== 'R&D and grants') throw new FormError('Only R&D and grants firms can take cases.');
+  const c = must(await db().get('rnd', id(fd)));
+  if (!c.share || !c.wantsHelp) throw new FormError('This founder has not asked for help.');
+  if (c.partnerId && c.partnerId !== u.id) throw new FormError('Another firm is already helping.');
+  await db().patch('rnd', c.id, { partnerId: u.id, status: 'With a partner', updatedAt: nowIso() });
+  await db().put('messages', { id: newId(), from: u.id, to: c.founderId, text: `${u.org || u.name} will help with your R&D claim. We’ll be in touch to book a call.`, createdAt: nowIso() });
+  return `You’re now helping ${c.company}.`;
+});
+export const setRndStatus = act(['partner', 'founder', 'irm'], async (fd, u) => {
+  const c = must(await db().get('rnd', id(fd)));
+  if (!(u.role === 'irm' || c.founderId === u.id || c.partnerId === u.id)) throw new FormError('Not your case.');
+  if (fd.get('release') === '1') { await db().patch('rnd', c.id, { partnerId: undefined, status: 'Open', updatedAt: nowIso() }); return 'Released.'; }
+  await db().patch('rnd', c.id, { status: oneOf(fd, 'status', RND_STATUSES), updatedAt: nowIso() });
+  return 'Status updated.';
+});
+
+/* ---------------- accounting software ---------------- */
+export const syncLedger = act(['founder'], async (_fd, u) => {
+  const n = await ledgerSync(u.id).catch((e: unknown) => { throw new FormError(e instanceof Error ? e.message : 'Sync failed.'); });
+  return `Synced ${n} months into your Financials.`;
+});
+export const disconnectLedger = act(['founder'], async (_fd, u) => {
+  await db().patch('users', u.id, { ledger: undefined });
+  return 'Disconnected. Your past figures stay in Financials.';
+});
+
+/* ---------------- syndicates (run by dealmakers) ---------------- */
+const mySyndicate = async (sid: string, u: PublicUser) => {
+  const s = must(await db().get('syndicates', sid));
+  if (s.leadId !== u.id && u.role !== 'irm') throw new FormError('Only the lead can do that.');
+  return s;
+};
+export const createSyndicate = act(['dealmaker'], async (fd, u) => {
+  await db().put('syndicates', {
+    id: newId(), leadId: u.id, name: str(fd, 'name', 80, true), thesis: str(fd, 'thesis', 600, true),
+    carry: (() => { const c = Number(str(fd, 'carry', 6)); if (!(c >= 0 && c <= 20)) throw new FormError('The lead’s share of carry must be between 0% and 20%.'); return c; })(), minTicket: num(fd, 'minTicket', 0, 1e7), status: 'Pending', members: [], applicants: [], picks: {}, createdAt: nowIso(),
+  });
+  return 'Syndicate created. The team will review it before investors can join.';
+});
+export const reviewSyndicate = act(['irm'], async (fd) => {
+  const s = must(await db().get('syndicates', id(fd)));
+  await db().patch('syndicates', s.id, { status: oneOf(fd, 'status', ['Approved', 'Closed', 'Pending'] as const) });
+  return 'Syndicate updated.';
+});
+export const joinSyndicate = act(['investor'], async (fd, u) => {
+  const s = must(await db().get('syndicates', id(fd)));
+  if (s.status !== 'Approved') throw new FormError('This syndicate is not open.');
+  if (fd.get('leave') === '1') { await db().patch('syndicates', s.id, { members: s.members.filter((m) => m !== u.id), applicants: s.applicants.filter((m) => m !== u.id) }); return 'You have left the syndicate.'; }
+  if (!onboarded(u)) throw new FormError('Finish getting set up first.');
+  if (s.members.includes(u.id) || s.applicants.includes(u.id)) return 'Already requested.';
+  await db().patch('syndicates', s.id, { applicants: [...s.applicants, u.id] });
+  return 'Request sent to the lead.';
+});
+export const decideApplicant = act(['dealmaker', 'irm'], async (fd, u) => {
+  const s = await mySyndicate(id(fd), u), who = id(fd, 'userId');
+  if (!s.applicants.includes(who)) throw new FormError('No such request.');
+  const yes = fd.get('decision') === 'accept';
+  await db().patch('syndicates', s.id, { applicants: s.applicants.filter((x) => x !== who), members: yes ? [...s.members, who] : s.members });
+  return yes ? 'Member added.' : 'Request declined.';
+});
+export const pickDeal = act(['dealmaker', 'irm'], async (fd, u) => {
+  const s = await mySyndicate(id(fd), u);
+  if (s.status !== 'Approved') throw new FormError('The team needs to approve the syndicate first.');
+  const d = must(await db().get('deals', id(fd, 'dealId')));
+  if (!isOpen(d) || d.private) throw new FormError('Pick a live, public deal.');
+  if (fd.get('remove') === '1') { const { [d.id]: _gone, ...rest } = s.picks; await db().patch('syndicates', s.id, { picks: rest }); return 'Removed.'; }
+  const note = str(fd, 'note', 600, true);
+  await db().patch('syndicates', s.id, { picks: { ...s.picks, [d.id]: note } });
+  for (const m of s.members) await db().put('messages', { id: newId(), from: u.id, to: m, text: `${s.name}: I’m backing ${d.company}. ${note} See it at /deals/${d.id}`, createdAt: nowIso() });
+  return `${d.company} added. ${s.members.length} member${s.members.length === 1 ? '' : 's'} told.`;
 });

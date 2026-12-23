@@ -46,7 +46,10 @@ export async function endSession(): Promise<void> {
 
 export const publicUser = (u: User): PublicUser => {
   const { passwordHash: _omit, ...rest } = u;
-  return rest;
+  // Accounting-software tokens never leave the server code that needs them (lib/integrations/ledger reads the stored user).
+  // Two-step secrets and recovery hashes stay on the server too.
+  const out: PublicUser = rest.ledger ? { ...rest, ledger: { ...rest.ledger, token: '' } } : rest;
+  return out.totp ? { ...out, totp: { secret: '', recovery: [], enabledAt: out.totp.enabledAt, show: out.totp.show ? 'yes' : undefined } } : out;
 };
 
 /** The signed-in member for this request, or null. Cached per request. */
@@ -63,12 +66,23 @@ export const currentUser = cache(async (): Promise<PublicUser | null> => {
   return u && !u.suspended ? publicUser(u) : null;
 });
 
+/** Team accounts must use two-step login, unless TEAM_TWO_STEP=off (only for local testing). */
+export const teamTwoStepRequired = () => process.env.TEAM_TWO_STEP !== 'off';
+/** A team account that hasn't set up two-step login yet can only reach the setup page. */
+export const needsTwoStep = (u: PublicUser) => u.role === 'irm' && teamTwoStepRequired() && !u.totp?.enabledAt;
+
 /** Sends visitors to log in, and members without the right role to their dashboard. */
 export async function requireUser(roles?: readonly Role[]): Promise<PublicUser> {
   const u = await currentUser();
   if (!u) redirect('/login');
+  if (needsTwoStep(u)) redirect('/two-step');
   if (roles && !roles.includes(u.role)) redirect('/dashboard');
   return u;
+}
+
+/** Signs a member out everywhere (after a password change, suspension or a security reset). */
+export async function endAllSessions(userId: string): Promise<void> {
+  for (const s of await db().list('sessions', { userId })) await db().remove('sessions', s.id);
 }
 
 export function teamEmails(): Set<string> {

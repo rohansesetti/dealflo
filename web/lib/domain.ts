@@ -2,6 +2,8 @@
 import type { Alert, Commit, Deal, DealDoc, DealRequest, DealView, Intro, Nda, PublicUser, Question, Task, Ticket, Touch } from './db/types';
 import { daysTo, money, today } from './format';
 import { COURSES } from './courses';
+import { onboarded } from './onboarding';
+import { overdue, ticketStatus } from './tickets';
 
 export interface Snap {
   me: PublicUser;
@@ -106,7 +108,7 @@ export function todos(s: Snap): Todo[] {
   }
   if (me.role === 'investor') {
     const mine = s.commits.filter((c) => c.userId === me.id);
-    if (!me.investorCategory) add({ id: 'certify', text: 'Confirm your investor status', sub: 'Required before you can see full deal details.', href: '/profile', tone: 'bad' });
+    if (!onboarded(me)) add({ id: 'onboard', text: 'Finish getting set up', sub: 'Investor status, identity, a short risk check and 24 hours to think it over.', href: '/onboarding', tone: 'bad' });
     if (!mine.length) add({ id: 'firstdeal', text: 'Find your first deal', sub: 'Every company on Dealflo has been reviewed first.', href: '/deals', tone: 'gold' });
     for (const c of mine) {
       const d = s.deals.find((x) => x.id === c.dealId);
@@ -118,11 +120,11 @@ export function todos(s: Snap): Todo[] {
     const al = s.alerts ?? [];
     if (al.length) {
       const d = s.deals.find((x) => x.id === al[0]!.dealId);
-      add({ id: `alerts-${al.length}-${al[0]!.id}`, text: al.length > 1 ? `${al.length} new deals fit your requests` : d && me.investorCertifiedAt ? `${d.company} fits your deal request` : 'A new deal fits your deal request', sub: 'Reviewed and live now.', href: '/requests', tone: 'gold' });
+      add({ id: `alerts-${al.length}-${al[0]!.id}`, text: al.length > 1 ? `${al.length} new deals fit your requests` : d && onboarded(me) ? `${d.company} fits your deal request` : 'A new deal fits your deal request', sub: 'Reviewed and live now.', href: '/requests', tone: 'gold' });
     }
     if (!(me.sectors ?? []).length) add({ id: 'thesis', text: 'Set your investment thesis', sub: 'We use it to match you to deals.', href: '/profile' });
     const signed = new Set(s.ndas.filter((n) => n.userId === me.id).map((n) => n.dealId));
-    if (me.investorCertifiedAt) s.deals.filter((d) => d.status === 'live' && visibleTo(d, me) && !signed.has(d.id) && fitScore(me, d).score >= 60 && !(me.declined ?? []).includes(d.id)).slice(0, 3)
+    if (onboarded(me)) s.deals.filter((d) => d.status === 'live' && visibleTo(d, me) && !signed.has(d.id) && fitScore(me, d).score >= 60 && !(me.declined ?? []).includes(d.id)).slice(0, 3)
       .forEach((d) => add({ id: 'match-' + d.id, text: `New match: ${d.company}`, sub: `${d.sector} · ${d.stage} · ${money(d.round)}`, href: `/deals/${d.id}` }));
   }
   if (me.role === 'irm') {
@@ -134,8 +136,9 @@ export function todos(s: Snap): Todo[] {
     const rv = s.deals.filter((d) => d.status === 'review').length;
     if (rv) add({ id: 'review-' + rv, text: `${rv} deal${rv > 1 ? 's' : ''} waiting for review`, sub: 'Approve or send back.', href: '/my-deals', tone: 'gold' });
     if (s.applicationsNew) add({ id: 'intake-' + s.applicationsNew, text: `${s.applicationsNew} new application${s.applicationsNew > 1 ? 's' : ''} from the homepage`, sub: 'Read their material before the call.', href: '/team', tone: 'gold' });
-    const tk = s.tickets.filter((t) => t.status !== 'Closed' && !t.reply).length;
-    if (tk) add({ id: 'tk-' + tk, text: `${tk} support ticket${tk > 1 ? 's' : ''} without a reply`, href: '/support' });
+    const mine = s.tickets.filter((t) => ['New', 'In progress'].includes(ticketStatus(t)) && (t.assignee === me.id || !t.assignee));
+    const late = mine.filter((t) => overdue(t)).length;
+    if (mine.length) add({ id: `tk-${mine.length}-${late}`, text: `${mine.length} request${mine.length > 1 ? 's' : ''} waiting on you${late ? `, ${late} late` : ''}`, sub: 'Yours, plus any nobody has picked up.', href: '/support?v=todo', tone: late ? 'bad' : 'gold' });
     const intros = s.intros.filter((i) => i.status === 'Submitted').length;
     if (intros) add({ id: 'intros-' + intros, text: `${intros} new introduction${intros > 1 ? 's' : ''} from dealmakers`, href: '/intros' });
   }

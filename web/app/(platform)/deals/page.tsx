@@ -5,12 +5,13 @@ import { DealCard } from '@/components/DealCard';
 import { visibleTo } from '@/lib/domain';
 import { daysTo } from '@/lib/format';
 import { Empty, PageHeader } from '@/components/ui';
+import { onboarded, RISK_WARNING } from '@/lib/onboarding';
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 export default async function Marketplace({ searchParams }: { searchParams: SP }) {
   const me = await requireUser(['investor', 'irm']);
   const sp = await searchParams;
-  if (me.role === 'investor' && !me.investorCertifiedAt) return (<><PageHeader icon="compass" title="Marketplace" /><div className="card col"><b>Confirm your investor status to see deals.</b><p className="note" style={{ margin: 0 }}>UK rules only let us show early-stage investments to people who confirm they are high net worth, sophisticated or restricted investors.</p><Link className="btn g" href="/profile" style={{ alignSelf: 'flex-start' }}>Confirm my status</Link></div></>);
+  if (me.role === 'investor' && !onboarded(me)) return (<><PageHeader icon="compass" title="Marketplace" /><div className="card col"><b>Finish getting set up to see deals.</b><p className="note" style={{ margin: 0 }}>UK rules ask us to confirm your investor status, check your identity, make sure you understand the risks and give you 24 hours to think before we show you investments.</p><Link className="btn g" href="/onboarding" style={{ alignSelf: 'flex-start' }}>Get set up</Link></div></>);
   const sector = typeof sp.sector === 'string' && (SECTORS as readonly string[]).includes(sp.sector) ? sp.sector : '';
   const q = typeof sp.q === 'string' ? sp.q.slice(0, 60).toLowerCase() : '';
   const f = typeof sp.f === 'string' && ['seis', 'eis', 'closing', 'new'].includes(sp.f) ? sp.f : '';
@@ -30,6 +31,7 @@ export default async function Marketplace({ searchParams }: { searchParams: SP }
   return (
     <>
       <PageHeader icon="compass" title="Marketplace" sub="Every company here has been reviewed by the Dealflo team." />
+      <p className="note" style={{ margin: 0 }}><b>{RISK_WARNING}</b> <Link href="/risk">Take 2 mins to learn more</Link></p>
       <nav className="tabs" aria-label="Filter deals">{TABS.map(([k, l, fn]) => <Link key={k} href={href(k)} aria-current={k === f ? 'page' : undefined}>{l}<span>{open.filter(fn).length}</span></Link>)}</nav>
       <form className="row" role="search">{f && <input type="hidden" name="f" value={f} />}<input className="in" name="q" defaultValue={q} placeholder="Search by company or sector" aria-label="Search deals" style={{ flex: '1 1 220px' }} />
         <select className="in" name="sector" defaultValue={sector} aria-label="Sector"><option value="">All sectors</option>{SECTORS.map((s) => <option key={s}>{s}</option>)}</select><button className="btn sm o">Filter</button></form>

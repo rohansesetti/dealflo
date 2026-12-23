@@ -1,8 +1,12 @@
+import Link from 'next/link';
 import { requireUser } from '@/lib/auth';
 import { INVESTOR_CATEGORIES, ROLE_LABEL, SECTORS, STAGES } from '@/lib/db/types';
 import { fmtDay } from '@/lib/format';
 import { Back, Card, Flash, PageHeader } from '@/components/ui';
-import { certifyInvestor, saveProfile } from '../actions';
+import { certifyInvestor, saveProfile, setPartnerShare } from '../actions';
+import { changePassword } from '../../(auth)/actions';
+import { db } from '@/lib/db';
+import type { PublicUser } from '@/lib/db/types';
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 const STATEMENTS: Record<string, string> = {
@@ -13,10 +17,12 @@ const STATEMENTS: Record<string, string> = {
 export default async function Profile({ searchParams }: { searchParams: SP }) {
   const me = await requireUser();
   const sp = await searchParams;
+  const firm = me.partnerId ? await db().get('users', me.partnerId) : null;
   return (
     <>
       <PageHeader icon="user" title="Profile" sub={`${ROLE_LABEL[me.role]} · ${me.email}`} />
       <Flash sp={sp} />
+      {firm && PartnerShare(me, firm.org || firm.name)}
       {me.role === 'investor' && (
         <Card title="Investor status" id="status">
           {me.investorCertifiedAt ? <p style={{ margin: 0 }}>You confirmed you are a <b>{me.investorCategory}</b> investor on {fmtDay(me.investorCertifiedAt)}.</p> : (
@@ -43,6 +49,29 @@ export default async function Profile({ searchParams }: { searchParams: SP }) {
           <button className="btn full" style={{ justifySelf: 'start' }}>Save</button>
         </form>
       </Card>
+      <Card title="Sign-in and security">
+        <div className="kv">
+          <div><span>Email</span><b>{me.email}{me.emailVerifiedAt ? ' (confirmed)' : ' (not confirmed yet)'}</b></div>
+          <div><span>Two-step login</span><b>{me.totp?.enabledAt ? 'On' : 'Off'}</b></div>
+        </div>
+        <div className="row"><Link className="btn sm o" href="/two-step">{me.totp?.enabledAt ? 'Manage two-step login' : 'Turn on two-step login'}</Link></div>
+        <details><summary className="btn sm o">Change password</summary>
+          <form action={changePassword} className="form" style={{ marginTop: 12 }}>
+            <label className="f">Current password<input name="current" type="password" autoComplete="current-password" required /></label>
+            <label className="f">New password<input name="password" type="password" autoComplete="new-password" required minLength={10} /></label>
+            <label className="f">New password again<input name="again" type="password" autoComplete="new-password" required minLength={10} /></label>
+            <button className="btn sm full" style={{ justifySelf: 'start' }}>Change password</button>
+          </form></details>
+      </Card>
     </>
+  );
+}
+
+function PartnerShare(me: PublicUser, name: string) {
+  return (
+    <Card title="Your adviser" id="adviser">
+      <p className="note" style={{ margin: 0 }}>You joined through {name}. {me.sharePartner ? `${name} can see your Dealflo investments, certificates and tax pack.` : `${name} can't see your Dealflo activity.`}</p>
+      <form action={setPartnerShare}><Back to="/profile" />{!me.sharePartner && <input type="hidden" name="share" value="on" />}<button className="btn sm o">{me.sharePartner ? `Stop sharing with ${name}` : `Share with ${name}`}</button></form>
+    </Card>
   );
 }

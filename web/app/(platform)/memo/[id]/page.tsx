@@ -7,6 +7,7 @@ import { fmtDay, money, pct } from '@/lib/format';
 import { usersById } from '@/lib/data';
 import { Back, Card, Chip, Flash, Hidden, PageHeader } from '@/components/ui';
 import { saveMemo, signMemo } from '../../actions';
+import { onboarded } from '@/lib/onboarding';
 
 /** A first draft built from the deal's own fields, so the analyst starts from something. */
 function draft(d: Deal): Record<string, string> {
@@ -31,7 +32,7 @@ export default async function MemoPage({ params, searchParams }: P) {
   const owner = me.role === 'irm' || d.founderId === me.id;
   if (me.role === 'founder' && !owner) notFound();
   const [memo, nda, users] = await Promise.all([db().get('memos', d.id), db().get('ndas', `${d.id}_${me.id}`), usersById()]);
-  if (!owner && (!nda || !memo?.signedAt || !me.investorCertifiedAt)) return (<><PageHeader title={`${d.company}: investment memo`} /><div className="card col"><b>{!nda ? 'Sign the NDA on the deal page to read the memo.' : 'The memo is not signed off yet.'}</b><Link className="btn sm o" href={`/deals/${d.id}`} style={{ alignSelf: 'flex-start' }}>Back to the deal</Link></div></>);
+  if (!owner && (!nda || !memo?.signedAt || !onboarded(me))) return (<><PageHeader title={`${d.company}: investment memo`} /><div className="card col"><b>{!nda ? 'Sign the NDA on the deal page to read the memo.' : 'The memo is not signed off yet.'}</b><Link className="btn sm o" href={`/deals/${d.id}`} style={{ alignSelf: 'flex-start' }}>Back to the deal</Link></div></>);
   const sections = memo?.sections ?? draft(d);
   const editable = me.role === 'irm' || (d.founderId === me.id && !memo?.signedAt);
   const here = `/memo/${d.id}`;

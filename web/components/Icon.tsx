@@ -32,6 +32,10 @@ const ICONS: Record<string, string> = {
   file: '<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5z"/><path d="M14 2v6h6M16 13H8M16 17H8"/>',
   wallet: '<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>',
   chart: '<path d="M3 3v18h18"/><path d="M8 17v-5M13 17V7M18 17v-8"/>',
+  gauge: '<path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/>',
+  trend: '<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',
+  pulse: '<path d="M3 12h4l2-5 4 10 2-5h6"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/>',
   shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
   clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
   kanban: '<rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M8 7.5v7M12 7.5v4M16 7.5v9"/>',
@@ -64,6 +68,9 @@ const BY_PATH: [string, string][] = [
   ['/t/hours', 'clock'], ['/pipeline', 'kanban'], ['/team', 'inbox'], ['/outreach', 'send'], ['/matching', 'shuffle'], ['/crm', 'contact'],
   ['/intros', 'share'], ['/t/connections', 'link'], ['/reports', 'chart'], ['/users', 'users'], ['/t/contracts', 'pen'], ['/t/analyses', 'clipboard'],
   ['/t/cases', 'book'], ['/t/mentors', 'cap'], ['/t/clients', 'users'], ['/courses', 'cap'],
+  ['/onboarding', 'shield'], ['/tax-pack', 'file'], ['/syndicates', 'users'], ['/rnd', 'bulb'], ['/connections', 'link'], ['/partner', 'grid'], ['/partner/clients', 'users'],
+  ['/partner/gains', 'search'], ['/partner/rnd', 'bulb'], ['/partner/kit', 'send'], ['/partners', 'building'], ['/tax-relief', 'percent'],
+  ['/admin', 'gauge'], ['/admin/members', 'shield'], ['/admin/growth', 'trend'], ['/admin/health', 'pulse'], ['/admin/log', 'list'], ['/two-step', 'lock'],
 ];
 const PATHS = new Map(BY_PATH);
 export const iconFor = (href: string) => PATHS.get(href) ?? 'dot';

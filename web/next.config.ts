@@ -18,8 +18,12 @@ const csp = [
   "object-src 'none'",
 ].join('; ');
 
+// GitHub Codespaces serves the dev site from <codespace>-3000.app.github.dev: allow it for form posts and live reload.
+const codespace = process.env.CODESPACE_NAME ? `${process.env.CODESPACE_NAME}-3000.${process.env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN || 'app.github.dev'}` : '';
+
 const config: NextConfig = {
   poweredByHeader: false,
+  ...(codespace ? { allowedDevOrigins: [codespace], experimental: { serverActions: { allowedOrigins: [codespace, 'localhost:3000'] } } } : {}),
   reactStrictMode: true,
   async headers() {
     return [

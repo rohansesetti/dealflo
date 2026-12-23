@@ -12,5 +12,5 @@ export function middleware(req: NextRequest) {
   return NextResponse.next();
 }
 
-// Everything except the homepage, log in, sign up, the public tax calculator, APIs (which check for themselves) and static files.
-export const config = { matcher: ['/((?!login|signup|tax-relief|api/|_next/)(?![^/]*\\.[a-z0-9]+$).+)'] };
+// Everything except the homepage, log in, sign up, password reset, the legal pages, the public tax calculator, the /for/ audience pages, APIs (which check for themselves) and static files.
+export const config = { matcher: ['/((?!login|signup|forgot|reset|privacy|terms|cookies|complaints|tax-relief|for/|p/|risk|api/|_next/)(?![^/]*\\.[a-z0-9]+$).+)'] };
