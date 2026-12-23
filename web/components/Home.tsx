@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { BookButton } from './BookButton';
 import { TaxCalculator } from './TaxCalculator';
+import { HomeHero, TaxClock } from './HomeHero';
+import { AnatomyView, EarnView, RaiseView } from './HomeShots';
 
 // Public homepage. Every deal, person and figure in the pictures is an illustration and is labelled as one:
 // real deal figures on a public page would be a financial promotion and need sign-off first.
@@ -16,13 +18,18 @@ const FAQ: [string, string][] = [
   ['Is my information kept private?', 'Material you send is seen only by the Dealflo team. Deal rooms sit behind an NDA, and every view is logged.'],
 ];
 
-export function HomeHeader() {
+/** The UK's standard risk line for high-risk investments, kept above everything on the homepage. */
+export function RiskBar() {
+  return <p className="H-riskbar">Don’t invest unless you’re prepared to lose all the money you invest. This is a high-risk investment and you are unlikely to be protected if something goes wrong. <a href="/risk">Take 2 minutes to learn more</a>.</p>;
+}
+
+export function HomeHeader({ dark }: { dark?: boolean }) {
   return (
-    <header className="H-top">
+    <header className={`H-top${dark ? ' dark' : ''}`}>
       <div className="H-w">
         <a className="H-brand" href="/"><i aria-hidden="true" />Dealflo</a>
-        <nav className="H-nav" aria-label="Main"><a href="/#invest">Invest</a><a href="/#raise">Raise</a><a href="/#earn">Earn</a><a href="/#learn">Learn</a><a href="/#tax">Tax relief</a></nav>
-        <div className="H-acts"><a href="/login">Log in</a><BookButton className="H-btn sm">Book a call</BookButton></div>
+        <nav className="H-nav" aria-label="Main"><a href="/#invest">Investors</a><a href="/#raise">Founders</a><a href="/#earn">Dealmakers</a><a href="/#tax">Tax relief</a><a href="/for/students">Learn</a></nav>
+        <div className="H-acts"><a className="H-pill sm" href="/login">Log in</a><BookButton className={`H-btn sm${dark ? ' light' : ''}`}>Book a call</BookButton></div>
       </div>
     </header>
   );
@@ -34,7 +41,7 @@ export function HomeFooter() {
       <div className="H-w">
         <div className="H-fcols">
           <div><a className="H-brand" href="/"><i aria-hidden="true" />Dealflo</a><p className="H-small" style={{ maxWidth: 260, marginTop: 14 }}>The investment platform for UK startups, in partnership with SeedLegals.</p></div>
-          <nav aria-label="Platform"><h3>Platform</h3><a href="/#invest">Invest</a><a href="/#raise">Raise</a><a href="/#earn">Earn</a><a href="/#learn">Learn</a><a href="/tax-relief">Tax relief calculator</a></nav>
+          <nav aria-label="Platform"><h3>Platform</h3><a href="/#invest">Invest</a><a href="/#raise">Raise</a><a href="/#earn">Earn</a><a href="/for/students">Learn</a><a href="/tax-relief">Tax relief calculator</a></nav>
           <nav aria-label="Who it's for"><h3>Who it&apos;s for</h3><a href="/#raise">Founders</a><a href="/#invest">Investors</a><a href="/#earn">Dealmakers</a><a href="/for/advisors">Advisors</a><a href="/for/students">Students</a></nav>
           <nav aria-label="Get started"><h3>Get started</h3><BookButton>Book an intro call</BookButton><a href="/login">Log in</a><a href="/#faq">Questions</a></nav>
         </div>
@@ -50,160 +57,59 @@ export function HomeFooter() {
   );
 }
 
-/** The signature round meter, in its homepage form. */
-const Meter = ({ hard, soft = 0, min, lg, ticks }: { hard: number; soft?: number; min?: number; lg?: boolean; ticks?: boolean }) => (
-  <div className={`H-meter${lg ? ' lg' : ''}`} aria-hidden="true">
-    <i style={{ width: `${hard}%` }} />{soft > 0 && <i className="s" style={{ width: `${soft}%` }} />}
-    {ticks && [25, 50, 75].map((p) => <u key={p} style={{ left: `${p}%` }} />)}
-    {min != null && <b style={{ left: `${min}%` }} />}
-  </div>
-);
+const NOTES: [string, string, string][] = [
+  ['brief', 'The deal in 60 seconds', 'Written from the pitch deck in plain English and edited by the founder. No hype, and the company’s claims are shown as its claims.'],
+  ['numbers', 'Figures checked against the deck', 'Key numbers and revenue come from the deck or straight from the company’s accounts, and our analysts check them. Forecasts are marked as forecasts.'],
+  ['risks', 'Risks as clear as the highlights', 'What could go wrong sits right next to why investors are interested, not buried at the bottom.'],
+  ['round', 'One round, one SPV', 'Everyone invests together through one SPV. No money moves to the company until the round reaches its minimum.'],
+  ['relief', 'Your relief, worked out', 'What you’d get back under SEIS or EIS, and the most you could lose, before you commit a penny.'],
+  ['after', 'After you invest', 'Certificates tracked for your tax return, your portfolio valued at the latest round, and a secondary market when you want to sell.'],
+];
 
-function HeroShot() {
-  return (
-    <figure style={{ margin: 0 }}>
-      <div className="H-shot" role="img" aria-label="Illustration of a deal on Dealflo: Example Co., £96,000 committed of a £150,000 round, Investor Ready 31 out of 40, SEIS eligible.">
-        <div className="H-dh"><span className="H-logo">EC</span><div><b>Example Co.</b><small>Payments tools for independent creators</small></div></div>
-        <div className="H-chips"><span className="H-chip g">◆ Investor Ready™ 31/40</span><span className="H-chip">SEIS</span><span className="H-chip ok">Memo signed off</span></div>
-        <div className="H-amt">£96,000 <span>of £150,000</span></div>
-        <Meter hard={64} soft={8} min={40} />
-        <div className="H-scale"><span>Committed and soft-circled</span><span>Minimum close £60,000 reached</span></div>
-        <div className="H-terms"><div><small>Valuation</small><b>£2m</b></div><div><small>Minimum</small><b>£5,000</b></div><div><small>Closes in</small><b>24 days</b></div></div>
-        <span className="H-fake">Sign the NDA to read the memo</span>
-      </div>
-      <figcaption className="H-cap">Illustration. Not a real company.</figcaption>
-    </figure>
-  );
-}
+const SECTIONS: { id: string; h: string; sub: string; points: string[]; cta: ReactNode; view: ReactNode; cap: string }[] = [
+  { id: 'raise', h: 'Turn your deck into a page investors read.', sub: 'Upload your pitch deck. We pull out the numbers and write a plain-English brief for you to edit, then our team checks it.', points: ['Investor Ready™ score and what to fix first', 'One-click NDA, data room and Q&A, every view logged', 'No money moves until the round reaches its minimum', 'One SPV line on your cap table'], cta: <BookButton role="founder" className="H-pill">Book a founder call</BookButton>, view: <RaiseView />, cap: 'A sample company, to show the founder’s view.' },
+  { id: 'earn', h: 'Introduce a deal. Get paid when it closes.', sub: 'Bring founders and investors to Dealflo. We do the review, the paperwork and the SPV, and pay your share when a round you introduced completes.', points: ['A tracked link and credit on every introduction', 'Accountants and planners get a relief planner and gains finder', 'Run your own syndicate with your own carry', 'Advisers and students welcome too'], cta: <BookButton role="dealmaker" className="H-pill">Book a dealmaker call</BookButton>, view: <EarnView />, cap: 'An illustration. What you earn depends on your agreement and the deals that close.' },
+];
 
-function InvestShot() {
-  const rows: [string, string, string, number, string][] = [
-    ['NB', 'Northbank Health', 'Fits your Health, Seed', 72, '12 days left'],
-    ['TL', 'Tidal Loop', 'Fits your Climate, SEIS', 41, '30 days left'],
-    ['QF', 'Quayfield', 'Fits your Fintech, ticket size', 18, 'New this week'],
-  ];
-  return (
-    <figure style={{ margin: 0 }}>
-      <div className="H-shot" role="img" aria-label="Illustration of an investor's dashboard: three matched deals and their tax relief.">
-        <b style={{ font: '650 18px/1.2 var(--lf)', fontStretch: '85%' }}>Matched to you</b>
-        <div className="H-rows" style={{ marginTop: 6 }}>
-          {rows.map(([l, n, why, p, when]) => (
-            <div className="H-mrow" key={n}><span className="H-logo">{l}</span><div><b>{n}</b><small>{why}</small></div><div><Meter hard={p} /><em>{when}</em></div></div>
-          ))}
-        </div>
-        <div className="H-facts"><div><small>Estimated tax relief</small><b>£7,500</b></div><div><small>Tax year ends</small><b>5 April</b></div></div>
-      </div>
-      <figcaption className="H-cap">Illustration. Companies and figures are examples.</figcaption>
-    </figure>
-  );
-}
-
-function RaiseShot() {
-  const steps: [string, number][] = [['Viewed', 84], ['Signed NDA', 31], ['Opened data room', 22], ['Soft-circled', 9], ['Committed', 6]];
-  return (
-    <figure style={{ margin: 0 }}>
-      <div className="H-shot" role="img" aria-label="Illustration of a founder's raise: £96,000 of £150,000, with an investor funnel from 84 views to 6 commitments.">
-        <div className="H-amt">£96,000 <span>of £150,000</span></div>
-        <Meter hard={64} soft={8} min={40} lg ticks />
-        <div className="H-scale"><span>£0</span><span>25%</span><span className="on">50%</span><span>75%</span><span>£150k</span></div>
-        <div className="H-next">◆ £16,500 more takes you to 75% of the round.</div>
-        <ul className="H-fun">{steps.map(([s, n]) => <li key={s}><span>{s}</span><div><i style={{ width: `${(n / 84) * 100}%` }} /></div><b>{n}</b></li>)}</ul>
-      </div>
-      <figcaption className="H-cap">Illustration of the founder dashboard.</figcaption>
-    </figure>
-  );
-}
-
-function EarnShot() {
-  return (
-    <figure style={{ margin: 0 }}>
-      <div className="H-shot dark" role="img" aria-label="Illustration of a dealmaker's introductions and a payout when a round closes.">
-        <b style={{ font: '650 18px/1.2 var(--lf)', fontStretch: '85%' }}>Your introductions</b>
-        <div className="H-intro"><span>Founder, fintech<small>Introduced 3 Nov</small></span><span className="H-tag">In review</span></div>
-        <div className="H-intro"><span>Founder, climate<small>Introduced 18 Oct</small></span><span className="H-tag">Raising</span></div>
-        <div className="H-intro"><span>Founder, health<small>Introduced 2 Sep</small></span><span className="H-tag g">Round closed</span></div>
-        <div className="H-paid"><small>Paid to you when the round closed</small><b>£660</b></div>
-      </div>
-      <figcaption className="H-cap">Illustration. What you earn depends on the deals that close.</figcaption>
-    </figure>
-  );
-}
-
-function LearnShot() {
-  const c: [string, string, number][] = [['Reading a cap table', 'Course', 100], ['SEIS and EIS for investors', 'Course', 100], ['Valuing a seed round', 'Course', 60], ['Your first deal analysis', 'Graded by the team', 30]];
-  return (
-    <figure style={{ margin: 0 }}>
-      <div className="H-shot" role="img" aria-label="Illustration of the learning track: courses with progress and a graded deal analysis.">
-        <b style={{ font: '650 18px/1.2 var(--lf)', fontStretch: '85%' }}>Your learning</b>
-        <div style={{ marginTop: 4 }}>{c.map(([t, k, p]) => <div className="H-course" key={t}><span>{t}<small>{k}</small></span><div className="H-prog" aria-hidden="true"><i style={{ width: `${p}%` }} /></div></div>)}</div>
-      </div>
-      <figcaption className="H-cap">Illustration of the student track.</figcaption>
-    </figure>
-  );
-}
-
-type Sec = { id: string; tone?: 'mist' | 'navy'; flip?: boolean; title: string; lede: string; items: [string, string][]; cta: ReactNode; shot: ReactNode };
+const PROOF: [string, string][] = [
+  ['50%', 'SEIS income tax relief, on up to £200,000 a year'],
+  ['30%', 'EIS income tax relief, on up to £1m a year, or £2m in knowledge-intensive companies'],
+  ['SeedLegals', 'Our partner, bringing UK startups and their investors to Dealflo'],
+];
 
 export function Home() {
-  const secs: Sec[] = [
-    {
-      id: 'invest', title: 'Invest in companies that were checked first.', shot: <InvestShot />,
-      lede: 'Every company on Dealflo is scored, written up by an analyst and opened in a single round. Tell us what you want to back and we match it to you.',
-      items: [['Reviewed deals only', 'A score and a memo before anything is listed.'], ['Deal requests and alerts', 'Say what you want and hear when it goes live.'], ['One SPV per deal', 'Invest alongside others with a minimum close.'], ['Portfolio and tax relief', 'Holdings valued at the latest round, relief tracked to the claim.'], ['Secondary market', 'Buy and sell shares in private companies.'], ['IP royalties', 'Back royalty streams from patents, brands and creative work.']],
-      cta: <div className="H-row"><BookButton role="investor" className="H-btn">Book an investor call</BookButton><a className="H-more" href="#tax">See your tax relief</a></div>,
-    },
-    {
-      id: 'raise', tone: 'mist', flip: true, title: 'Raise from investors who have read your memo.', shot: <RaiseShot />,
-      lede: 'We make your company investor-ready, write it up the way investors read, and run the round to one clean close. You see who looked, who signed and who committed.',
-      items: [['Investor Ready™ score', 'Eight areas, five points each, and what to fix first.'], ['Analyst-signed memo', 'Your company written up properly, once.'], ['Deal room', 'One-click NDA, data room and Q&A, every view logged.'], ['Investor funnel', 'Viewed, signed, opened the room, committed.'], ['Company tools', 'Cap table, treasury, runway and financials.'], ['Investor updates', 'Keep everyone in your round informed in one go.']],
-      cta: <div className="H-row"><BookButton role="founder" className="H-btn">Book a founder call</BookButton></div>,
-    },
-    {
-      id: 'earn', tone: 'navy', title: 'Earn when the rounds you bring close.', shot: <EarnShot />,
-      lede: 'Dealmakers introduce founders and investors. We do the review, the memo and the paperwork, and pay your share when the round completes. Advisors list their services and work with founders who are getting ready.',
-      items: [['Paid introductions', 'A tracked link and credit on every introduction.'], ['Earnings and payouts', 'See what each introduction is worth and request payment.'], ['Advisor services', 'List what you offer, take bookings, invoice founders.'], ['Rewards', 'Leaderboards for the members who bring the most.']],
-      cta: <div className="H-row"><BookButton role="dealmaker" className="H-btn light">Book a dealmaker call</BookButton><a className="H-more" href="/for/advisors">For advisors</a></div>,
-    },
-    {
-      id: 'learn', flip: true, title: 'Learn venture on live deals.', shot: <LearnShot />,
-      lede: 'Courses, graded deal analyses and mentors for students and first-time angels, plus events and a community of people doing the work.',
-      items: [['Courses and playbooks', 'From cap tables to closing a round.'], ['Deal analyses', 'Write up live deals and get graded feedback.'], ['Mentors', 'Office hours with operators and investors.'], ['Community', 'Events, members, videos, news and a library.']],
-      cta: <div className="H-row"><a className="H-btn" href="/for/students">The student track</a><a className="H-more" href="/signup">Create an account</a></div>,
-    },
-  ];
-
   return (
     <div className="H">
-      <HomeHeader />
+      <RiskBar />
+      <HomeHeader dark />
       <main>
-        <section className="H-hero">
+        <HomeHero />
+        <TaxClock />
+
+        <section id="invest" className="H-sec" aria-labelledby="anat-h">
           <div className="H-w">
-            <div>
-              <h1 className="H-d1">Private deals, done properly.</h1>
-              <p className="H-lede">Dealflo is the investment platform for UK startups. Every company is scored and written up by an analyst before investors see it, every round closes through one SPV, and SEIS and EIS relief is flagged up front.</p>
-              <div className="H-row"><BookButton className="H-btn">Book a 20-minute call</BookButton><a className="H-more" href="#invest">See how a deal looks</a></div>
+            <div className="H-sech">
+              <div><h2 className="H-d2" id="anat-h">What an investor sees.</h2><p className="H-sub">Every company gets the same page, built from its deck and accounts and checked by our team. Point at any part to see what’s behind it.</p></div>
+              <BookButton role="investor" className="H-pill">Book an investor call</BookButton>
             </div>
-            <HeroShot />
+            <div className="H-anatgrid">
+              <figure className="H-anatfig"><AnatomyView /><figcaption className="H-cap">A sample company, to show the page. Not a real deal.</figcaption></figure>
+              <ul className="H-notes">{NOTES.map(([k, t, d]) => <li key={k} data-note={k} tabIndex={0}><b>{t}</b><span>{d}</span></li>)}</ul>
+            </div>
           </div>
         </section>
 
-        <div className="H-strip">
-          <div className="H-w">
-            <span className="H-partner">In partnership with <b>SeedLegals</b></span>
-            <span className="H-for">For <a href="#raise">founders</a><a href="#invest">investors</a><a href="#earn">dealmakers</a><a href="/for/advisors">advisors</a><a href="/for/students">students</a></span>
-          </div>
-        </div>
-
-        {secs.map((s) => (
-          <section key={s.id} id={s.id} className={`H-sec${s.tone ? ' ' + s.tone : ''}${s.flip ? ' flip' : ''}`} aria-labelledby={`${s.id}-h`}>
+        {SECTIONS.map((x, i) => (
+          <section key={x.id} id={x.id} className={`H-sec${i % 2 ? '' : ' mist'}`} aria-labelledby={`${x.id}-h`}>
             <div className="H-w">
-              <div className="H-copy">
-                <h2 className="H-d2" id={`${s.id}-h`}>{s.title}</h2>
-                <p className="H-lede">{s.lede}</p>
-                <ul className="H-list">{s.items.map(([t, d]) => <li key={t}><b>{t}</b><span>{d}</span></li>)}</ul>
-                {s.cta}
+              <div className="H-sech">
+                <div><h2 className="H-d2" id={`${x.id}-h`}>{x.h}</h2><p className="H-sub">{x.sub}</p></div>
+                {x.cta}
               </div>
-              <div>{s.shot}</div>
+              <div className="H-split">
+                <ul className="H-points">{x.points.map((p) => <li key={p}>{p}</li>)}</ul>
+                <figure className="H-panel">{x.view}<figcaption className="H-cap">{x.cap}</figcaption></figure>
+              </div>
             </div>
           </section>
         ))}
@@ -211,7 +117,7 @@ export function Home() {
         <section id="tax" className="H-tax" aria-labelledby="tax-h">
           <div className="H-w">
             <div className="H-taxh">
-              <h2 className="H-d2" id="tax-h">Up to half of what you invest, back from your tax bill.</h2>
+              <h2 className="H-d2" id="tax-h">Up to half of it back from your tax bill.</h2>
               <p className="H-lede" style={{ fontSize: 17 }}>SEIS gives 50% income tax relief and EIS 30%, and both can be carried back a year, so an investment made before 5 April can cut the bill you pay in January. Nothing you type leaves this page.</p>
             </div>
             <TaxCalculator />
@@ -237,10 +143,14 @@ export function Home() {
           </div>
         </section>
 
-        <section className="H-end" aria-label="Book a call">
+        <section className="H-end" aria-labelledby="end-h">
           <div className="H-w">
-            <h2 className="H-d2">Where private deals get done.</h2>
-            <BookButton className="H-btn gold">Book a 20-minute call</BookButton>
+            <h2 className="H-d2" id="end-h">Backing UK startups, made simple.</h2>
+            <div className="H-proof">
+              {PROOF.map(([n, t]) => <div key={n}><b className={/\d/.test(n) ? undefined : 'w'}>{n}</b><span>{t}</span></div>)}
+              <BookButton className="H-proofcta"><span>Book a call<small>Twenty minutes on Google Meet</small></span><i aria-hidden="true">→</i></BookButton>
+            </div>
+            <p className="H-small">Tax relief figures are the 2026–27 limits. Relief depends on your circumstances and the company keeping its status.</p>
           </div>
         </section>
       </main>
