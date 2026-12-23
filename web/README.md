@@ -134,7 +134,7 @@ The standard risk warning shows on the marketplace and every deal page, with a l
 
 ## Partner firms
 
-Firms sign up as "We're a partner firm" and choose a type (Accountant, R&D and grants, Financial planner, Wealth manager, Law firm, Other). Each type gets its own tools:
+Firms sign up as "We're a partner firm" and must choose their industry from a dropdown (it appears only for partner firms), which sets a type (Accountant, R&D and grants, Financial planner, Wealth manager, Law firm, Other). Each type gets its own tools:
 - **Clients**: everyone who joined through the firm's page `/p/<slug>`; details only for clients who chose to share. Accountants can download each sharing client's tax pack.
 - **Gains finder**: finds clients who can still defer a gain into EIS or use SEIS reinvestment relief. Runs in the browser; nothing is uploaded.
 - **R&D cases**: R&D and grants firms pick up founders who asked for help.
@@ -187,3 +187,12 @@ Founders fill these in on their deal page ("Charts on your investor page"). With
 ## Preview speed
 
 `npm run dev` now uses Turbopack. `npm run preview` builds and serves the production version (fast pages). In Codespaces, `.devcontainer/live.sh` starts the dev server at once, switches to a production build when it's ready, and rebuilds in the background after each new commit.
+
+## Partner tools by industry
+
+Each firm type only gets its own tools (pages check it too, not just the menu):
+- **Accountancy and tax / Financial planning / Wealth management:** clients, relief planner, gains finder, tax-year campaign.
+- **R&D tax credits and grants:** R&D cases, founders referred, campaign kit.
+- **Law firm / Other:** clients (founders), campaign kit.
+
+**Relief planner** (`/partner/calculator`): SEIS and EIS income tax relief across this tax year and last, with carry back ("best year" fills last year's spare tax first, SEIS first), the tax-bill limit, annual limits (SEIS £200k, EIS £1m or £2m with knowledge-intensive companies), SEIS reinvestment relief and EIS deferral of a gain, loss relief at the client's top rate and the worst case. It loads a sharing client's Dealflo investments, saves plans per firm, and produces a plain-English client summary to print as PDF or copy into an email. Rules are in `lib/reliefPlan.ts`; check them each Budget.
