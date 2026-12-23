@@ -1,59 +1,123 @@
 # Dealflo web (Next.js + TypeScript)
 
-The production version of dealflo.uk. It starts with the homepage and the **apply-then-book** flow. The other pages move across from the prototype (the `index.html` at the repo root) next.
+The production version of dealflo.uk. It has:
+- the public homepage with the apply-then-book flow
+- member accounts for every role
+- the dashboards and tools, moved across from the prototype (`index.html` at the repo root)
 
 ## Run it
 
 ```bash
 cd web
 npm install
-cp .env.example .env.local   # then set TEAM_PASSWORD
+cp .env.example .env.local   # put your own email in TEAM_EMAILS
 npm run dev                  # http://localhost:3000
 ```
 
-* Homepage: `/`
-* Team inbox: `/team` (logs in with `TEAM_USER` / `TEAM_PASSWORD`)
+1. Sign up at `/signup` with the email you put in `TEAM_EMAILS`. That account becomes a team (IRM) account.
+2. Go to **All deals → Import deals from a file**, or list a deal with the form.
+3. Sign up again in another browser as an investor to see the other side.
 
 Before deploying, run `npm run typecheck` and `npm run build`.
 
-## How it fits together
+## Accounts and roles
 
-| Path | What it does |
+| Role | Can do |
 |---|---|
-| `app/page.tsx`, `components/Landing.tsx` | Homepage. It renders on the server, so it's fast and search engines can read it. |
-| `components/BookingDialog.tsx` | Step 1: the visitor sends their material. Step 2: they pick a 20-minute slot (UK time, no weekends or bank holidays). |
-| `app/api/intake` | Checks and stores the application. Returns a private token that only that visitor holds. |
-| `app/api/slots` | Lists free times. Holds no personal data. |
-| `app/api/bookings` | Books or moves the call. It needs the visitor's token and refuses double bookings. |
-| `app/team`, `app/api/team/*` | Team inbox: set the status, save a Meet link, email it to the person. |
-| `lib/store` | Storage contract (`Store`) plus a development adapter. |
-| `lib/validation.ts` | Every server-side check on what visitors send. |
-| `lib/slots.ts` | Slot rules and UK time handling (GMT/BST). |
+| Investor | Marketplace (featured and invite-only deals), deal requests with alerts, NDAs and data rooms, analyst memos, commit and track SPV share, portfolio (re-valued by later rounds), SEIS/EIS tracker and calculator, secondary market, IP royalty offerings and investments |
+| Founder | Deals with Investor Ready™ score and fix list, advance assurance status, pitch video, memo drafting, updates and engagement; treasury (burn and runway), financials, cap table with post-round view; IP assets, royalty offerings and payments; find advisors, opportunities, negotiations, invoices |
+| Team (IRM) | Everything on every deal, including:<br>• scoring readiness and signing off memos<br>• invite-only deals and invites<br>• later rounds<br>• pipeline and tax-year-end board<br>• outreach<br>• investor demand<br>• matchmaking and CRM<br>• events with guest lists, check-in and follow-ups<br>• member management (roles, suspension, relationship managers)<br>• contracts and connections<br>• grading student analyses<br>• reports |
+| Dealmaker | Introductions and payouts, referral link, dealmaker playbook with certificate |
+| Advisor | Clients, services and rates, office hours, invoices, negotiations, opportunities, referral link |
+| Student | Courses with certificates, graded deal analyses, mentor sessions, case studies, library |
 
-## Choosing the database
+Everyone also gets:
+* feed;
+* events;
+* members directory;
+* companies;
+* videos, news and library;
+* calendar;
+* notifications;
+* video calls;
+* rewards and leaderboards.
 
-The app only talks to the `Store` interface in `lib/store/types.ts`, so the backend is the developer's choice:
+Every role gets a dashboard with these:
+- a to-do list built from their own data
+- private tasks
+- quick links
+- an 8-week activity chart
 
-1. Write `lib/store/<name>.ts`, a class that implements `Store`. `db/schema.sql` is a ready Postgres schema (Supabase, Neon, RDS…).
-2. Add it to the switch in `lib/store/index.ts` and set `DEALFLO_STORE=<name>`.
+### Tax-relief calculator
 
-The built-in `memory` store writes to `.data/dealflo.json` for local development. It refuses to run in production.
+The public calculator is on the homepage (`#tax`) and at `/tax-relief`, a page to link to from campaign emails. It runs in the browser and sends nothing anywhere. The rules it uses are in `lib/tax.ts`:
+* SEIS 50% relief, up to £200k a year;
+* EIS 30% relief, up to £1m a year;
+* carry-back to the previous tax year;
+* relief capped at the tax paid;
+* SEIS reinvestment relief;
+* EIS deferral.
 
-## Security already in place
+Have a tax adviser check the wording before a campaign.
 
-* **Server-side checks.** Everything is validated on the server: lengths are capped, control characters stripped and roles and options whitelisted. Links must be `https://`, with no `javascript:` or embedded passwords.
-* **Visitor tokens.** Each visitor gets a private random token, and only its hash is stored. Tokens are compared in constant time.
-* **Request guards.** Every write checks that it came from this site. There's also a honeypot field for bots and per-IP rate limits.
-* **Safe bookings.** Two people can't book the same slot, including when they click at the same moment (a database unique key in production). Slots are re-checked on the server.
-* **Team area.** The team inbox needs a login, and stays locked if no password is set. Token hashes never leave the server.
-* **Security headers.** Strict Content-Security-Policy, HSTS, no framing, no sniffing and a tight Permissions-Policy.
+### Outreach
 
-## Still to do before launch
+Emails open in the team member's own mail app or Gmail with the template filled in, so they are sent from a real inbox and replies come back there. **Mark sent** logs the email and sets the follow-up date. Contacts move along the pipeline on their own:
+* applying on the homepage marks them **Call booked**;
+* creating an account marks them **Signed up**;
+* a firm commitment marks them **Invested**.
 
-* **Database.** Add the real database adapter (see above).
-* **Login.** Replace the stopgap team login (`middleware.ts`) with a proper auth provider with 2FA. The member area will need this too.
-* **Rate limits.** Move them to a shared store (Redis, or your host's) once more than one server runs.
-* **Emails.** Send emails on new applications and bookings: confirmation to the visitor, alert to the team.
-* **Calendar.** Optionally create the Google Calendar event and Meet link automatically from the team inbox (Google Calendar API).
-* **Compliance.** Have every claim and figure on the public pages approved for UK financial promotion rules before going live. The homepage deal card is labelled as an illustrative example for this reason.
-* **Port the platform.** Move the rest of the platform across from the prototype: dashboards for each role, deal rooms, NDAs, commitments and the cap table.
+Set `NEXT_PUBLIC_SITE_URL` so the `{calculator}` link points at the live site.
+
+### Security
+
+* **Passwords.** Hashed with scrypt and a random salt. Logins are rate-limited per IP and per email, and take the same time whether or not the email exists.
+* **Sessions.** Random tokens in an `httpOnly`, `SameSite=Lax` cookie (`Secure` in production). Only a hash of the token is stored. Logging out revokes the session on the server.
+* **Checks on every request.** Each page and server action checks the session and role (`requireUser`), then validates every field on the server.
+  * Links must be `https://`.
+  * Ids are pattern-checked.
+  * Members can only change their own tasks, notes, holdings and deals.
+  * Founders can't publish their own deal.
+  * Nobody can make themselves a team member.
+* **Data rooms.** Documents open through `/api/docs/[id]`. That route checks the NDA and logs the open.
+* **Safe redirects and exports.** Return paths are checked, so actions can't be used for open redirects. CSV exports neutralise formula injection.
+
+### Before launch
+
+* **Investor status wording.** The marketplace only shows deals to investors who confirm they are high net worth, sophisticated or restricted. The statements in `app/(platform)/profile/page.tsx` are plain-English placeholders: **have your compliance adviser supply the exact FCA wording** and any appropriateness test.
+* **Database.** Add an adapter that implements `DocStore` (see `db/schema.sql`: one JSON table works to start). The `memory` store refuses to run in production.
+* **Email.** Add email sending for: confirmations, password reset, new messages, booked calls and deal-request alerts (alerts are in-app only for now).
+* **Rate limits.** Move them to a shared store once you run more than one server.
+* **Still to do.**
+  * **Wallet, deposits and withdrawals.** These wait for the payments provider. Commitments say "the team will send payment details" until then.
+  * **AI drafting of the investment memo from a deck.** This needs an AI service key. Memos are drafted from the deal's own fields for now, and the analyst edits them.
+  * **Compliance review.** Have your compliance adviser review the secondary market, events and public calculator wording before launch: they are financial promotions.
+
+## Code map
+
+| Path | What it holds |
+|---|---|
+| `app/(auth)` | Sign up, log in, log out |
+| `app/(platform)/*` | Member pages, one folder per page; `actions.ts` holds every change a member can make |
+| `app/api/docs/[id]`, `app/api/reports` | Tracked document opens, CSV reports |
+| `lib/db` | Record types and the swappable `DocStore` (dev: `.data/platform.json`) |
+| `lib/auth.ts` | Passwords, sessions, `requireUser` |
+| `lib/domain.ts` | Business rules: deal maths, tax relief, matching scores, investor interest, to-dos |
+| `lib/store`, `app/api/intake|slots|bookings` | Homepage applications and intro-call booking |
+| `lib/tax.ts`, `components/TaxCalculator.tsx`, `app/tax-relief` | SEIS/EIS calculator |
+| `lib/requests.ts`, `lib/pipeline.ts` | Deal-request matching, alerts, outreach stage changes |
+| `lib/outreach.ts`, `app/api/outreach` | Contact import, templates, outreach CSV |
+| `lib/modules.ts`, `app/(platform)/t/[module]` | The list-style tools. Each is a config of fields, roles and visibility, served by one page and one set of actions. To add a tool, add a config. |
+| `lib/points.ts` | Points, badges, tiers and referral codes |
+| `components/DealExtras.tsx`, `app/(platform)/memo` | Investor Ready™ scoring, advance assurance, invites, later rounds, investment memo |
+
+## Private deal data
+
+This repository is **public**, so no real deal details or documents belong in it. Load real deals with **Import deals from a file**, from a JSON file kept outside the repo. `.data/` is gitignored.
+
+## Design notes
+
+- Typeface: Instrument Sans, loaded with `next/font/google` in `app/(platform)/layout.tsx` and `app/(auth)/layout.tsx`. The build downloads it from Google Fonts once and serves it from the site, so the build machine needs internet access.
+- Colours: navy and white do the work. Gold is only used for money going into a round (the round meter, the main "invest" buttons). Green and red only mean status.
+- Round meter (`components/RoundMeter.tsx`): gold = committed, hatched gold = soft-circled, navy tick = minimum close. Used on deal cards, the deal page and the founder dashboard.
+- Search: ⌘K / Ctrl+K or `/` opens `components/CommandPalette.tsx`, which jumps to any page for the role and any deal the person can open.

@@ -2,12 +2,15 @@ import { NextResponse } from 'next/server';
 import { store } from '@/lib/store';
 import { STATUSES, httpsUrl, type Status } from '@/lib/validation';
 import { sameOrigin } from '@/lib/security';
+import { currentUser } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
-// Protected by middleware.ts (team login). Never returns token hashes.
+// Team only (IRM accounts). Never returns token hashes.
 
 export async function PATCH(req: Request) {
   if (!sameOrigin(req)) return NextResponse.json({ error: 'Bad origin' }, { status: 403 });
+  const me = await currentUser();
+  if (!me || me.role !== 'irm') return NextResponse.json({ error: 'Not allowed' }, { status: 403 });
   let body: { id?: unknown; status?: unknown; meetLink?: unknown };
   try {
     body = (await req.json()) as typeof body;
