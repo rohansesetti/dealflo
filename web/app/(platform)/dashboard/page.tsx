@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { onboarded, onboarding } from '@/lib/onboarding';
 import { requireUser } from '@/lib/auth';
 import { snapshot } from '@/lib/data';
 import { dealStats, fitScore, isOpen, readyScore, READY_PASS, reliefRate, todos, trend, visibleTo, type Snap } from '@/lib/domain';
@@ -16,6 +18,7 @@ const QUICK: Record<Role, [string, string][]> = {
   irm: [['Outreach', '/outreach'], ['Pipeline', '/pipeline'], ['Applications', '/team'], ['Matchmaking', '/matching'], ['CRM', '/crm'], ['Reports', '/reports']],
   dealmaker: [['New introduction', '/intros'], ['Invite and earn', '/invite'], ['Playbook', '/courses'], ['Messages', '/messages']],
   advisor: [['My clients', '/t/clients'], ['Services', '/t/services'], ['Invoices', '/t/invoices'], ['Messages', '/messages'], ['Support', '/support']],
+  partner: [],
   student: [['Courses', '/courses'], ['Deal analyses', '/t/analyses'], ['Mentors', '/t/mentors'], ['Support', '/support']],
 };
 const SHADES = ['#0A1628', '#24395C', '#4A6188', '#7C8FAF', '#AEBBD0'];
@@ -31,6 +34,7 @@ const left = (d: Deal) => { const n = daysTo(d.closes); return n == null ? '' : 
 
 export default async function Dashboard({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const me = await requireUser();
+  if (me.role === 'partner') redirect('/partner');
   const sp = await searchParams;
   const s = await snapshot(me);
   const now = new Date(), hr = Number(now.toLocaleString('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Europe/London' }));
@@ -63,8 +67,16 @@ function InvestorHome(s: Snap) {
     .sort((a, b) => b.fit.score - a.fit.score || (a.d.closes || '9').localeCompare(b.d.closes || '9')).slice(0, 5);
   const alerts = s.alerts?.length ?? 0;
 
+  const setup = onboarded(me) ? null : onboarding(me);
   return (
     <>
+      {setup && (
+        <section className="card col" aria-label="Get set up">
+          <div className="row between"><h2 className="s">Get set up to invest</h2><span className="note">{setup.steps.filter((x) => x.done).length} of 4 done</span></div>
+          <ol className="funnel" style={{ gap: 6 }}>{setup.steps.map((x) => <li key={x.key} style={{ gridTemplateColumns: '18px 1fr' }}><span aria-hidden="true" style={{ color: x.done ? 'var(--up)' : 'var(--faint)' }}>{x.done ? '✓' : '○'}</span><span style={{ color: x.done ? 'var(--muted)' : 'var(--ink)' }}>{x.label}</span></li>)}</ol>
+          <Link className="btn g" href="/onboarding" style={{ alignSelf: 'flex-start' }}>{setup.steps.some((x) => x.done) ? 'Carry on' : 'Start'}</Link>
+        </section>
+      )}
       <section className="band" aria-label="Your investments">
         {holdings.length ? (
           <p className="lede">You&apos;ve backed {plural(holdings.length, 'company', 'companies')} with {gbp(total)}.{softTotal > 0 && <em> Another {gbp(softTotal)} is soft-circled.</em>}</p>

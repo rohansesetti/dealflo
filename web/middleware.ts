@@ -13,4 +13,4 @@ export function middleware(req: NextRequest) {
 }
 
 // Everything except the homepage, log in, sign up, the public tax calculator, the /for/ audience pages, APIs (which check for themselves) and static files.
-export const config = { matcher: ['/((?!login|signup|tax-relief|for/|api/|_next/)(?![^/]*\\.[a-z0-9]+$).+)'] };
+export const config = { matcher: ['/((?!login|signup|tax-relief|for/|p/|risk|api/|_next/)(?![^/]*\\.[a-z0-9]+$).+)'] };

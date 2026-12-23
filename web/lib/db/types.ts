@@ -1,11 +1,15 @@
 // Every record the platform stores. One collection per type; ids are strings.
 // The storage backend is swappable (see lib/db/index.ts); the app only uses the DocStore interface below.
 
-export const ROLES = ['founder', 'investor', 'dealmaker', 'advisor', 'student', 'irm'] as const;
+export const ROLES = ['founder', 'investor', 'dealmaker', 'advisor', 'student', 'partner', 'irm'] as const;
 export type Role = (typeof ROLES)[number];
 /** Roles anyone can sign up as. IRM (team) accounts come only from TEAM_EMAILS. */
-export const SELF_SERVE_ROLES = ['founder', 'investor', 'dealmaker', 'advisor', 'student'] as const satisfies readonly Role[];
-export const ROLE_LABEL: Record<Role, string> = { founder: 'Founder', investor: 'Investor', dealmaker: 'Dealmaker', advisor: 'Advisor', student: 'Student', irm: 'Investor Relationship Manager' };
+export const SELF_SERVE_ROLES = ['founder', 'investor', 'dealmaker', 'advisor', 'student', 'partner'] as const satisfies readonly Role[];
+export const ROLE_LABEL: Record<Role, string> = { founder: 'Founder', investor: 'Investor', dealmaker: 'Dealmaker', advisor: 'Advisor', student: 'Student', partner: 'Partner firm', irm: 'Investor Relationship Manager' };
+/** What kind of firm a partner is; decides their tools. */
+export const PARTNER_TYPES = ['Accountant', 'R&D and grants', 'Financial planner', 'Wealth manager', 'Law firm', 'Other'] as const;
+export type PartnerType = (typeof PARTNER_TYPES)[number];
+export const KYC_STATUSES = ['none', 'pending', 'verified', 'failed'] as const;
 
 export const SECTORS = ['B2B software', 'Fintech', 'Health', 'Climate', 'Consumer', 'Deep tech', 'Education', 'Media', 'Property', 'Sport'] as const;
 export const STAGES = ['Pre-seed', 'Seed', 'Series A', 'Growth'] as const;
@@ -43,6 +47,23 @@ export interface User {
   /** team can suspend an account; suspended members can't sign in */
   suspended?: boolean;
   bio?: string;
+  /* partner firms */
+  partnerType?: PartnerType;
+  /** the public landing page for a partner firm: /p/<slug> */
+  partnerSlug?: string;
+  /* clients who joined through a partner firm */
+  partnerId?: string;
+  /** the client lets that firm see their Dealflo investments and certificates */
+  sharePartner?: boolean;
+  /* investor onboarding (identity, appropriateness, cooling-off) */
+  kyc?: { status: (typeof KYC_STATUSES)[number]; provider: 'stripe' | 'manual'; ref?: string; at: string; note?: string };
+  quiz?: { passedAt?: string; attempts: { at: string; score: number; of: number; wrong?: string[] }[] };
+  /** when they asked to see investments; the first offer can be shown 24 hours later */
+  offerRequestedAt?: string;
+  /** when they came back after the cooling-off and confirmed */
+  offerConfirmedAt?: string;
+  /* accounting software (tokens encrypted at rest) */
+  ledger?: { provider: 'xero' | 'quickbooks'; tenantId: string; org: string; token: string; expiresAt: string; connectedAt: string; syncedAt?: string; cash?: number };
 }
 export type PublicUser = Omit<User, 'passwordHash'>;
 
@@ -131,6 +152,28 @@ export interface DealRequest {
 }
 export interface Alert { id: string; userId: string; requestId: string; dealId: string; read: boolean; createdAt: string }
 
+/** Money owed to a partner firm, recorded by the team. */
+export interface PartnerFee { id: string; partnerId: string; text: string; amount: number; status: 'Due' | 'Paid'; createdAt: string; paidAt?: string }
+
+/** A founder's R&D tax relief and grants position. */
+export const RND_STATUSES = ['Open', 'With a partner', 'Claim filed', 'Credit received'] as const;
+export interface RndCase {
+  id: string; founderId: string; company: string; periodEnd: string; firstClaim: boolean;
+  spend: number; total: number; lossMaking: boolean; estimate: number; scheme: 'Merged scheme' | 'ERIS';
+  grant?: { name: string; amount: number; matchNeeded: number };
+  wantsHelp: boolean; share: boolean; partnerId?: string; status: (typeof RND_STATUSES)[number]; createdAt: string; updatedAt: string;
+}
+
+/** A syndicate run by a dealmaker: members back the deals the lead picks. */
+export interface Syndicate {
+  id: string; leadId: string; name: string; thesis: string; carry: number; minTicket: number;
+  status: 'Pending' | 'Approved' | 'Closed';
+  members: string[]; applicants: string[];
+  /** deal id -> the lead's note on why they back it */
+  picks: Record<string, string>;
+  createdAt: string;
+}
+
 export const PROSPECT_STAGES = ['New', 'Contacted', 'Replied', 'Call booked', 'Signed up', 'Invested', 'Not now'] as const;
 export type ProspectStage = (typeof PROSPECT_STAGES)[number];
 export const PROSPECT_KINDS = ['Angel', 'Exited founder', 'Family office', 'Wealth manager', 'Accountant', 'VC fund', 'Founder', 'Other'] as const;
@@ -162,6 +205,7 @@ export interface Collections {
   notes: Note; tasks: Task; updates: DealUpdate; messages: Message; touch: Touch; tickets: Ticket; intros: Intro;
   requests: DealRequest; alerts: Alert; prospects: Prospect; templates: Template;
   records: Rec; memos: Memo; events: DealEvent; rsvps: Rsvp;
+  partnerFees: PartnerFee; rnd: RndCase; syndicates: Syndicate;
 }
 export type Col = keyof Collections;
 export type Row<K extends Col> = Collections[K];

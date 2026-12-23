@@ -64,6 +64,8 @@ const BY_PATH: [string, string][] = [
   ['/t/hours', 'clock'], ['/pipeline', 'kanban'], ['/team', 'inbox'], ['/outreach', 'send'], ['/matching', 'shuffle'], ['/crm', 'contact'],
   ['/intros', 'share'], ['/t/connections', 'link'], ['/reports', 'chart'], ['/users', 'users'], ['/t/contracts', 'pen'], ['/t/analyses', 'clipboard'],
   ['/t/cases', 'book'], ['/t/mentors', 'cap'], ['/t/clients', 'users'], ['/courses', 'cap'],
+  ['/onboarding', 'shield'], ['/tax-pack', 'file'], ['/syndicates', 'users'], ['/rnd', 'bulb'], ['/connections', 'link'], ['/partner', 'grid'], ['/partner/clients', 'users'],
+  ['/partner/gains', 'search'], ['/partner/rnd', 'bulb'], ['/partner/kit', 'send'], ['/partners', 'building'], ['/tax-relief', 'percent'],
 ];
 const PATHS = new Map(BY_PATH);
 export const iconFor = (href: string) => PATHS.get(href) ?? 'dot';

@@ -2,6 +2,7 @@
 import type { Alert, Commit, Deal, DealDoc, DealRequest, DealView, Intro, Nda, PublicUser, Question, Task, Ticket, Touch } from './db/types';
 import { daysTo, money, today } from './format';
 import { COURSES } from './courses';
+import { onboarded } from './onboarding';
 
 export interface Snap {
   me: PublicUser;
@@ -106,7 +107,7 @@ export function todos(s: Snap): Todo[] {
   }
   if (me.role === 'investor') {
     const mine = s.commits.filter((c) => c.userId === me.id);
-    if (!me.investorCategory) add({ id: 'certify', text: 'Confirm your investor status', sub: 'Required before you can see full deal details.', href: '/profile', tone: 'bad' });
+    if (!onboarded(me)) add({ id: 'onboard', text: 'Finish getting set up', sub: 'Investor status, identity, a short risk check and 24 hours to think it over.', href: '/onboarding', tone: 'bad' });
     if (!mine.length) add({ id: 'firstdeal', text: 'Find your first deal', sub: 'Every company on Dealflo has been reviewed first.', href: '/deals', tone: 'gold' });
     for (const c of mine) {
       const d = s.deals.find((x) => x.id === c.dealId);
@@ -118,11 +119,11 @@ export function todos(s: Snap): Todo[] {
     const al = s.alerts ?? [];
     if (al.length) {
       const d = s.deals.find((x) => x.id === al[0]!.dealId);
-      add({ id: `alerts-${al.length}-${al[0]!.id}`, text: al.length > 1 ? `${al.length} new deals fit your requests` : d && me.investorCertifiedAt ? `${d.company} fits your deal request` : 'A new deal fits your deal request', sub: 'Reviewed and live now.', href: '/requests', tone: 'gold' });
+      add({ id: `alerts-${al.length}-${al[0]!.id}`, text: al.length > 1 ? `${al.length} new deals fit your requests` : d && onboarded(me) ? `${d.company} fits your deal request` : 'A new deal fits your deal request', sub: 'Reviewed and live now.', href: '/requests', tone: 'gold' });
     }
     if (!(me.sectors ?? []).length) add({ id: 'thesis', text: 'Set your investment thesis', sub: 'We use it to match you to deals.', href: '/profile' });
     const signed = new Set(s.ndas.filter((n) => n.userId === me.id).map((n) => n.dealId));
-    if (me.investorCertifiedAt) s.deals.filter((d) => d.status === 'live' && visibleTo(d, me) && !signed.has(d.id) && fitScore(me, d).score >= 60 && !(me.declined ?? []).includes(d.id)).slice(0, 3)
+    if (onboarded(me)) s.deals.filter((d) => d.status === 'live' && visibleTo(d, me) && !signed.has(d.id) && fitScore(me, d).score >= 60 && !(me.declined ?? []).includes(d.id)).slice(0, 3)
       .forEach((d) => add({ id: 'match-' + d.id, text: `New match: ${d.company}`, sub: `${d.sector} · ${d.stage} · ${money(d.round)}`, href: `/deals/${d.id}` }));
   }
   if (me.role === 'irm') {

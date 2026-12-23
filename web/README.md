@@ -121,3 +121,28 @@ This repository is **public**, so no real deal details or documents belong in it
 - Colours: navy and white do the work. Gold is only used for money going into a round (the round meter, the main "invest" buttons). Green and red only mean status.
 - Round meter (`components/RoundMeter.tsx`): gold = committed, hatched gold = soft-circled, navy tick = minimum close. Used on deal cards, the deal page and the founder dashboard.
 - Search: ⌘K / Ctrl+K or `/` opens `components/CommandPalette.tsx`, which jumps to any page for the role and any deal the person can open.
+
+## Investor onboarding (FCA high-risk investment rules)
+
+Before an investor sees deal terms, signs an NDA or commits, they complete four steps at `/onboarding`:
+1. **Investor status**: certified high net worth, self-certified sophisticated or restricted investor statement.
+2. **Identity check**: Stripe Identity (document and selfie) when `STRIPE_SECRET_KEY` is set; results arrive at `/api/identity/webhook` (signed with `STRIPE_WEBHOOK_SECRET`). Otherwise the team verifies ID on a video call and marks it on the Members page.
+3. **Appropriateness test**: 6 questions drawn from a bank of 12, answers shuffled, pass mark 5. The first retry is immediate; after that, 24 hours between attempts.
+4. **Personalised risk warning and 24-hour cooling-off**: starts when the investor asks to see investments; afterwards they confirm.
+
+The standard risk warning shows on the marketplace and every deal page, with a link to the risk summary at `/risk`. Have a lawyer review the wording and flow before launch.
+
+## Partner firms
+
+Firms sign up as "We're a partner firm" and choose a type (Accountant, R&D and grants, Financial planner, Wealth manager, Law firm, Other). Each type gets its own tools:
+- **Clients**: everyone who joined through the firm's page `/p/<slug>`; details only for clients who chose to share. Accountants can download each sharing client's tax pack.
+- **Gains finder**: finds clients who can still defer a gain into EIS or use SEIS reinvestment relief. Runs in the browser; nothing is uploaded.
+- **R&D cases**: R&D and grants firms pick up founders who asked for help.
+- **Campaign kit**: a client email, webinar outline and compliance notes, written for the firm type.
+The team records fees owed to firms at `/partners`.
+
+## Also added
+- **Tax pack** (`/tax-pack`): an investor's SEIS/EIS position for a tax year, printable, with a CSV download.
+- **R&D and grants** (`/rnd`): estimate under the merged scheme or ERIS, HMRC deadlines, grant match funding, hand-off to a partner firm.
+- **Accounting software** (`/connections`): Xero (Executive Summary report, which new Xero apps can read without joining the App Partner Program) and QuickBooks (Profit and Loss). Twelve months of income and costs go into Financials. Tokens are encrypted with `INTEGRATION_KEY`.
+- **Syndicates** (`/syndicates`): dealmakers start a syndicate (team approves it), accept members, and pick live deals with a note; members are messaged and the deal page shows the syndicate.

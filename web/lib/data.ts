@@ -6,7 +6,7 @@ import { today } from './format';
 import { OPEN } from './outreach';
 import type { Activity } from './points';
 
-const pub = (u: User): PublicUser => { const { passwordHash: _omit, ...rest } = u; return rest; };
+import { publicUser as pub } from './auth';
 
 /** Everything the dashboard rules need for one member. Small-scale loading: swap for targeted queries with a real database. */
 export async function snapshot(me: PublicUser): Promise<Snap> {

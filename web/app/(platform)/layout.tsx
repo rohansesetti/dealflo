@@ -4,7 +4,7 @@ import { Instrument_Sans } from 'next/font/google';
 import './platform.css';
 import { requireUser } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { NAV } from '@/lib/nav';
+import { navFor } from '@/lib/nav';
 import { ROLE_LABEL } from '@/lib/db/types';
 import { visibleTo } from '@/lib/domain';
 import { NavLinks } from '@/components/NavLinks';
@@ -15,12 +15,12 @@ import { logout } from '../(auth)/actions';
 export const dynamic = 'force-dynamic';
 
 const ui = Instrument_Sans({ subsets: ['latin'], variable: '--font-ui', display: 'swap', axes: ['wdth'] });
-const BADGE: Record<string, string> = { irm: 'Team', founder: 'Founder', investor: 'Investor', dealmaker: 'Dealmaker', advisor: 'Advisor', student: 'Student' };
+const BADGE: Record<string, string> = { irm: 'Team', founder: 'Founder', investor: 'Investor', dealmaker: 'Dealmaker', advisor: 'Advisor', student: 'Student', partner: 'Partner' };
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('') || '·';
 
 export default async function PlatformLayout({ children }: { children: ReactNode }) {
   const me = await requireUser();
-  const groups = NAV[me.role];
+  const groups = navFor(me);
 
   // What the search box can jump to: this role's pages, then the deals this person can open.
   const items: PaletteItem[] = groups.flatMap((g) => g.items.map(([href, label]) => ({ href, label, group: g.label ?? 'Home', icon: iconFor(href) })));

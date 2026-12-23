@@ -5,12 +5,13 @@ import { dealStats, READY_PASS, readyScore, visibleTo } from '@/lib/domain';
 import { money } from '@/lib/format';
 import { STATUS_LABEL, statusTone } from '@/components/DealCard';
 import { Chip, Empty, PageHeader, Table } from '@/components/ui';
+import { onboarded } from '@/lib/onboarding';
 
 export default async function Companies() {
   const me = await requireUser();
   const [deals, commits] = await Promise.all([db().list('deals'), db().list('commits')]);
   const list = deals.filter((d) => d.status !== 'draft' && visibleTo(d, me)).sort((a, b) => a.company.localeCompare(b.company));
-  const canOpen = ['investor', 'irm'].includes(me.role) && (me.role === 'irm' || !!me.investorCertifiedAt);
+  const canOpen = ['investor', 'irm'].includes(me.role) && onboarded(me);
   return (
     <>
       <PageHeader icon="building" title="Companies" sub="Every company that has raised, or is raising, on Dealflo." />

@@ -46,7 +46,8 @@ export async function endSession(): Promise<void> {
 
 export const publicUser = (u: User): PublicUser => {
   const { passwordHash: _omit, ...rest } = u;
-  return rest;
+  // Accounting-software tokens never leave the server code that needs them (lib/integrations/ledger reads the stored user).
+  return rest.ledger ? { ...rest, ledger: { ...rest.ledger, token: '' } } : rest;
 };
 
 /** The signed-in member for this request, or null. Cached per request. */

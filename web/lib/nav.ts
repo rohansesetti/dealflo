@@ -1,4 +1,5 @@
-import type { Role } from './db/types';
+import type { PartnerType, PublicUser, Role } from './db/types';
+import { onboarded } from './onboarding';
 
 export type NavItem = [href: string, label: string];
 export type NavGroup = { label?: string; items: NavItem[] };
@@ -11,21 +12,21 @@ const earn: NavItem[] = [['/rewards', 'Rewards'], ['/invite', 'Invite and earn']
 export const NAV: Record<Role, NavGroup[]> = {
   founder: [DASH,
     { label: 'Raise', items: [['/my-deals', 'My deals'], ['/ready', 'Investor Ready™'], ['/t/opps', 'Opportunities'], ['/t/services', 'Find advisors'], ['/t/negotiations', 'Negotiations'], ['/t/invoices', 'Invoices']] },
-    { label: 'Company', items: [['/t/treasury', 'Treasury'], ['/t/financials', 'Financials'], ['/t/captable', 'Cap table']] },
+    { label: 'Company', items: [['/t/treasury', 'Treasury'], ['/t/financials', 'Financials'], ['/t/captable', 'Cap table'], ['/rnd', 'R&D and grants'], ['/connections', 'Accounting software']] },
     { label: 'IP royalties', items: [['/t/ip', 'IP assets'], ['/t/ipoffer', 'Royalty offerings'], ['/t/royalties', 'Royalty payments']] },
     community([['/companies', 'Companies'], ['/t/library', 'Library'], ['/t/hours', 'Office hours']]), account(earn)],
   investor: [DASH,
-    { label: 'Invest', items: [['/deals', 'Marketplace'], ['/requests', 'Deal requests'], ['/saved', 'Saved deals'], ['/rooms', 'Deal rooms'], ['/companies', 'Companies']] },
-    { label: 'Portfolio', items: [['/portfolio', 'Portfolio'], ['/relief', 'SEIS/EIS tracker'], ['/t/secondary', 'Secondary market']] },
+    { label: 'Invest', items: [['/deals', 'Marketplace'], ['/requests', 'Deal requests'], ['/syndicates', 'Syndicates'], ['/saved', 'Saved deals'], ['/rooms', 'Deal rooms'], ['/companies', 'Companies']] },
+    { label: 'Portfolio', items: [['/portfolio', 'Portfolio'], ['/relief', 'SEIS/EIS tracker'], ['/tax-pack', 'Tax pack'], ['/t/secondary', 'Secondary market']] },
     { label: 'IP royalties', items: [['/t/ipoffer', 'Royalty offerings'], ['/t/ipinvest', 'My IP investments']] },
     community([['/t/news', 'News'], ['/t/library', 'Library']]), account([['/t/negotiations', 'Negotiations'], ...earn])],
   irm: [DASH,
-    { label: 'Deals', items: [['/my-deals', 'All deals'], ['/pipeline', 'Pipeline'], ['/deals', 'Marketplace'], ['/team', 'Applications'], ['/companies', 'Companies']] },
+    { label: 'Deals', items: [['/my-deals', 'All deals'], ['/pipeline', 'Pipeline'], ['/deals', 'Marketplace'], ['/team', 'Applications'], ['/syndicates', 'Syndicates'], ['/companies', 'Companies']] },
     { label: 'Investors', items: [['/outreach', 'Outreach'], ['/requests', 'Deal requests'], ['/matching', 'Matchmaking'], ['/crm', 'CRM'], ['/intros', 'Introductions'], ['/t/connections', 'Connections'], ['/t/secondary', 'Secondary market']] },
-    { label: 'Firm', items: [['/reports', 'Reports'], ['/users', 'Members'], ['/t/contracts', 'Contracts'], ['/t/analyses', 'Student analyses'], ['/rewards', 'Leaderboards']] },
+    { label: 'Firm', items: [['/reports', 'Reports'], ['/users', 'Members'], ['/partners', 'Partner firms'], ['/t/contracts', 'Contracts'], ['/t/analyses', 'Student analyses'], ['/rewards', 'Leaderboards']] },
     community([['/t/news', 'News'], ['/t/library', 'Library'], ['/t/cases', 'Case studies'], ['/t/mentors', 'Mentor sessions'], ['/t/hours', 'Office hours']]), account()],
   dealmaker: [DASH,
-    { label: 'Deals', items: [['/intros', 'Introductions & payouts'], ['/companies', 'Companies']] },
+    { label: 'Deals', items: [['/intros', 'Introductions & payouts'], ['/syndicates', 'My syndicates'], ['/companies', 'Companies']] },
     { label: 'Learn', items: [['/courses', 'Dealmaker playbook'], ['/t/library', 'Library'], ['/t/cases', 'Case studies']] },
     community(), account(earn)],
   advisor: [DASH,
@@ -34,4 +35,28 @@ export const NAV: Record<Role, NavGroup[]> = {
   student: [DASH,
     { label: 'Learn', items: [['/courses', 'Courses'], ['/t/analyses', 'Deal analyses'], ['/t/mentors', 'Mentor sessions'], ['/t/hours', 'Office hours'], ['/t/cases', 'Case studies'], ['/t/library', 'Library']] },
     community([['/companies', 'Companies']]), account([['/rewards', 'Rewards']])],
+  partner: [],
 };
+
+/** Each kind of partner firm gets the tools that fit its work. */
+const PARTNER_TOOLS: Record<PartnerType, NavItem[]> = {
+  Accountant: [['/partner/clients', 'Clients'], ['/partner/gains', 'Gains finder'], ['/partner/rnd', 'Founders and R&D'], ['/partner/kit', 'Tax-year campaign'], ['/tax-relief', 'Relief calculator']],
+  'R&D and grants': [['/partner/rnd', 'R&D cases'], ['/partner/clients', 'Founders you referred'], ['/partner/kit', 'Campaign kit']],
+  'Financial planner': [['/partner/clients', 'Clients'], ['/partner/gains', 'Gains finder'], ['/partner/kit', 'Tax-year campaign'], ['/tax-relief', 'Relief calculator']],
+  'Wealth manager': [['/partner/clients', 'Clients'], ['/partner/gains', 'Gains finder'], ['/partner/kit', 'Tax-year campaign'], ['/tax-relief', 'Relief calculator']],
+  'Law firm': [['/partner/clients', 'Founders and clients'], ['/partner/kit', 'Campaign kit']],
+  Other: [['/partner/clients', 'Clients'], ['/partner/kit', 'Campaign kit']],
+};
+
+/** The sidebar for one person: their role's groups, tailored by firm type and onboarding progress. */
+export function navFor(u: PublicUser): NavGroup[] {
+  if (u.role === 'partner') return [
+    { items: [['/partner', 'Overview']] },
+    { label: u.partnerType ?? 'Your firm', items: PARTNER_TOOLS[u.partnerType ?? 'Other'] },
+    { label: 'Community', items: [['/events', 'Events'], ['/feed', 'Feed'], ['/network', 'Members']] },
+    { label: 'Account', items: [['/messages', 'Messages'], ['/notifications', 'Notifications'], ['/calendar', 'Calendar'], ['/support', 'Support'], ['/profile', 'Profile']] },
+  ];
+  const groups = NAV[u.role];
+  if (u.role === 'investor' && !onboarded(u)) return [{ items: [['/dashboard', 'Dashboard'], ['/onboarding', 'Get set up']] }, ...groups.slice(1)];
+  return groups;
+}

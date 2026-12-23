@@ -2,7 +2,7 @@
 import { redirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import { randomUUID } from 'node:crypto';
-import { db, nowIso, SELF_SERVE_ROLES, type Role } from '@/lib/db';
+import { db, nowIso, PARTNER_TYPES, SELF_SERVE_ROLES, type PartnerType, type Role, type User } from '@/lib/db';
 import { dummyPasswordHash, endSession, hashPassword, startSession, teamEmails, verifyPassword } from '@/lib/auth';
 import { clientIp, rateLimited } from '@/lib/security';
 import { str } from '@/lib/form';
@@ -22,11 +22,25 @@ export async function signup(fd: FormData): Promise<void> {
   if (password.length < 10 || password.length > 200) back('/signup', 'Use a password of at least 10 characters.');
   if (fd.get('terms') !== 'on') back('/signup', 'Tick the box to accept the terms.');
   const role: Role = teamEmails().has(email) ? 'irm' : (SELF_SERVE_ROLES as readonly string[]).includes(wanted) ? (wanted as Role) : 'investor';
+  const org = str(fd, 'org', 160);
+  // Joining through a partner firm's page: remember the firm, and whether the client lets it see their investments.
+  const pslug = str(fd, 'partner', 60);
+  const firm = /^[a-z0-9-]{3,60}$/.test(pslug) ? (await db().list('users', { role: 'partner' })).find((x) => x.partnerSlug === pslug) : undefined;
+  const extra: Partial<User> = firm && (role === 'investor' || role === 'founder') ? { partnerId: firm.id, sharePartner: fd.get('sharePartner') === 'on' } : {};
+  if (role === 'partner') {
+    const type = str(fd, 'partnerType', 40);
+    if (!(PARTNER_TYPES as readonly string[]).includes(type)) back('/signup', 'Choose what kind of firm you are.');
+    if (org.length < 2) back('/signup', 'Add your firm’s name.');
+    const base = (org || name).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'partner';
+    const taken = new Set((await db().list('users', { role: 'partner' })).map((x) => x.partnerSlug));
+    let slug = base; while (taken.has(slug)) slug = `${base}-${randomUUID().slice(0, 4)}`;
+    Object.assign(extra, { partnerType: type as PartnerType, partnerSlug: slug });
+  }
   const userId = randomUUID();
   if (!(await db().create('emails', { id: email, userId }))) back('/signup', 'That email already has an account. Log in instead.');
   const ref = str(fd, 'ref', 20);
   const referrer = /^r[a-z0-9]{4,12}$/.test(ref) ? (await db().list('users')).find((x) => refCode(x.id) === ref) : undefined;
-  await db().put('users', { id: userId, email, name, role, org: str(fd, 'org', 160), passwordHash: await hashPassword(password), createdAt: nowIso(), referredBy: referrer?.id });
+  await db().put('users', { id: userId, email, name, role, org, passwordHash: await hashPassword(password), createdAt: nowIso(), referredBy: referrer?.id, ...extra });
   await advanceProspect(email, 'Signed up', userId);
   await startSession(userId);
   redirect('/dashboard');

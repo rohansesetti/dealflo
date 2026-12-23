@@ -6,6 +6,7 @@ import { describe, matchesFor, requestFit } from '@/lib/requests';
 import { ago, fmtDay, money } from '@/lib/format';
 import { Back, Bars, Card, Chip, Empty, Flash, Hidden, PageHeader, Stats, Table } from '@/components/ui';
 import { deleteRequest, handleRequest, readAlerts, saveRequest, toggleRequest } from '../actions';
+import { onboarded } from '@/lib/onboarding';
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
@@ -34,7 +35,7 @@ const DealRows = ({ r, deals }: { r: DealRequest; deals: Deal[] }) => (
 
 async function InvestorView({ me, sp }: { me: PublicUser; sp: Record<string, string | string[] | undefined> }) {
   const [requests, alerts, deals] = await Promise.all([db().list('requests', { userId: me.id }), db().list('alerts', { userId: me.id }), db().list('deals')]);
-  const certified = !!me.investorCertifiedAt;
+  const certified = onboarded(me);
   const unread = alerts.filter((a) => !a.read).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const byId = new Map(deals.map((d) => [d.id, d]));
   const reqName = new Map(requests.map((r) => [r.id, r.title]));
@@ -42,11 +43,11 @@ async function InvestorView({ me, sp }: { me: PublicUser; sp: Record<string, str
     <>
       <PageHeader icon="search" title="Deal requests" sub="Tell us what you're looking for. When a reviewed deal that fits goes live, it shows up here and on your dashboard." />
       <Flash sp={sp} />
-      {!certified && <div className="card col"><b>Confirm your investor status to see which deals match.</b><p className="note" style={{ margin: 0 }}>You can save requests now. Deal names appear once your status is confirmed.</p><span className="row"><Link className="btn sm g" href="/profile">Confirm on your profile</Link></span></div>}
+      {!certified && <div className="card col"><b>Finish getting set up to see which deals match.</b><p className="note" style={{ margin: 0 }}>You can save requests now. Deal names appear once you&apos;re set up.</p><span className="row"><Link className="btn sm g" href="/onboarding">Get set up</Link></span></div>}
       {unread.length > 0 && (
         <Card title={`New matches (${unread.length})`} aside={<form action={readAlerts}><Back to="/requests" /><button className="btn xs o">Mark all as read</button></form>}>
           <Table head={['Deal', 'Matches', 'Went live']} rows={unread.map((a) => { const d = byId.get(a.dealId); return [
-            d && certified ? <Link key="d" href={`/deals/${d.id}`}><b>{d.company}</b> <span className="note">{d.sector} · {d.stage} · {d.relief}</span></Link> : <span key="d" className="note">A deal (confirm your status to see it)</span>,
+            d && certified ? <Link key="d" href={`/deals/${d.id}`}><b>{d.company}</b> <span className="note">{d.sector} · {d.stage} · {d.relief}</span></Link> : <span key="d" className="note">A deal (finish getting set up to see it)</span>,
             reqName.get(a.requestId) ?? 'Your request', ago(a.createdAt)]; })} />
         </Card>
       )}
