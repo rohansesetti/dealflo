@@ -196,3 +196,12 @@ Each firm type only gets its own tools (pages check it too, not just the menu):
 - **Law firm / Other:** clients (founders), campaign kit.
 
 **Relief planner** (`/partner/calculator`): SEIS and EIS income tax relief across this tax year and last, with carry back ("best year" fills last year's spare tax first, SEIS first), the tax-bill limit, annual limits (SEIS £200k, EIS £1m or £2m with knowledge-intensive companies), SEIS reinvestment relief and EIS deferral of a gain, loss relief at the client's top rate and the worst case. It loads a sharing client's Dealflo investments, saves plans per firm, and produces a plain-English client summary to print as PDF or copy into an email. Rules are in `lib/reliefPlan.ts`; check them each Budget.
+
+## Calculators
+
+All in `lib/calcs.ts` (pure, tested) with screens in `components/calc/`. Each sits with the people who need it:
+- **Founders:** Raise calculator (`/calc/raise`): capital in against the package fee, investors in one SPV line, and the sales it would take to earn the same as profit. Package prices appear only here.
+- **Dealmakers:** Earnings calculator (`/calc/earnings`): introductions, packages and carry, at the rates in the dealmaker's agreement.
+- **Investors:** Returns and tax relief (`/calc/returns`, opens prefilled from a deal page) and Spreading your money (`/calc/portfolio`).
+- **Team only:** SeedLegals partnership model (`/admin/seedlegals`), defaulting to the agreed 10% of package fees and 10% of carry. The only calculator that shows Dealflo's own fee.
+- The homepage keeps only the SEIS/EIS tax calculator.

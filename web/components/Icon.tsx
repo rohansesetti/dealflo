@@ -70,7 +70,7 @@ const BY_PATH: [string, string][] = [
   ['/t/cases', 'book'], ['/t/mentors', 'cap'], ['/t/clients', 'users'], ['/courses', 'cap'],
   ['/onboarding', 'shield'], ['/tax-pack', 'file'], ['/syndicates', 'users'], ['/rnd', 'bulb'], ['/connections', 'link'], ['/partner', 'grid'], ['/partner/clients', 'users'],
   ['/partner/gains', 'search'], ['/partner/calculator', 'percent'], ['/partner/rnd', 'bulb'], ['/partner/kit', 'send'], ['/partners', 'building'], ['/tax-relief', 'percent'],
-  ['/admin', 'gauge'], ['/admin/members', 'shield'], ['/admin/growth', 'trend'], ['/admin/health', 'pulse'], ['/admin/log', 'list'], ['/two-step', 'lock'],
+  ['/admin', 'gauge'], ['/admin/members', 'shield'], ['/admin/growth', 'trend'], ['/admin/health', 'pulse'], ['/admin/log', 'list'], ['/admin/seedlegals', 'coins'], ['/calc/raise', 'chart'], ['/calc/earnings', 'coins'], ['/calc/returns', 'percent'], ['/calc/portfolio', 'pie'], ['/two-step', 'lock'],
 ];
 const PATHS = new Map(BY_PATH);
 export const iconFor = (href: string) => PATHS.get(href) ?? 'dot';
