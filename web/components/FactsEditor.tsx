@@ -2,7 +2,7 @@ import type { Deal, PublicUser } from '@/lib/db';
 import { factsToForm, REVENUE_KINDS } from '@/lib/facts';
 import { fmtDay } from '@/lib/format';
 import { Back, Card, Chip, Hidden } from './ui';
-import { checkFacts, discardDraft, readPitchDeck, saveFacts } from '@/app/(platform)/my-deals/facts';
+import { checkFacts, discardDraft, importMonths, readPitchDeck, saveFacts } from '@/app/(platform)/my-deals/facts';
 
 /** Founder (and team) view: read the pitch deck, review the figures, publish them to the investor page. */
 export function FactsEditor({ d, me, reader, months, back }: { d: Deal; me: PublicUser; reader: boolean; months: number; back: string }) {
@@ -17,9 +17,17 @@ export function FactsEditor({ d, me, reader, months, back }: { d: Deal; me: Publ
         <label className="f" style={{ flex: '1 1 220px' }}>Pitch deck (PDF, up to 25 MB)<input type="file" name="deck" accept="application/pdf" /></label>
         <label className="f" style={{ flex: '1 1 220px' }}>or a link to it<input name="url" type="url" placeholder="https://dropbox.com/… or drive.google.com/…" /></label>
         <button className="btn sm">Read my deck</button></form>}
+      <form action={importMonths} className="row" style={{ alignItems: 'flex-end' }}><Back to={back} /><Hidden name="dealId" value={d.id} />
+        <label className="f" style={{ flex: '1 1 320px' }}>Monthly figures from a spreadsheet (CSV)<input type="file" name="sheet" accept=".csv,text/csv" /><span className="note" style={{ fontWeight: 400 }}>Columns: Month, Revenue, and optionally Costs and Customers. Or connect Xero or QuickBooks under Accounting software.</span></label>
+        <button className="btn sm o">Add the months</button></form>
       {d.factsDraft && <div className="flash ok" role="status" style={{ margin: 0 }}>From {d.factsDraft.deckName || 'your deck'}: check every figure below, fix anything that’s wrong, then publish. Nothing shows to investors until you do.
         <form action={discardDraft} style={{ display: 'inline', marginLeft: 8 }}><Back to={back} /><Hidden name="dealId" value={d.id} /><button className="btn xs o">Discard</button></form></div>}
       <form action={saveFacts} className="form"><Back to={back} /><Hidden name="dealId" value={d.id} />
+        <label className="f full">The deal in a sentence or two<textarea name="summary" rows={2} maxLength={420} defaultValue={v.summary} placeholder="What you do and for whom, in plain English." /><span className="note" style={{ fontWeight: 400 }}>{(d.factsDraft ?? d.facts)?.brief?.ai ? 'Written from your deck with AI. Edit it so it sounds like you and says nothing the deck doesn’t.' : 'Shown first on your investor page. No hype: investors trust plain facts.'}</span></label>
+        <label className="f">The problem<textarea name="problem" rows={2} maxLength={280} defaultValue={v.problem} /></label>
+        <label className="f">What you do about it<textarea name="solution" rows={2} maxLength={280} defaultValue={v.solution} /></label>
+        <label className="f">Why now<textarea name="whyNow" rows={2} maxLength={280} defaultValue={v.whyNow} /></label>
+        <label className="f">How you make money<textarea name="model" rows={2} maxLength={280} defaultValue={v.model} /></label>
         {ta('metrics', 'Key numbers', 'One per line: label | value | note (optional). e.g. Paying customers | 41 | Nov 2026. Up to 6.', 4)}
         <label className="f">Revenue chart shows<select name="revenueKind" defaultValue={v.revenueKind}>{REVENUE_KINDS.map((k) => <option key={k}>{k}</option>)}</select></label>
         <label className="check" style={{ alignSelf: 'end' }}><input type="checkbox" name="useAccounts" defaultChecked={v.useAccounts} disabled={!months} /><span>{months ? `Also show monthly revenue and costs from my Financials (${months} month${months === 1 ? '' : 's'}) to investors who sign the NDA` : 'Connect Xero or QuickBooks, or add months in Financials, to show figures from your books'}</span></label>

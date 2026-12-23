@@ -138,6 +138,8 @@ export interface DealFacts {
   market?: { tam?: number; sam?: number; som?: number; note?: string };
   milestones: { when: string; text: string; done: boolean }[];
   team: { name: string; role: string; background?: string }[];
+  /** the deal in plain English, written from the deck (with AI) or by the founder, reviewed before it shows */
+  brief?: { summary: string; problem?: string; solution?: string; whyNow?: string; model?: string; ai?: boolean };
   /** show monthly revenue from the founder's Financials (Xero, QuickBooks or typed in) instead of the deck's */
   useAccounts?: boolean;
   source: 'deck' | 'founder';

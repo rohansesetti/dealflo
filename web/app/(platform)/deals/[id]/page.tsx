@@ -42,7 +42,7 @@ export default async function DealPage({ params, searchParams }: P) {
   const books = f?.useAccounts ? accountsSeries(await db().list('records', { userId: d.founderId })) : null;
   const founder = books ? await db().get('users', d.founderId) : null;
   const deckSeries = f?.revenue.length ? f.revenue : [];
-  const sections: [string, string, boolean][] = [['overview', 'Overview', true], ['traction', 'Traction', deckSeries.length > 1 || (books?.months.length ?? 0) > 1], ['funds', 'Use of funds', !!f?.useOfFunds.length], ['market', 'Market', !!f?.market], ['team', 'Team', !!f?.team.length], ['relief', 'Tax relief', d.relief !== 'None'], ['room', 'Data room', true]];
+  const sections: [string, string, boolean][] = [['brief-h', 'In 60 seconds', !!f?.brief], ['overview', 'Overview', true], ['traction', 'Traction', deckSeries.length > 1 || (books?.months.length ?? 0) > 1], ['funds', 'Use of funds', !!f?.useOfFunds.length], ['market', 'Market', !!f?.market], ['team', 'Team', !!f?.team.length], ['relief', 'Tax relief', d.relief !== 'None'], ['room', 'Data room', true]];
   return (
     <>
       <nav className="note"><Link href={me.role === 'investor' ? '/deals' : '/my-deals'}>{me.role === 'investor' ? 'Marketplace' : 'Deals'}</Link> / {d.company}</nav>
@@ -70,6 +70,12 @@ export default async function DealPage({ params, searchParams }: P) {
       <nav className="tabs dnav" aria-label="On this page">{sections.filter((x) => x[2]).map(([h, l]) => <a key={h} href={`#${h}`}>{l}</a>)}</nav>
       <div className="split">
         <div className="col">
+          {f?.brief && <section className="card col brief" aria-labelledby="brief-h">
+            <h2 className="s" id="brief-h">The deal in 60 seconds</h2>
+            <p className="brief-lead">{f.brief.summary}</p>
+            {(f.brief.problem || f.brief.solution || f.brief.whyNow || f.brief.model) && <dl className="brief-grid">{([['The problem', f.brief.problem], ['What they do', f.brief.solution], ['Why now', f.brief.whyNow], ['How they make money', f.brief.model]] as const).filter((x) => x[1]).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+            <p className="src">{f.brief.ai ? 'Written with AI from the company’s pitch deck and reviewed by the founder.' : 'Written by the company.'}{f.checkedAt ? <Chip tone="ok">Checked by Dealflo {fmtDay(f.checkedAt)}</Chip> : <Chip>Not yet checked by Dealflo</Chip>}</p>
+          </section>}
           {d.video && embedUrl(d.video) && <Card title="Founder pitch"><div className="video"><iframe src={embedUrl(d.video)} title={`${d.company} pitch video`} loading="lazy" allow="fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></div></Card>}
           <Card title="Overview" id="overview">
             <div className="prose">{d.teaser.split('\n').filter(Boolean).map((p, i) => <p key={i}>{p}</p>)}</div>

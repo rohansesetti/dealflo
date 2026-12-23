@@ -180,6 +180,8 @@ Members ask the team for something specific: deals that fit them, an introductio
 
 Investor deal pages show the company's figures as charts: key numbers, revenue by year (forecasts hatched and labelled), monthly revenue and costs from the founder's books (Xero, QuickBooks or typed in; only to investors who signed the NDA, and only if the founder opts in), use of funds in percent and pounds, market size, milestones, team, the Investor Ready™ score by area, and a tax relief illustration. Every chart says where its figures came from and whether a Dealflo analyst has checked them.
 
+At the top sits **the deal in 60 seconds**: a plain-English summary plus the problem, what they do, why now and how they make money. The deck reader writes it from the pitch deck (no hype, no return predictions, company claims attributed to the company); the founder edits it, and the page says whether it was written with AI. Founders can also upload a CSV of monthly revenue, costs and customers, which feeds the monthly chart.
+
 Founders fill these in on their deal page ("Charts on your investor page"). With `ANTHROPIC_API_KEY` set they can upload the pitch deck (or paste a Dropbox or Google Drive link) and the figures are pulled out for them to review; nothing shows to investors until the founder publishes and confirms the figures are accurate. Any edit clears the team's "checked" mark until someone checks again.
 
 ## Preview speed
