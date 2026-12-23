@@ -2,10 +2,11 @@ import 'server-only';
 // Demo mode, for previewing the app (for example in GitHub Codespaces). Never on in production.
 // Every company, person and figure here is invented.
 import { randomUUID } from 'node:crypto';
-import { db, nowIso, type Col, type Deal, type User } from './db';
+import { db, nowIso, type Col, type Deal, type DealFacts, type User } from './db';
 import { hashPassword } from './auth';
 
-export const demoMode = () => process.env.DEALFLO_DEMO === '1' && process.env.NODE_ENV !== 'production';
+/** On only with DEALFLO_DEMO=1, and never on a real production server: a production build is allowed only inside GitHub Codespaces. */
+export const demoMode = () => process.env.DEALFLO_DEMO === '1' && (process.env.NODE_ENV !== 'production' || process.env.CODESPACES === 'true');
 export const DEMO_PASSWORD = 'dealflo-demo-1';
 
 export const DEMO_ACCOUNTS: { key: string; email: string; name: string; label: string }[] = [
@@ -28,7 +29,7 @@ const date = (n: number) => day(n).slice(0, 10);
 export async function seedDemo(): Promise<void> {
   if (!demoMode()) throw new Error('Demo mode is off.');
   const d = db();
-  const cols: Col[] = ['users', 'sessions', 'emails', 'deals', 'docs', 'ndas', 'commits', 'views', 'questions', 'saved', 'tickets', 'syndicates', 'events', 'rsvps', 'partnerFees', 'rnd', 'daystats', 'audit', 'outbox', 'errors', 'settings', 'onetime', 'alerts', 'requests', 'messages'];
+  const cols: Col[] = ['records', 'users', 'sessions', 'emails', 'deals', 'docs', 'ndas', 'commits', 'views', 'questions', 'saved', 'tickets', 'syndicates', 'events', 'rsvps', 'partnerFees', 'rnd', 'daystats', 'audit', 'outbox', 'errors', 'settings', 'onetime', 'alerts', 'requests', 'messages'];
   for (const c of cols) for (const r of await d.list(c)) await d.remove(c, (r as { id: string }).id);
 
   const hash = await hashPassword(DEMO_PASSWORD);
@@ -58,22 +59,47 @@ export async function seedDemo(): Promise<void> {
   for (const u of users) { await d.put('users', u); await d.put('emails', { id: u.email, userId: u.id }); }
 
   const deal = (x: Partial<Deal> & Pick<Deal, 'company' | 'tagline' | 'sector'>): Deal => ({ id: randomUUID(), founderId: id.founder!, stage: 'Seed', location: 'London', relief: 'SEIS/EIS', round: 600000, valuation: 4000000, minTicket: 5000, minClose: 300000, instrument: 'Ordinary shares', closes: date(30), teaser: '', highlights: [], risks: [], status: 'live', preCommitted: 0, createdAt: day(-20), aa: 'Approved', readiness: { Team: 5, Market: 4, Product: 4, Traction: 4, Financials: 4, Legal: 5, 'Round terms': 4, 'Data room': 4 }, ...x });
+  const facts = (x: Partial<DealFacts>): DealFacts => ({ metrics: [], revenue: [], revenueKind: 'Revenue', useOfFunds: [], milestones: [], team: [], source: 'deck', updatedAt: day(-6), checkedBy: id.admin, checkedAt: day(-5), ...x });
   const deals = [
-    deal({ company: 'Tidewell Energy', tagline: 'Heat batteries that let small factories run on off-peak power', sector: 'Climate', teaser: 'Tidewell stores cheap overnight electricity as heat and releases it through the working day. Eight pilot sites cut energy bills by about a third.', highlights: ['8 paid pilots across the Midlands', '£410k contracted revenue', 'Innovate UK grant secured', 'Founding team from Rolls-Royce and Octopus'], risks: ['Hardware takes longer and costs more to scale than software', 'Depends on energy price spreads staying wide'], preCommitted: 150000, lead: 'Northern Angels', leadAmount: 100000, featured: true }),
-    deal({ company: 'Quillmark', tagline: 'Contract review for small law firms, priced per matter', sector: 'B2B software', stage: 'Pre-seed', relief: 'SEIS', round: 250000, valuation: 2000000, minTicket: 2500, minClose: 150000, closes: date(18), teaser: 'Quillmark flags risky clauses and missing terms in commercial contracts. 41 firms pay monthly after a free trial.', highlights: ['41 paying firms', '£9k monthly recurring revenue', '4% monthly churn'], risks: ['Crowded market with well-funded competitors'], preCommitted: 40000 }),
-    deal({ company: 'Orchard & Oak Foods', tagline: 'Chilled ready meals for nurseries and schools', sector: 'Consumer', relief: 'EIS', round: 900000, valuation: 6500000, minTicket: 10000, minClose: 500000, closes: date(45), teaser: 'Orchard & Oak supplies nutritionist-designed meals to 160 nurseries, delivered chilled twice a week.', highlights: ['160 nurseries supplied', '£1.4m revenue last year', 'Gross margin 38%'], risks: ['Food safety and supply chain risk', 'Thin margins in food manufacturing'], preCommitted: 300000 }),
+    deal({ facts: facts({ deckName: 'Tidewell Seed deck.pdf', useAccounts: true,
+      brief: { ai: true, summary: 'Tidewell makes heat batteries that let small factories store cheap overnight electricity as heat and use it through the working day. The company says its eight paying pilots cut energy bills by about a third.',
+        problem: 'Small factories pay peak prices for the heat their processes need, and gas boilers are being phased out.', solution: 'A shipping-container-sized battery charges on off-peak power and releases steam or hot air on demand.',
+        whyNow: 'Wholesale prices now swing widely between night and day, and grants cover part of the cost of switching away from gas.', model: 'Sells each unit with a 10-year service contract; customers repay it from their energy savings.' },
+      metrics: [{ label: 'Contracted revenue', value: '£410k', note: 'Nov 2026' }, { label: 'Paid pilots', value: '8' }, { label: 'Cut in energy bills', value: '31%', note: 'average across pilots' }, { label: 'Gross margin', value: '42%' }],
+      revenue: [{ period: '2024', amount: 38000 }, { period: '2025', amount: 162000 }, { period: '2026', amount: 410000 }, { period: '2027F', amount: 1300000 }],
+      useOfFunds: [{ label: 'Engineering hires', pct: 40 }, { label: 'Manufacturing', pct: 30 }, { label: 'Sales', pct: 20 }, { label: 'Certification', pct: 10 }],
+      market: { tam: 4_200_000_000, sam: 650_000_000, som: 32_000_000, note: 'Process heat for UK small and mid-sized factories' },
+      milestones: [{ when: 'Q2 2024', text: 'First prototype running at a bakery', done: true }, { when: 'Q1 2025', text: 'Innovate UK grant', done: true }, { when: 'Q3 2026', text: '8 paid pilots live', done: true }, { when: 'Q2 2027', text: 'First 1 MWh production unit', done: false }, { when: 'Q4 2027', text: '25 sites contracted', done: false }],
+      team: [{ name: 'Leah Morgan', role: 'CEO', background: '9 years in gas turbines at Rolls-Royce' }, { name: 'Raj Mehta', role: 'CTO', background: 'Thermal storage PhD, Imperial College' }, { name: 'Nina Kowalski', role: 'Head of Sales', background: 'Built the SME team at Octopus Energy' }] }),
+      company: 'Tidewell Energy', tagline: 'Heat batteries that let small factories run on off-peak power', sector: 'Climate', teaser: 'Tidewell stores cheap overnight electricity as heat and releases it through the working day. Eight pilot sites cut energy bills by about a third.', highlights: ['8 paid pilots across the Midlands', '£410k contracted revenue', 'Innovate UK grant secured', 'Founding team from Rolls-Royce and Octopus'], risks: ['Hardware takes longer and costs more to scale than software', 'Depends on energy price spreads staying wide'], preCommitted: 150000, lead: 'Northern Angels', leadAmount: 100000, featured: true }),
+    deal({ facts: facts({ deckName: 'Quillmark pre-seed.pdf', checkedAt: undefined, checkedBy: undefined, revenueKind: 'Monthly recurring revenue',
+      brief: { ai: true, summary: 'Quillmark reviews commercial contracts for small law firms, flagging risky clauses and missing terms, and charges per matter.', problem: 'Small firms can’t justify enterprise contract software, so juniors check contracts line by line.', model: 'A monthly subscription plus a fee per contract reviewed.' },
+      metrics: [{ label: 'Paying firms', value: '41' }, { label: 'Monthly recurring revenue', value: '£9k' }, { label: 'Monthly churn', value: '4%' }],
+      revenue: [{ period: 'Jun', amount: 2100 }, { period: 'Jul', amount: 3000 }, { period: 'Aug', amount: 4200 }, { period: 'Sep', amount: 5600 }, { period: 'Oct', amount: 7400 }, { period: 'Nov', amount: 9000 }],
+      useOfFunds: [{ label: 'Product', pct: 55 }, { label: 'Marketing', pct: 30 }, { label: 'Legal and admin', pct: 15 }],
+      team: [{ name: 'Tom Hale', role: 'Founder', background: 'Former commercial solicitor' }, { name: 'Ana Ruiz', role: 'Engineering', background: 'Ex-Monzo' }] }),
+      company: 'Quillmark', tagline: 'Contract review for small law firms, priced per matter', sector: 'B2B software', stage: 'Pre-seed', relief: 'SEIS', round: 250000, valuation: 2000000, minTicket: 2500, minClose: 150000, closes: date(18), teaser: 'Quillmark flags risky clauses and missing terms in commercial contracts. 41 firms pay monthly after a free trial.', highlights: ['41 paying firms', '£9k monthly recurring revenue', '4% monthly churn'], risks: ['Crowded market with well-funded competitors'], preCommitted: 40000 }),
+    deal({ facts: facts({ source: 'founder', deckName: undefined,
+      metrics: [{ label: 'Nurseries supplied', value: '160' }, { label: 'Revenue last year', value: '£1.4m' }, { label: 'Gross margin', value: '38%' }],
+      revenue: [{ period: '2023', amount: 520000 }, { period: '2024', amount: 910000 }, { period: '2025', amount: 1400000 }],
+      useOfFunds: [{ label: 'Second kitchen', pct: 50 }, { label: 'Delivery vans', pct: 25 }, { label: 'Sales', pct: 25 }] }),
+      company: 'Orchard & Oak Foods', tagline: 'Chilled ready meals for nurseries and schools', sector: 'Consumer', relief: 'EIS', round: 900000, valuation: 6500000, minTicket: 10000, minClose: 500000, closes: date(45), teaser: 'Orchard & Oak supplies nutritionist-designed meals to 160 nurseries, delivered chilled twice a week.', highlights: ['160 nurseries supplied', '£1.4m revenue last year', 'Gross margin 38%'], risks: ['Food safety and supply chain risk', 'Thin margins in food manufacturing'], preCommitted: 300000 }),
     deal({ company: 'Pellucid Health', tagline: 'At-home eye tests for diabetic patients', sector: 'Health', status: 'review', teaser: 'Pellucid’s phone attachment lets patients check for diabetic eye disease between clinic visits.', highlights: ['NHS pilot with two trusts'], risks: ['Needs medical device approval'] }),
   ];
   for (const x of deals) await d.put('deals', x);
   const [tide, quill, orchard] = deals as [Deal, Deal, Deal, Deal];
 
-  const commit = (dealId: string, userId: string, type: 'soft' | 'hard', amount: number, ago: number) => d.put('commits', { id: randomUUID(), dealId, userId, type, amount, createdAt: day(ago) });
+  const commit = (dealId: string, userId: string, type: 'soft' | 'hard', amount: number, ago: number) => d.put('commits', { id: `${dealId}_${userId}`, dealId, userId, type, amount, createdAt: day(ago) });
   const investors = users.filter((u) => u.role === 'investor' && u.offerConfirmedAt);
-  for (const u of investors) await d.put('ndas', { id: randomUUID(), dealId: tide.id, userId: u.id, createdAt: day(-10) });
-  await d.put('ndas', { id: randomUUID(), dealId: orchard.id, userId: id.investor!, createdAt: day(-8) });
+  // Same ids the app uses: <deal>_<investor>.
+  for (const u of investors) await d.put('ndas', { id: `${tide.id}_${u.id}`, dealId: tide.id, userId: u.id, createdAt: day(-10) });
+  await d.put('ndas', { id: `${orchard.id}_${id.investor}`, dealId: orchard.id, userId: id.investor!, createdAt: day(-8) });
   await commit(tide.id, id.investor!, 'hard', 20000, -9); await commit(orchard.id, id.investor!, 'soft', 15000, -5);
   await commit(tide.id, investors[1]!.id, 'hard', 10000, -6); await commit(quill.id, investors[2]!.id, 'soft', 5000, -2);
 
+  const months = [21, 24, 26, 25, 29, 31, 30, 33, 36, 35, 39, 42];
+  for (let i = 0; i < 12; i++) { const m = new Date(); m.setUTCDate(1); m.setUTCMonth(m.getUTCMonth() - 12 + i); const k = m.toISOString().slice(0, 7);
+    await d.put('records', { id: `fin_${id.founder}_${k}`, module: 'financials', userId: id.founder!, data: { month: k + '-01', revenue: months[i]! * 1000, costs: 58000 + i * 1500, customers: 3 + Math.floor(i / 2), note: 'From Xero' }, createdAt: day(-5), updatedAt: day(-5) }); }
   await d.put('syndicates', { id: randomUUID(), leadId: id.dealmaker!, name: 'Climate Operators', thesis: 'Hardware and industrial climate companies with paying customers before they raise.', carry: 10, minTicket: 5000, status: 'Approved', members: [id.investor!], applicants: [investors[1]!.id], picks: { [tide.id]: 'Real pilots, real bills cut. The best industrial heat team I’ve met this year.' }, createdAt: day(-15) });
   await d.put('events', { id: randomUUID(), title: 'Tax-year-end pitch night', starts: date(21) + 'T18:30', place: 'Shoreditch, London', online: '', capacity: 60, about: 'Three SEIS/EIS companies pitch before 5 April. Drinks after.', dealIds: [tide.id, quill.id], guests: [], createdBy: id.admin!, createdAt: day(-5) });
   await d.put('partnerFees', { id: randomUUID(), partnerId: id.accountant!, text: 'Introduction: Hannah Brooks', amount: 400, status: 'Due', createdAt: day(-4) });

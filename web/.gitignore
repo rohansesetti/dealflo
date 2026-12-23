@@ -3,3 +3,6 @@ node_modules
 .data
 .env*.local
 *.tsbuildinfo
+.next-a
+.next-b
+next-env.d.ts

@@ -9,8 +9,11 @@ This runs the real app with sample data, so you can click through every role wit
 
 Every demo account also works with its email and the password `dealflo-demo-1`.
 
-## Live updates
-While the codespace is open it checks GitHub every minute and pulls new commits for the branch it's on; the page reloads by itself. To preview a branch before it's merged, run `git checkout <branch-name>` in the terminal.
+## Speed and live updates
+- The preview starts at once with the development server, then builds a fast version in the background (about two minutes) and switches to it. After that, pages load near-instantly. The terminal says when it has switched.
+- While the codespace is open it checks GitHub every minute for new commits on its branch, rebuilds in the background and swaps over when the new version is ready (refresh the page to see it). If a new version doesn't build, the last good one keeps running.
+- To preview a branch before it's merged, run `git checkout <branch-name>` in the terminal.
+- If you're editing files in the codespace yourself and want changes to show as you type, stop the preview (Ctrl+C) and run `DEALFLO_PREVIEW_MODE=dev bash .devcontainer/live.sh`.
 
 ## Good to know
 - Everything is sample data, stored only in this codespace. **Reset the demo data** on the login page starts over.
@@ -20,4 +23,7 @@ While the codespace is open it checks GitHub every minute and pulls new commits 
 - Two-step login for the team is switched off in the preview so demo logins are one click. It's on for the live site.
 
 ## On your own computer instead
-With Node.js 20 or newer: `cd web`, `npm install`, `cp .env.demo .env.local`, `npm run dev`, then open http://localhost:3000.
+With Node.js 20 or newer: `cd web`, `npm install`, `cp .env.demo .env.local`, then `npm run preview` (fast) or `npm run dev` (changes show as you edit), and open http://localhost:3000.
+
+## Pitch deck reader
+Founders can upload their deck on their deal page and the figures are pulled out for them to check. It needs an Anthropic API key: add `ANTHROPIC_API_KEY=` to `web/.env.local` (and to the live site's settings). Without it, founders type the figures in.

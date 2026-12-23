@@ -23,7 +23,11 @@ const codespace = process.env.CODESPACE_NAME ? `${process.env.CODESPACE_NAME}-30
 
 const config: NextConfig = {
   poweredByHeader: false,
-  ...(codespace ? { allowedDevOrigins: [codespace], experimental: { serverActions: { allowedOrigins: [codespace, 'localhost:3000'] } } } : {}),
+  // The preview builds into a second folder while the first keeps serving (see .devcontainer/live.sh).
+  distDir: process.env.NEXT_DIST_DIR || '.next',
+  ...(codespace ? { allowedDevOrigins: [codespace] } : {}),
+  // Pitch decks are uploaded through a form (up to 25 MB). In Codespaces, form posts arrive from the forwarded address.
+  experimental: { serverActions: { bodySizeLimit: '26mb', ...(codespace ? { allowedOrigins: [codespace, 'localhost:3000'] } : {}) } },
   reactStrictMode: true,
   async headers() {
     return [
