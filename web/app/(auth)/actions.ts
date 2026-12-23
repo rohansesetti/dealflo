@@ -44,7 +44,7 @@ export async function signup(fd: FormData): Promise<void> {
   const extra: Partial<User> = firm && (role === 'investor' || role === 'founder') ? { partnerId: firm.id, sharePartner: fd.get('sharePartner') === 'on' } : {};
   if (role === 'partner') {
     const type = str(fd, 'partnerType', 40);
-    if (!(PARTNER_TYPES as readonly string[]).includes(type)) back('/signup', 'Choose what kind of firm you are.');
+    if (!(PARTNER_TYPES as readonly string[]).includes(type)) redirect(`/signup?role=partner&error=${encodeURIComponent('Choose your industry, so we can set up the right tools for your firm.')}`);
     if (org.length < 2) back('/signup', 'Add your firm’s name.');
     const base = (org || name).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'partner';
     const taken = new Set((await db().list('users', { role: 'partner' })).map((x) => x.partnerSlug));

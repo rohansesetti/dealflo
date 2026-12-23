@@ -22,7 +22,7 @@ export const NAV: Record<Role, NavGroup[]> = {
     community([['/t/news', 'News'], ['/t/library', 'Library']]), account([['/t/negotiations', 'Negotiations'], ...earn])],
   irm: [DASH,
     { label: 'Deals', items: [['/my-deals', 'All deals'], ['/pipeline', 'Pipeline'], ['/deals', 'Marketplace'], ['/team', 'Applications'], ['/syndicates', 'Syndicates'], ['/companies', 'Companies']] },
-    { label: 'Investors', items: [['/outreach', 'Outreach'], ['/requests', 'Deal requests'], ['/matching', 'Matchmaking'], ['/crm', 'CRM'], ['/intros', 'Introductions'], ['/t/connections', 'Connections'], ['/t/secondary', 'Secondary market']] },
+    { label: 'Investors', items: [['/partner/calculator', 'Relief planner'], ['/outreach', 'Outreach'], ['/requests', 'Deal requests'], ['/matching', 'Matchmaking'], ['/crm', 'CRM'], ['/intros', 'Introductions'], ['/t/connections', 'Connections'], ['/t/secondary', 'Secondary market']] },
     { label: 'Firm', items: [['/support', 'Requests'], ['/reports', 'Reports'], ['/users', 'Members'], ['/partners', 'Partner firms'], ['/t/contracts', 'Contracts'], ['/t/analyses', 'Student analyses'], ['/rewards', 'Leaderboards']] },
     community([['/t/news', 'News'], ['/t/library', 'Library'], ['/t/cases', 'Case studies'], ['/t/mentors', 'Mentor sessions'], ['/t/hours', 'Office hours']]),
     { label: 'Account', items: [['/messages', 'Messages'], ['/notifications', 'Notifications'], ['/calendar', 'Calendar'], ['/t/calls', 'Video calls'], ['/two-step', 'Two-step login'], ['/profile', 'Profile']] }],
@@ -40,14 +40,16 @@ export const NAV: Record<Role, NavGroup[]> = {
 };
 
 /** Each kind of partner firm gets the tools that fit its work. */
-const PARTNER_TOOLS: Record<PartnerType, NavItem[]> = {
-  Accountant: [['/partner/clients', 'Clients'], ['/partner/gains', 'Gains finder'], ['/partner/rnd', 'Founders and R&D'], ['/partner/kit', 'Tax-year campaign'], ['/tax-relief', 'Relief calculator']],
+export const PARTNER_TOOLS: Record<PartnerType, NavItem[]> = {
+  Accountant: [['/partner/clients', 'Clients'], ['/partner/calculator', 'Relief planner'], ['/partner/gains', 'Gains finder'], ['/partner/kit', 'Tax-year campaign']],
   'R&D and grants': [['/partner/rnd', 'R&D cases'], ['/partner/clients', 'Founders you referred'], ['/partner/kit', 'Campaign kit']],
-  'Financial planner': [['/partner/clients', 'Clients'], ['/partner/gains', 'Gains finder'], ['/partner/kit', 'Tax-year campaign'], ['/tax-relief', 'Relief calculator']],
-  'Wealth manager': [['/partner/clients', 'Clients'], ['/partner/gains', 'Gains finder'], ['/partner/kit', 'Tax-year campaign'], ['/tax-relief', 'Relief calculator']],
+  'Financial planner': [['/partner/clients', 'Clients'], ['/partner/calculator', 'Relief planner'], ['/partner/gains', 'Gains finder'], ['/partner/kit', 'Tax-year campaign']],
+  'Wealth manager': [['/partner/clients', 'Clients'], ['/partner/calculator', 'Relief planner'], ['/partner/gains', 'Gains finder'], ['/partner/kit', 'Tax-year campaign']],
   'Law firm': [['/partner/clients', 'Founders and clients'], ['/partner/kit', 'Campaign kit']],
   Other: [['/partner/clients', 'Clients'], ['/partner/kit', 'Campaign kit']],
 };
+/** Each firm type only gets its own tools: an accountant never sees R&D cases, an R&D firm never sees the relief planner. */
+export const partnerMay = (u: { role: string; partnerType?: string }, path: string) => u.role === 'partner' && PARTNER_TOOLS[(u.partnerType as PartnerType) ?? 'Other']?.some(([h]) => h === path) === true;
 
 export const ADMIN: NavGroup = { label: 'Admin', items: [['/admin', 'Overview'], ['/admin/members', 'People and access'], ['/admin/growth', 'Growth'], ['/admin/health', 'Site health'], ['/admin/log', 'Activity log']] };
 

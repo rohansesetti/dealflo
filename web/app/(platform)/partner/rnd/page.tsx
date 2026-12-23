@@ -1,4 +1,4 @@
-import { requireUser } from '@/lib/auth';
+import { requirePartnerTool } from '@/lib/partners';
 import { db } from '@/lib/db';
 import { RND_STATUSES } from '@/lib/db/types';
 import { partnerBook } from '@/lib/partners';
@@ -11,7 +11,7 @@ type SP = Promise<Record<string, string | string[] | undefined>>;
 const band = (n: number) => (n < 50_000 ? 'Under £50k' : n < 250_000 ? '£50k to £250k' : n < 1_000_000 ? '£250k to £1m' : 'Over £1m');
 
 export default async function PartnerRnd({ searchParams }: { searchParams: SP }) {
-  const me = await requireUser(['partner']);
+  const me = await requirePartnerTool('/partner/rnd');
   const sp = await searchParams;
   const rndFirm = me.partnerType === 'R&D and grants';
   const all = await db().list('rnd');

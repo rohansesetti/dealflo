@@ -1,4 +1,7 @@
 import 'server-only';
+import { redirect } from 'next/navigation';
+import { requireUser } from './auth';
+import { partnerMay } from './nav';
 import { db, type PartnerType, type PublicUser } from './db';
 import { publicUser } from './auth';
 import { siteUrl } from './integrations/secret';
@@ -26,3 +29,10 @@ export const PITCH: Record<PartnerType, { who: string; headline: string; lede: s
   'Law firm': { who: 'clients', headline: 'From legal prep to a funded round.', lede: 'Founders you prepare for a raise can take the round to Dealflo’s investors, with an Investor Ready™ review and one clean close.', points: [['Investor Ready™', 'An eight-area review and fix list.'], ['One SPV per deal', 'One line on the cap table, a minimum close, documents up front.'], ['Investors who have read the memo', 'Every investor signs an NDA and sees the data room before committing.']] },
   Other: { who: 'clients', headline: 'Reviewed UK start-ups, in one place.', lede: 'Founders raise and investors back reviewed companies, with SEIS and EIS relief flagged up front.', points: [['Reviewed deals only', 'Scored and written up before investors see them.'], ['One SPV per deal', 'A minimum close and documents up front.'], ['Tax relief', 'SEIS and EIS status on every deal and a year-end tax pack.']] },
 };
+
+/** Opens a partner tool only for firm types that have it (and, where allowed, the Dealflo team). Others go back to their overview. */
+export async function requirePartnerTool(path: string, team = false): Promise<PublicUser> {
+  const me = await requireUser(team ? ['partner', 'irm'] : ['partner']);
+  if (me.role === 'partner' && !partnerMay(me, path)) redirect(`/partner?error=${encodeURIComponent('That tool isn’t part of your firm’s workspace.')}`);
+  return me;
+}

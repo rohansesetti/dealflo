@@ -6,6 +6,7 @@ import { Flash } from '@/components/ui';
 import { signup } from '../actions';
 
 export const metadata = { title: 'Create an account · Dealflo' };
+const INDUSTRY: Record<string, string> = { Accountant: 'Accountancy and tax', 'R&D and grants': 'R&D tax credits and grants', 'Financial planner': 'Financial planning (IFA)', 'Wealth manager': 'Wealth management', 'Law firm': 'Law firm', Other: 'Something else' };
 const ROLES: [string, string][] = [['investor', "I'm investing"], ['founder', "I'm raising"], ['dealmaker', 'I make introductions'], ['student', "I'm learning"], ['advisor', "I'm an advisor"], ['partner', "We're a partner firm"]];
 
 export default async function Signup({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -28,8 +29,11 @@ export default async function Signup({ searchParams }: { searchParams: Promise<R
           {roles.map(([v, l]) => <label key={v}><input type="radio" name="role" value={v} defaultChecked={v === pre} /><span>{l}</span></label>)}
         </fieldset>
         {!firm && (
-          <label className="f">If you&apos;re a partner firm, what kind?<select name="partnerType" defaultValue=""><option value="">Not a partner firm</option>{PARTNER_TYPES.map((t) => <option key={t}>{t}</option>)}</select>
-            <span className="note" style={{ fontWeight: 400 }}>Accountants, R&amp;D and grants firms, financial planners, wealth managers and law firms get tools for their work.</span></label>
+          <div className="ptype">
+            <label className="f">Your industry<select name="partnerType" defaultValue={typeof sp.type === 'string' && (PARTNER_TYPES as readonly string[]).includes(sp.type) ? sp.type : ''}>
+              <option value="" disabled>Choose your industry</option>{PARTNER_TYPES.map((t) => <option key={t} value={t}>{INDUSTRY[t]}</option>)}</select>
+              <span className="note" style={{ fontWeight: 400 }}>Your workspace is set up for it: accountants and planners get the relief planner and gains finder, R&amp;D firms get R&amp;D cases, law firms get founder tools.</span></label>
+          </div>
         )}
         <label className="f">Your name<input name="name" autoComplete="name" required maxLength={120} /></label>
         <label className="f">Work email<input name="email" type="email" autoComplete="email" required /></label>

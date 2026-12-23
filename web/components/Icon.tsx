@@ -69,7 +69,7 @@ const BY_PATH: [string, string][] = [
   ['/intros', 'share'], ['/t/connections', 'link'], ['/reports', 'chart'], ['/users', 'users'], ['/t/contracts', 'pen'], ['/t/analyses', 'clipboard'],
   ['/t/cases', 'book'], ['/t/mentors', 'cap'], ['/t/clients', 'users'], ['/courses', 'cap'],
   ['/onboarding', 'shield'], ['/tax-pack', 'file'], ['/syndicates', 'users'], ['/rnd', 'bulb'], ['/connections', 'link'], ['/partner', 'grid'], ['/partner/clients', 'users'],
-  ['/partner/gains', 'search'], ['/partner/rnd', 'bulb'], ['/partner/kit', 'send'], ['/partners', 'building'], ['/tax-relief', 'percent'],
+  ['/partner/gains', 'search'], ['/partner/calculator', 'percent'], ['/partner/rnd', 'bulb'], ['/partner/kit', 'send'], ['/partners', 'building'], ['/tax-relief', 'percent'],
   ['/admin', 'gauge'], ['/admin/members', 'shield'], ['/admin/growth', 'trend'], ['/admin/health', 'pulse'], ['/admin/log', 'list'], ['/two-step', 'lock'],
 ];
 const PATHS = new Map(BY_PATH);

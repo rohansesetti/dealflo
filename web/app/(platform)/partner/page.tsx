@@ -8,10 +8,10 @@ import { savePartnerFirm } from '../actions';
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 const NEXT: Record<PartnerType, [string, string, string][]> = {
-  Accountant: [['Run the Gains finder', 'See which clients can still defer a gain into EIS or use SEIS reinvestment relief.', '/partner/gains'], ['Send the tax-year campaign', 'An email and webinar outline for clients before 5 April.', '/partner/kit'], ['Check clients’ certificates', 'See who is waiting on SEIS3 or EIS3 forms.', '/partner/clients']],
+  Accountant: [['Plan a client’s relief', 'SEIS and EIS relief across this year and last, with carry back and gains, plus a summary to send them.', '/partner/calculator'], ['Run the Gains finder', 'See which clients can still defer a gain into EIS or use SEIS reinvestment relief.', '/partner/gains'], ['Send the tax-year campaign', 'An email and webinar outline for clients before 5 April.', '/partner/kit'], ['Check clients’ certificates', 'See who is waiting on SEIS3 or EIS3 forms.', '/partner/clients']],
   'R&D and grants': [['Pick up open R&D cases', 'Founders on Dealflo who asked for help with a claim or a grant.', '/partner/rnd'], ['Refer grant winners', 'Clients who need match funding can raise it here.', '/partner/kit']],
-  'Financial planner': [['Run the Gains finder', 'Clients with recent gains who could defer them into EIS.', '/partner/gains'], ['Send the tax-year campaign', 'An email for clients who have used their other allowances.', '/partner/kit']],
-  'Wealth manager': [['Run the Gains finder', 'Clients with recent gains who could defer them into EIS.', '/partner/gains'], ['Send the tax-year campaign', 'An email for clients looking at SEIS and EIS.', '/partner/kit']],
+  'Financial planner': [['Plan a client’s relief', 'What SEIS and EIS would do for a client’s tax this year and last, with a summary to send them.', '/partner/calculator'], ['Run the Gains finder', 'Clients with recent gains who could defer them into EIS.', '/partner/gains'], ['Send the tax-year campaign', 'An email for clients who have used their other allowances.', '/partner/kit']],
+  'Wealth manager': [['Plan a client’s relief', 'What SEIS and EIS would do for a client’s tax this year and last, with a summary to send them.', '/partner/calculator'], ['Run the Gains finder', 'Clients with recent gains who could defer them into EIS.', '/partner/gains'], ['Send the tax-year campaign', 'An email for clients looking at SEIS and EIS.', '/partner/kit']],
   'Law firm': [['Refer founders preparing to raise', 'Share your page with clients who are getting ready.', '/partner/kit']],
   Other: [['Share your page', 'Send clients your Dealflo page.', '/partner/kit']],
 };
@@ -46,7 +46,7 @@ export default async function PartnerHome({ searchParams }: { searchParams: SP }
       <Card title="Firm details">
         <form action={savePartnerFirm} className="form"><Back to="/partner" />
           <label className="f">Firm name<input name="org" defaultValue={me.org} required maxLength={160} /></label>
-          <label className="f">Kind of firm<select name="partnerType" defaultValue={type}>{PARTNER_TYPES.map((t) => <option key={t}>{t}</option>)}</select></label>
+          <label className="f">Industry (sets your tools)<select name="partnerType" defaultValue={type}>{PARTNER_TYPES.map((t) => <option key={t}>{t}</option>)}</select></label>
           <div className="full"><button className="btn sm">Save</button></div>
         </form>
       </Card>
