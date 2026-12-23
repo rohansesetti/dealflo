@@ -23,13 +23,13 @@ export function Bars({ rows, fmt = (v: number) => String(v) }: { rows: [string, 
   const max = Math.max(1, ...rows.map((r) => r[1]));
   return <div className="bars">{rows.map(([l, v]) => <div className="bar" key={l}><span title={l}>{l}</span><div><i style={{ width: `${(v / max) * 100}%` }} /></div><b>{fmt(v)}</b></div>)}</div>;
 }
-/** Plain line chart: one line, a faint fill and a dotted start level. Green when up, red when down. */
+/** Plain line chart: one navy line, a faint fill and a dotted start level. */
 export function LineChart({ points, label }: { points: [string, number][]; label: string }) {
   if (points.length < 2) return null;
   const W = 600, H = 190, v = points.map((p) => p[1]), lo = Math.min(...v), hi = Math.max(...v), span = hi - lo || 1;
   const xy = v.map((y, i) => [(i / (v.length - 1)) * W, hi === lo ? H / 2 : 8 + (1 - (y - lo) / span) * (H - 16)] as const);
   const line = xy.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
-  const up = v[v.length - 1]! >= v[0]!, c = up ? 'var(--up)' : 'var(--down)';
+  const c = 'var(--navy)';
   return (
     <div>
       <svg className="line" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={label}>

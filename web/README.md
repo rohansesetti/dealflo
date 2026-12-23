@@ -114,3 +114,10 @@ Set `NEXT_PUBLIC_SITE_URL` so the `{calculator}` link points at the live site.
 ## Private deal data
 
 This repository is **public**, so no real deal details or documents belong in it. Load real deals with **Import deals from a file**, from a JSON file kept outside the repo. `.data/` is gitignored.
+
+## Design notes
+
+- Typeface: Instrument Sans, loaded with `next/font/google` in `app/(platform)/layout.tsx` and `app/(auth)/layout.tsx`. The build downloads it from Google Fonts once and serves it from the site, so the build machine needs internet access.
+- Colours: navy and white do the work. Gold is only used for money going into a round (the round meter, the main "invest" buttons). Green and red only mean status.
+- Round meter (`components/RoundMeter.tsx`): gold = committed, hatched gold = soft-circled, navy tick = minimum close. Used on deal cards, the deal page and the founder dashboard.
+- Search: ⌘K / Ctrl+K or `/` opens `components/CommandPalette.tsx`, which jumps to any page for the role and any deal the person can open.

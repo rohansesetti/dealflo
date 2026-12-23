@@ -4,9 +4,10 @@ import { requireUser } from '@/lib/auth';
 import { db, nowIso, DOC_FOLDERS } from '@/lib/db';
 import { dealStats, equityPct, isOpen, readyScore, READY_PASS, reliefRate, visibleTo } from '@/lib/domain';
 import { embedUrl } from '@/lib/modules';
-import { ago, fmtDay, gbp, money, pct } from '@/lib/format';
+import { ago, daysTo, fmtDay, gbp, initials, money, pct } from '@/lib/format';
+import { MeterKey, RoundMeter } from '@/components/RoundMeter';
 import { STATUS_LABEL, statusTone } from '@/components/DealCard';
-import { Back, Card, Chip, Flash, Hidden, Meter, PageHeader, Stats } from '@/components/ui';
+import { Back, Card, Chip, Flash, Hidden, PageHeader } from '@/components/ui';
 import { askQuestion, commit, signNda, toggleSave, withdrawCommit } from '../../actions';
 
 type P = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -34,13 +35,24 @@ export default async function DealPage({ params, searchParams }: P) {
   return (
     <>
       <nav className="note"><Link href={me.role === 'investor' ? '/deals' : '/my-deals'}>{me.role === 'investor' ? 'Marketplace' : 'Deals'}</Link> / {d.company}</nav>
-      <PageHeader title={d.company} sub={d.tagline}>
+      <header className="dhead">
+        <span className="logo lg" aria-hidden="true">{initials(d.company)}</span>
+        <div className="grow"><h1>{d.company}</h1><p>{d.tagline}</p>
+          <div className="row"><Chip tone={statusTone(d.status)}>{STATUS_LABEL[d.status]}</Chip><Chip tone="blue">{d.sector}</Chip><Chip>{d.stage}</Chip>{d.relief !== 'None' && <Chip tone="gold">{d.relief}</Chip>}{d.relief !== 'None' && d.aa && <Chip tone={d.aa === 'Approved' ? 'ok' : ''}>Advance assurance: {d.aa}</Chip>}{readyScore(d) !== null && <Chip tone={readyScore(d)! >= READY_PASS ? 'gold' : ''}>{readyScore(d)! >= READY_PASS ? '◆ Investor Ready™ ' : 'Readiness '}{readyScore(d)}/40</Chip>}{d.private && <Chip tone="ink">Invite only</Chip>}</div>
+        </div>
+        <div className="row">
         {me.role === 'investor' && <form action={toggleSave}><Back to={here} /><Hidden name="dealId" value={d.id} /><button className="btn sm o">{saved ? '★ Saved' : '☆ Save'}</button></form>}
         {owner && <Link className="btn sm o" href={`/my-deals/${d.id}`}>Manage deal</Link>}
-      </PageHeader>
-      <div className="row"><Chip tone={statusTone(d.status)}>{STATUS_LABEL[d.status]}</Chip><Chip tone="blue">{d.sector}</Chip><Chip>{d.stage}</Chip>{d.relief !== 'None' && <Chip tone="gold">{d.relief}</Chip>}{d.relief !== 'None' && d.aa && <Chip tone={d.aa === 'Approved' ? 'ok' : ''}>Advance assurance: {d.aa}</Chip>}{readyScore(d) !== null && <Chip tone={readyScore(d)! >= READY_PASS ? 'gold' : ''}>{readyScore(d)! >= READY_PASS ? '◆ Investor Ready™ ' : 'Readiness '}{readyScore(d)}/40</Chip>}{d.private && <Chip tone="ink">Invite only</Chip>}</div>
+        </div>
+      </header>
       <Flash sp={sp} />
-      <Stats items={[['Raising', money(d.round)], ['Valuation', d.valuation ? money(d.valuation) : '—'], ['Equity offered', d.valuation ? pct(equityPct(d)) : '—'], ['Minimum ticket', d.minTicket ? money(d.minTicket) : '—'], ['Round closes', d.closes ? fmtDay(d.closes) : '—']]} />
+      <dl className="terms">
+        <div><dt>Raising</dt><dd>{money(d.round)}</dd></div>
+        <div><dt>Valuation</dt><dd>{d.valuation ? money(d.valuation) : '—'}<small>pre-money</small></dd></div>
+        <div><dt>Equity offered</dt><dd>{d.valuation ? pct(equityPct(d)) : '—'}</dd></div>
+        <div><dt>Minimum ticket</dt><dd>{d.minTicket ? money(d.minTicket) : '—'}</dd></div>
+        <div><dt>Round closes</dt><dd>{d.closes ? fmtDay(d.closes) : '—'}{d.closes && (daysTo(d.closes) ?? -1) >= 0 && <small>{daysTo(d.closes)} days left</small>}</dd></div>
+      </dl>
       <div className="split">
         <div className="col">
           {d.video && embedUrl(d.video) && <Card title="Founder pitch"><div className="video"><iframe src={embedUrl(d.video)} title={`${d.company} pitch video`} loading="lazy" allow="fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></div></Card>}
@@ -71,13 +83,16 @@ export default async function DealPage({ params, searchParams }: P) {
             </>
           )}
         </div>
-        <div className="col">
+        <div className="col sticky">
           <Card title="The round" id="commit">
-            <Meter value={st.pct} gold />
-            <div className="row between"><span>Committed</span><b>{gbp(st.hard)}</b></div>
-            <div className="row between"><span>Soft-circled</span><b>{gbp(st.soft)}</b></div>
-            <div className="row between"><span>Investors in</span><b>{st.n}</b></div>
-            {d.lead && <div className="row between"><span>Lead investor</span><b>{d.lead}{d.leadAmount ? ` · ${money(d.leadAmount)}` : ''}</b></div>}
+            <div className="rbig">{gbp(st.hard)}<small>committed of {gbp(st.round)}</small></div>
+            <RoundMeter hard={st.hard} soft={st.soft} round={st.round} minClose={d.minClose} size="lg" />
+            <MeterKey min={d.minClose > 0} />
+            <div className="kv">
+              <div><span>Soft-circled</span><b>{gbp(st.soft)}</b></div>
+              <div><span>Investors in</span><b>{st.n}</b></div>
+              {d.lead && <div><span>Lead investor</span><b>{d.lead}{d.leadAmount ? `, ${money(d.leadAmount)}` : ''}</b></div>}
+            </div>
             {mine?.type === 'hard' && (() => { const spv = commits.filter((c) => c.type === 'hard').reduce((a, c) => a + c.amount, 0); return spv ? <p className="note" style={{ margin: 0 }}>Your share of the Dealflo SPV: <b>{pct((mine.amount / spv) * 100)}</b>{d.valuation ? <>, about <b>{pct((mine.amount / (d.valuation + d.round)) * 100, 2)}</b> of the company after the round</> : null}.</p> : null; })()}
             {d.preCommitted > 0 && <p className="note" style={{ margin: 0 }}>Includes {money(d.preCommitted)} the company reports as committed outside Dealflo.</p>}
             {d.minClose > 0 && <p className="note" style={{ margin: 0 }}>Minimum close {money(d.minClose)}: below it, no investor money moves.</p>}
