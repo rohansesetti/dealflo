@@ -58,7 +58,7 @@ export default function SeisPage() {
         </section>
         <section className="H-faq" aria-labelledby="sfaq-h">
           <div className="H-w">
-            <h2 className="H-d3" id="sfaq-h">Questions</h2>
+            <div><h2 className="H-d3" id="sfaq-h">Questions</h2><p style={{ marginTop: 20 }}><a className="H-more" href="/guides">Read all the guides</a></p></div>
             <div>{FAQ.map(([q, a]) => <details key={q} className="H-qa"><summary>{q}<span aria-hidden="true">+</span></summary><p>{a}</p></details>)}</div>
           </div>
         </section>

@@ -1,0 +1,8 @@
+// Sources used by more than one guide. Change CHECKED only after checking every figure again.
+export const CHECKED = '2026-12-26';
+export const INVESTORS: [string, string] = ['HMRC: tax relief for investors using venture capital schemes', 'https://www.gov.uk/guidance/venture-capital-schemes-tax-relief-for-investors'];
+export const SEIS_HELP: [string, string] = ['HMRC helpsheet HS393: SEIS reliefs (2026)', 'https://www.gov.uk/government/publications/seed-enterprise-investment-scheme-income-tax-and-capital-gains-tax-reliefs-hs393-self-assessment-helpsheet/hs393-seed-enterprise-investment-scheme-income-tax-and-capital-gains-tax-reliefs-2026'];
+export const EIS_HELP: [string, string] = ['HMRC helpsheet HS341: EIS income tax relief (2026)', 'https://www.gov.uk/government/publications/enterprise-investment-scheme-income-tax-relief-hs341-self-assessment-helpsheet/hs341-enterprise-investment-scheme-income-tax-relief-2026'];
+export const SEIS_CO: [string, string] = ['HMRC: use SEIS to raise money for your company', 'https://www.gov.uk/guidance/venture-capital-schemes-apply-to-use-the-seed-enterprise-investment-scheme'];
+export const EIS_CO: [string, string] = ['HMRC: use EIS to raise money for your company', 'https://www.gov.uk/guidance/venture-capital-schemes-apply-for-the-enterprise-investment-scheme'];
+export const CHANGES: [string, string] = ['HMRC: changes to SEIS, EIS and VCTs from April 2027', 'https://www.gov.uk/government/publications/changes-to-the-seed-enterprise-investment-scheme-enterprise-investment-scheme-and-venture-capital-trusts/changes-to-venture-capital-schemes'];
