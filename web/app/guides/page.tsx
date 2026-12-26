@@ -3,8 +3,8 @@ import { HomeFooter, HomeHeader, RiskBar } from '@/components/Home';
 import { GUIDES, TOPICS } from '@/lib/guides';
 
 export const metadata: Metadata = {
-  title: 'SEIS and EIS guides · Dealflo',
-  description: 'Short, plain-English guides to SEIS and EIS for investors and founders, checked against HMRC’s own guidance.',
+  title: 'SEIS, EIS and startup investing guides · Dealflo',
+  description: 'Plain-English guides to SEIS, EIS and investing in private companies, for investors and founders. Tax figures checked against HMRC’s guidance.',
   alternates: { canonical: '/guides' },
 };
 
@@ -14,8 +14,8 @@ export default function GuidesPage() {
       <RiskBar />
       <HomeHeader />
       <main className="H-w H-guides">
-        <h1 className="H-d2">SEIS and EIS, explained.</h1>
-        <p className="H-lede">Short answers to the questions investors and founders ask most, checked against HMRC’s own guidance.</p>
+        <h1 className="H-d2">Private investing, explained.</h1>
+        <p className="H-lede">SEIS, EIS, raising a round and backing a startup, in plain English. We check the tax figures against HMRC’s own guidance.</p>
         {TOPICS.map((t) => (
           <section key={t.id} aria-labelledby={`t-${t.id}`}>
             <div className="H-gtopic"><h2 id={`t-${t.id}`}>{t.name}</h2><p>{t.line}</p></div>
