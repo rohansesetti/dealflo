@@ -19,6 +19,7 @@ import { sync as ledgerSync } from '@/lib/integrations/ledger';
 import { rndEstimate } from '@/lib/rnd';
 import { dueFor } from '@/lib/tickets';
 import { audit } from '@/lib/audit';
+import { canMessage, overLimit, postMessage } from '@/lib/messages';
 import { sendEmail, link as mailLink } from '@/lib/email';
 
 const safeBack = (fd: FormData) => {
@@ -180,7 +181,7 @@ export const sendUpdate = act(['founder', 'irm'], async (fd, u) => {
   const to = [...new Set((await db().list('ndas', { dealId: d.id })).map((n) => n.userId))].filter((x) => x !== u.id);
   if (!to.length) throw new FormError('Nobody has signed the NDA yet.');
   const at = nowIso();
-  for (const t of to) await db().put('messages', { id: newId(), from: u.id, to: t, text: `${d.company} update: ${title}\n\n${body}`, createdAt: at });
+  for (const t of to) await postMessage(u.id, t, `${d.company} update: ${title}\n\n${body}`);
   await db().put('updates', { id: newId(), dealId: d.id, userId: u.id, title, body, sentTo: to.length, createdAt: at });
   return `Update sent to ${to.length} investor${to.length === 1 ? '' : 's'}.`;
 });
@@ -271,7 +272,7 @@ async function sendDealTo(u: PublicUser, d: Deal, investorId: string, text: stri
   const at = nowIso();
   // Sending an invite-only deal invites the investor.
   if (d.private && !(d.invited ?? []).includes(investorId)) { d.invited = [...(d.invited ?? []), investorId]; await db().patch('deals', d.id, { invited: d.invited }); }
-  await db().put('messages', { id: newId(), from: u.id, to: investorId, text: `${text}\n\n/deals/${d.id}`, createdAt: at });
+  await postMessage(u.id, investorId, `${text}\n\n/deals/${d.id}`);
   await db().put('touch', { id: newId(), irmId: u.id, investorId, dealId: d.id, kind: 'Message', note: 'Sent ' + d.company, next: addDays(today(), days), done: false, createdAt: at });
 }
 export const sendDeal = act(['irm'], async (fd, u) => {
@@ -350,10 +351,24 @@ export const toggleLesson = act(null, async (fd, u) => {
 });
 
 /* ---------------- messages ---------------- */
-export const sendMessage = act(null, async (fd, u) => {
-  const to = must(await db().get('users', id(fd, 'to')));
-  await db().put('messages', { id: newId(), from: u.id, to: to.id, text: str(fd, 'text', 4000, true), createdAt: nowIso() });
-});
+/** Not wrapped in act(): it returns to the same conversation, which act()'s back-link can't hold. */
+export async function sendMessage(fd: FormData): Promise<void> {
+  const u = await requireUser();
+  const toId = id(fd, 'to');
+  const back = `/messages?with=${encodeURIComponent(toId)}`;
+  try {
+    const to = must(await db().get('users', toId), 'That member wasn’t found.');
+    const why = await canMessage(u, to);
+    if (why) throw new FormError(why);
+    if (overLimit(u)) throw new FormError('You’ve sent a lot of messages in the last hour. Try again a little later.');
+    await postMessage(u.id, to.id, str(fd, 'text', 4000, true));
+  } catch (e) {
+    if (e instanceof FormError) redirect(`${back}&error=${encodeURIComponent(e.message)}`);
+    throw e;
+  }
+  revalidatePath('/messages');
+  redirect(back);
+}
 
 /* ---------------- deal requests and alerts ---------------- */
 function parseRequest(fd: FormData, u: PublicUser, old: DealRequest | null): DealRequest {
@@ -403,7 +418,7 @@ export const handleRequest = act(['irm'], async (fd, u) => {
   const r = must(await db().get('requests', id(fd)));
   await db().patch('requests', r.id, { handledBy: u.id, handledAt: nowIso(), teamNote: str(fd, 'note', 1000) });
   const note = str(fd, 'note', 1000);
-  if (note) await db().put('messages', { id: newId(), from: u.id, to: r.userId, text: `About your deal request \u201c${r.title}\u201d: ${note}`, createdAt: nowIso() });
+  if (note) await postMessage(u.id, r.userId, `About your deal request \u201c${r.title}\u201d: ${note}`);
   return note ? 'Marked as handled and the investor has your note.' : 'Marked as handled.';
 });
 
@@ -542,7 +557,7 @@ export const bookRecord = act(null, async (fd, u) => {
   if (!m.bookable?.includes(u.role) || r.userId === u.id) throw new FormError('You can’t book this.');
   if (r.data.bookedBy) throw new FormError('Someone has just booked this.');
   await db().patch('records', r.id, { data: { ...r.data, bookedBy: u.id }, updatedAt: nowIso() });
-  await db().put('messages', { id: newId(), from: u.id, to: r.userId, text: `I've booked your ${m.noun}: ${String(r.data.topic ?? m.title)} (${String(r.data.when ?? '').replace('T', ' ')}).`, createdAt: nowIso() });
+  await postMessage(u.id, r.userId, `I've booked your ${m.noun}: ${String(r.data.topic ?? m.title)} (${String(r.data.when ?? '').replace('T', ' ')}).`);
   return 'Booked. The host has been told.';
 });
 export const cancelBooking = act(null, async (fd, u) => {
@@ -560,7 +575,7 @@ export const setReadiness = act(['irm'], async (fd, u) => {
   for (const a of READY_AREAS) { readiness[a] = num(fd, `s_${a}`, 0, 5); const note = str(fd, `n_${a}`, 300); if (note) readinessNotes[a] = note; }
   await db().patch('deals', d.id, { readiness, readinessNotes });
   const total = Object.values(readiness).reduce((x, y) => x + y, 0);
-  await db().put('messages', { id: newId(), from: u.id, to: d.founderId, text: `Your Investor Ready™ score for ${d.company} is ${total}/40.${total >= READY_PASS ? ' You have earned the Investor Ready™ mark.' : ' See your fix list on the deal page.'}`, createdAt: nowIso() });
+  await postMessage(u.id, d.founderId, `Your Investor Ready™ score for ${d.company} is ${total}/40.${total >= READY_PASS ? ' You have earned the Investor Ready™ mark.' : ' See your fix list on the deal page.'}`);
   return `Scored ${total}/40.${total >= READY_PASS ? ' Investor Ready™.' : ''}`;
 });
 export const setDealExtras = act(['founder', 'irm'], async (fd, u) => {
@@ -580,7 +595,7 @@ export const inviteToDeal = act(['irm'], async (fd, u) => {
   if (inv.role !== 'investor') throw new FormError('Only investors can be invited.');
   const invited = fd.get('remove') ? (d.invited ?? []).filter((x) => x !== inv.id) : [...new Set([...(d.invited ?? []), inv.id])];
   await db().patch('deals', d.id, { invited });
-  if (!fd.get('remove')) await db().put('messages', { id: newId(), from: u.id, to: inv.id, text: `You've been invited to a private round: ${d.company}.\n\n/deals/${d.id}`, createdAt: nowIso() });
+  if (!fd.get('remove')) await postMessage(u.id, inv.id, `You've been invited to a private round: ${d.company}.\n\n/deals/${d.id}`);
   return fd.get('remove') ? `${inv.name} removed.` : `${inv.name} invited and told.`;
 });
 export const recordRound = act(['irm'], async (fd, u) => {
@@ -589,7 +604,7 @@ export const recordRound = act(['irm'], async (fd, u) => {
   const rounds = [...(d.rounds ?? []), { date, valuation, note: str(fd, 'note', 200) }].sort((a, b) => a.date.localeCompare(b.date));
   await db().patch('deals', d.id, { rounds });
   const holders = [...new Set((await db().list('commits', { dealId: d.id, type: 'hard' })).map((c) => c.userId))];
-  for (const h of holders) await db().put('messages', { id: newId(), from: u.id, to: h, text: `${d.company} has raised again at a £${valuation.toLocaleString('en-GB')} valuation. Your portfolio value has been updated.`, createdAt: nowIso() });
+  for (const h of holders) await postMessage(u.id, h, `${d.company} has raised again at a £${valuation.toLocaleString('en-GB')} valuation. Your portfolio value has been updated.`);
   return `Round recorded. ${holders.length} holder${holders.length === 1 ? '' : 's'} told.`;
 });
 export const saveMemo = act(['irm', 'founder'], async (fd, u) => {
@@ -776,7 +791,7 @@ export const takeRndCase = act(['partner'], async (fd, u) => {
   if (!c.share || !c.wantsHelp) throw new FormError('This founder has not asked for help.');
   if (c.partnerId && c.partnerId !== u.id) throw new FormError('Another firm is already helping.');
   await db().patch('rnd', c.id, { partnerId: u.id, status: 'With a partner', updatedAt: nowIso() });
-  await db().put('messages', { id: newId(), from: u.id, to: c.founderId, text: `${u.org || u.name} will help with your R&D claim. We’ll be in touch to book a call.`, createdAt: nowIso() });
+  await postMessage(u.id, c.founderId, `${u.org || u.name} will help with your R&D claim. We’ll be in touch to book a call.`);
   return `You’re now helping ${c.company}.`;
 });
 export const setRndStatus = act(['partner', 'founder', 'irm'], async (fd, u) => {
@@ -839,6 +854,6 @@ export const pickDeal = act(['dealmaker', 'irm'], async (fd, u) => {
   if (fd.get('remove') === '1') { const { [d.id]: _gone, ...rest } = s.picks; await db().patch('syndicates', s.id, { picks: rest }); return 'Removed.'; }
   const note = str(fd, 'note', 600, true);
   await db().patch('syndicates', s.id, { picks: { ...s.picks, [d.id]: note } });
-  for (const m of s.members) await db().put('messages', { id: newId(), from: u.id, to: m, text: `${s.name}: I’m backing ${d.company}. ${note} See it at /deals/${d.id}`, createdAt: nowIso() });
+  for (const m of s.members) await postMessage(u.id, m, `${s.name}: I’m backing ${d.company}. ${note} See it at /deals/${d.id}`);
   return `${d.company} added. ${s.members.length} member${s.members.length === 1 ? '' : 's'} told.`;
 });

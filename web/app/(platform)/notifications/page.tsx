@@ -5,6 +5,7 @@ import { db } from '@/lib/db';
 import { visibleTo } from '@/lib/domain';
 import { usersById } from '@/lib/data';
 import { ago, fmtWhen } from '@/lib/format';
+import { inbox } from '@/lib/messages';
 import { Empty, PageHeader } from '@/components/ui';
 
 export default async function Notifications() {
@@ -12,12 +13,12 @@ export default async function Notifications() {
   const since = new Date(Date.now() - 30 * 864e5).toISOString();
   const d = db();
   const [msgs, alerts, questions, ndas, updates, events, requests, tickets, deals, users] = await Promise.all([
-    d.list('messages', { to: me.id }), d.list('alerts', { userId: me.id }), d.list('questions', { userId: me.id }), d.list('ndas', { userId: me.id }), d.list('updates'), d.list('events'),
+    inbox(me.id), d.list('alerts', { userId: me.id }), d.list('questions', { userId: me.id }), d.list('ndas', { userId: me.id }), d.list('updates'), d.list('events'),
     d.list('requests', { userId: me.id }), d.list('tickets', { userId: me.id }), d.list('deals'), usersById()]);
   const deal = new Map(deals.map((x) => [x.id, x]));
   const roomIn = new Set(ndas.map((n) => n.dealId));
   const items: { at: string; text: ReactNode; href: string; key: string }[] = [
-    ...msgs.filter((m) => m.createdAt > since).map((m) => ({ at: m.createdAt, key: m.id, href: `/messages?with=${m.from}`, text: <><b>{users.get(m.from)?.name ?? 'A member'}</b> sent you a message: {m.text.split('\n')[0]!.slice(0, 90)}</> })),
+    ...msgs.filter((r) => r.unread && r.lastAt > since).map((r) => ({ at: r.lastAt, key: 'm' + r.otherId, href: `/messages?with=${r.otherId}`, text: <><b>{users.get(r.otherId)?.name ?? 'A member'}</b> sent you {r.unread === 1 ? 'a message' : `${r.unread} messages`}: {r.last.slice(0, 90)}</> })),
     ...alerts.filter((a) => a.createdAt > since && !a.read).map((a) => ({ at: a.createdAt, key: a.id, href: '/requests', text: <>A new deal fits your request{me.investorCertifiedAt && deal.get(a.dealId) ? `: ${deal.get(a.dealId)!.company}` : ''}</> })),
     ...questions.filter((q) => q.answeredAt && q.answeredAt > since).map((q) => ({ at: q.answeredAt!, key: q.id, href: `/deals/${q.dealId}#questions`, text: <>The founder of <b>{deal.get(q.dealId)?.company}</b> answered your question</> })),
     ...updates.filter((u) => roomIn.has(u.dealId) && u.createdAt > since).map((u) => ({ at: u.createdAt, key: u.id, href: `/deals/${u.dealId}`, text: <><b>{deal.get(u.dealId)?.company}</b> sent an update: {u.title}</> })),

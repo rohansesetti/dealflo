@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-const TABS: [string, string][] = [['/admin', 'Overview'], ['/admin/members', 'People and access'], ['/admin/growth', 'Growth'], ['/admin/health', 'Site health'], ['/admin/log', 'Activity log'], ['/admin/seedlegals', 'SeedLegals'], ['/support', 'Requests']];
+const TABS: [string, string][] = [['/admin', 'Overview'], ['/admin/members', 'People and access'], ['/admin/growth', 'Growth'], ['/admin/health', 'Site health'], ['/admin/log', 'Activity log'], ['/admin/messages', 'Message review'], ['/admin/seedlegals', 'SeedLegals'], ['/support', 'Requests']];
 export function AdminTabs({ at }: { at: string }) {
   return <nav className="tabs" aria-label="Admin">{TABS.map(([h, l]) => <Link key={h} href={h} aria-current={h === at ? 'page' : undefined}>{l}</Link>)}</nav>;
 }
@@ -37,6 +37,7 @@ export function checklist(): { label: string; ok: boolean; need: boolean; how: s
     { label: 'Email sending', ok: !!e.RESEND_API_KEY, need: true, how: 'RESEND_API_KEY and EMAIL_FROM (a sender on a domain you verified with Resend).' },
     { label: 'Site address', ok: /^https:\/\//.test(e.NEXT_PUBLIC_SITE_URL ?? ''), need: true, how: 'NEXT_PUBLIC_SITE_URL, e.g. https://dealflo.uk. Email links use it.' },
     { label: 'Encryption key', ok: (e.INTEGRATION_KEY ?? '').length >= 32, need: true, how: 'INTEGRATION_KEY: 32+ random characters. Two-step login and accounting connections need it.' },
+    { label: 'Message key', ok: (e.MESSAGE_KEY ?? '').length >= 32, need: true, how: 'MESSAGE_KEY: 32+ random characters. Encrypts member messages; without it members can’t send messages. Never change it once set.' },
     { label: 'Scheduled reminders', ok: (e.CRON_SECRET ?? '').length >= 16, need: true, how: 'CRON_SECRET (16+ characters). vercel.json runs the job each morning.' },
     { label: 'Admins named', ok: !!e.ADMIN_EMAILS, need: false, how: 'ADMIN_EMAILS. While it’s empty every team account is an admin.' },
     { label: 'Automatic ID checks', ok: !!e.STRIPE_SECRET_KEY && !!e.STRIPE_WEBHOOK_SECRET, need: false, how: 'STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET. Without them the team checks ID on a video call.' },

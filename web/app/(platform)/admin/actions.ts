@@ -1,6 +1,7 @@
 'use server';
 // Admin-only changes: site switches, member access and security, errors. Every one is written to the activity log.
 import { db, nowIso } from '@/lib/db';
+import { redirect } from 'next/navigation';
 import { act, must } from '@/lib/act';
 import { FormError, id, oneOf, str } from '@/lib/form';
 import { isAdmin } from '@/lib/admin';
@@ -65,4 +66,14 @@ export const runRemindersNow = admin(async (_fd, u) => {
   await audit(u.id, 'Ran reminder emails', undefined, JSON.stringify(r));
   const n = (r.cooled ?? 0) + (r.setup ?? 0) + (r.verify ?? 0);
   return `${n} reminder${n === 1 ? '' : 's'} sent${r.digest ? ', plus the daily summary' : ''}.`;
+});
+
+/** Opening a member conversation needs a reason, which goes in the activity log. The page then shows it for 15 minutes. */
+export const reviewConversation = admin(async (fd, u) => {
+  const pair = str(fd, 'pair', 170);
+  if (!/^[\w-]{1,80}~[\w-]{1,80}$/.test(pair) || !(await db().get('threads', pair))) throw new FormError('That conversation wasn’t found.');
+  const reason = str(fd, 'reason', 300, true);
+  if (reason.length < 10) throw new FormError('Give a reason of at least a few words, for example the complaint or check it relates to.');
+  await audit(u.id, 'Opened a member conversation', pair, reason);
+  redirect(`/admin/messages?pair=${encodeURIComponent(pair)}`);
 });

@@ -161,7 +161,10 @@ export interface Saved { id: string; userId: string; dealId: string; createdAt: 
 export interface Note { id: string; userId: string; ref: string; text: string; updatedAt: string }
 export interface Task { id: string; userId: string; text: string; due: string; done: boolean; createdAt: string }
 export interface DealUpdate { id: string; dealId: string; userId: string; title: string; body: string; sentTo: number; createdAt: string }
-export interface Message { id: string; from: string; to: string; text: string; createdAt: string }
+/** text is encrypted at rest (lib/messages.ts); pair is the two ids sorted and joined with ~ */
+export interface Message { id: string; from: string; to: string; text: string; createdAt: string; pair?: string; readAt?: string }
+/** One row per conversation, so the inbox never reads every message. id = pair. last is encrypted. */
+export interface Thread { id: string; a: string; b: string; count: number; lastAt: string; lastFrom: string; last: string; unread: Record<string, number>; createdAt: string }
 export interface Touch { id: string; irmId: string; investorId: string; dealId?: string; kind: string; note: string; next: string; done: boolean; createdAt: string }
 /** A member's request to the team: a question, a problem, or something they want done for them. */
 export const REQUEST_TYPES = ['Find me deals', 'Introduce me to someone', 'Help with my raise', 'Tax relief and certificates', 'Book a call with the team', 'A deal', 'My account', 'Payments and fees', 'Something is broken', 'Other'] as const;
@@ -269,7 +272,7 @@ export interface SiteSettings { id: string; banner?: string; bannerTone?: 'info'
 export interface Collections {
   users: User; sessions: Session; emails: EmailIndex;
   deals: Deal; docs: DealDoc; ndas: Nda; commits: Commit; views: DealView; questions: Question; saved: Saved;
-  notes: Note; tasks: Task; updates: DealUpdate; messages: Message; touch: Touch; tickets: Ticket; intros: Intro;
+  notes: Note; tasks: Task; updates: DealUpdate; messages: Message; threads: Thread; touch: Touch; tickets: Ticket; intros: Intro;
   requests: DealRequest; alerts: Alert; prospects: Prospect; templates: Template;
   records: Rec; memos: Memo; events: DealEvent; rsvps: Rsvp;
   partnerFees: PartnerFee; rnd: RndCase; syndicates: Syndicate;
