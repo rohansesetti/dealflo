@@ -275,3 +275,6 @@ button.H-more{background:none;border:0;padding:0;font:inherit;font-weight:600;co
 .H-gcta .H-small{margin:16px 0 0;font:400 14px/1.5 var(--lf);letter-spacing:0}
 @media(max-width:900px){.H-doors{grid-template-columns:1fr}.H-split,.H-rgroup{grid-template-columns:1fr}.H-steps.n4{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){.H-steps.n4{grid-template-columns:1fr}.H-checks li{grid-template-columns:1fr}}
+.H-doors.two{grid-template-columns:repeat(2,1fr)}.H-also{margin:28px 0 0;color:var(--ink2)}.H-also .H-more{margin-left:6px;color:var(--ink)}
+.H-after{margin-top:72px}.H-sec>.H-aside .H-show{margin:0}
+@media(max-width:900px){.H-doors.two{grid-template-columns:1fr}.H-after{margin-top:48px}}

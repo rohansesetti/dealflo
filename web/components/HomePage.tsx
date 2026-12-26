@@ -1,8 +1,9 @@
 import { HomeFooter, HomeHeader, RiskBar } from './Home';
-import { DealView, EarnView, MarketPhone, PhoneView, RaiseView } from './HomeShots';
+import { DealView, MarketPhone, PhoneView, RaiseView } from './HomeShots';
 import { End, Faq, GuideLinks, Join } from './Site';
 
-// Public homepage: what Dealflo is, then a way through to the page and the account that fits each visitor.
+// Public homepage, for the two people a round needs: an investor and a founder. Everyone else gets one line or a footer link.
+// Order: what it is, which one are you, proof, the founder's side, tax, reading, questions, join.
 // Every deal, person and figure in the pictures is an illustration and is labelled as one:
 // real deal figures on a public page would be a financial promotion and need sign-off first.
 
@@ -18,9 +19,10 @@ const CHECKS: [string, string][] = [
   ['We test the numbers', 'Figures on the page are checked against the company’s own documents.'],
   ['We write down the risks', 'They sit next to the highlights, not in the small print.'],
   ['Someone signs it off', 'Every listed deal has a memo with a named analyst on it.'],
+  ['Your money waits', 'Nothing moves until the round reaches its minimum.'],
 ];
 
-const START = ['seis-vs-eis', 'checks-before-you-invest', 'what-is-an-spv', 'first-funding-round'];
+const START = ['checks-before-you-invest', 'seis-vs-eis', 'first-funding-round'];
 
 export function Home() {
   return (
@@ -47,11 +49,11 @@ export function Home() {
         <section className="H-sec" aria-labelledby="doors-h">
           <div className="H-w">
             <h2 className="H-d2" id="doors-h">What brings you here?</h2>
-            <ul className="H-doors">
+            <ul className="H-doors two">
               <li><h3>I want to invest</h3><p>See the numbers, the risks and the documents before you decide.</p><a className="H-btn" href="/signup?role=investor">Join as an investor</a><a className="H-more" href="/for/investors">How investing works</a></li>
               <li><h3>I’m raising money</h3><p>Turn your deck into a page investors read, and find out what to fix.</p><a className="H-btn" href="/signup?role=founder">Join as a founder</a><a className="H-more" href="/for/founders">How raising works</a></li>
-              <li><h3>I make introductions</h3><p>Bring founders or clients, and follow each one through to a close.</p><a className="H-btn" href="/signup?role=partner">Join as a partner</a><a className="H-more" href="/for/partners">How partnering works</a></li>
             </ul>
+            <p id="partners" className="H-also">Introducing founders or clients? <a className="H-more" href="/for/partners">See how partners work with us</a></p>
           </div>
         </section>
 
@@ -59,37 +61,21 @@ export function Home() {
           <div className="H-w">
             <h2 className="H-d2" id="invest-h">The whole deal on one page.</h2>
             <figure className="H-show"><DealView /><figcaption className="H-cap">A sample company. Not a real deal.</figcaption></figure>
-            <ul className="H-three">
-              <li><b>Checked</b><span>Our analysts test the figures against the deck and accounts, and put the risks next to the highlights.</span></li>
-              <li><b>Pooled</b><span>Everyone invests through one SPV. No money moves until the round reaches its minimum.</span></li>
-              <li><b>Tracked</b><span>Updates, documents and valuations stay in your portfolio, with a secondary market if you want to sell.</span></li>
-            </ul>
-            <p className="H-next"><a className="H-pill" href="/for/investors">See how investing works</a></p>
+            <div className="H-split H-after">
+              <div><h3 className="H-d3" id="check-h">What “checked” means.</h3><p className="H-sub">Passing our review doesn’t make a deal safe. It means you decide with the facts in front of you.</p><p className="H-next"><a className="H-pill" href="/for/investors">See how investing works</a></p></div>
+              <ol className="H-checks">{CHECKS.map(([t, d]) => <li key={t}><b>{t}</b><span>{d}</span></li>)}</ol>
+            </div>
           </div>
         </section>
 
-        <section className="H-sec" aria-labelledby="check-h">
-          <div className="H-w H-split">
-            <div><h2 className="H-d2" id="check-h">What “checked” means.</h2><p className="H-sub">Passing our review doesn’t make a deal safe. It means you’re deciding with the facts in front of you.</p><p className="H-next"><a className="H-more" href="/guides/checks-before-you-invest">What you should check yourself</a></p></div>
-            <ol className="H-checks">{CHECKS.map(([t, d]) => <li key={t}><b>{t}</b><span>{d}</span></li>)}</ol>
-          </div>
-        </section>
-
-        <section className="H-sec mist" aria-label="For founders and partners">
-          <div className="H-w H-duo">
-            <article id="raise">
-              <h2 className="H-d3">Send a deck. Get a page investors read.</h2>
-              <p>We pull out the numbers, write the brief and check it with you. You get one line on your cap table.</p>
-              <a className="H-pill" href="/for/founders">See how raising works</a>
-              <RaiseView />
-            </article>
-            <article id="partners">
-              <h2 className="H-d3">Introduce a deal. Get paid when it closes.</h2>
-              <p>For dealmakers, accountants and advisers. We do the review, the paperwork and the SPV.</p>
-              <a className="H-pill" href="/for/partners">See how partnering works</a>
-              <EarnView />
-            </article>
-            <p className="H-cap">Illustrations. What a partner earns depends on their agreement and the deals that close.</p>
+        <section id="raise" className="H-sec" aria-labelledby="raise-h">
+          <div className="H-w H-aside">
+            <div>
+              <h2 className="H-d2" id="raise-h">Send a deck. Get a page investors read.</h2>
+              <p className="H-sub">We pull out the numbers, write the brief and check it with you. You get one line on your cap table.</p>
+              <p className="H-next"><a className="H-pill" href="/for/founders">See how raising works</a></p>
+            </div>
+            <figure className="H-show"><RaiseView /><figcaption className="H-cap">An illustration of what we read from a deck.</figcaption></figure>
           </div>
         </section>
 
