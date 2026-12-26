@@ -3,7 +3,7 @@
 The production version of dealflo.uk. It has:
 - the public homepage (log in or create an account), with the full story at `/how-it-works` and the apply-then-book flow
 - member accounts for every role
-- the dashboards and tools, moved across from the prototype (`index.html` at the repo root)
+- the dashboards and tools
 
 ## Run it
 
