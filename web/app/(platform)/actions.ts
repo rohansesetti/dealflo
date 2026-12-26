@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { randomUUID } from 'node:crypto';
 import { requireUser } from '@/lib/auth';
-import { db, nowIso, PARTNER_TYPES, RND_STATUSES, DEAL_STATUSES, DOC_FOLDERS, RELIEFS, SECTORS, STAGES, INVESTOR_CATEGORIES, PROSPECT_KINDS, PROSPECT_STAGES, SELF_SERVE_ROLES, AA_STATUSES, READY_AREAS, MEMO_SECTIONS, type PublicUser, type Role, type Deal, type Commit, type DealRequest, type Prospect, type Rec } from '@/lib/db';
+import { db, nowIso, PARTNER_TYPES, RND_STATUSES, DEAL_STATUSES, DOC_FOLDERS, RELIEFS, SECTORS, STAGES, INVESTOR_CATEGORIES, PROSPECT_KINDS, PROSPECT_STAGES, SELF_SERVE_ROLES, EMAIL_TOPICS, AA_STATUSES, READY_AREAS, MEMO_SECTIONS, type PublicUser, type Role, type Deal, type Commit, type DealRequest, type Prospect, type Rec } from '@/lib/db';
 import { FormError, str, num, oneOf, link, day, id, lines } from '@/lib/form';
 import { fitScore, isOpen, visibleTo, READY_PASS } from '@/lib/domain';
 import { MODULE, canEdit, canWrite, embedUrl, type Module } from '@/lib/modules';
@@ -20,7 +20,8 @@ import { rndEstimate } from '@/lib/rnd';
 import { dueFor } from '@/lib/tickets';
 import { audit } from '@/lib/audit';
 import { canMessage, overLimit, postMessage } from '@/lib/messages';
-import { sendEmail, link as mailLink } from '@/lib/email';
+import { sendEmail, tell, link as mailLink } from '@/lib/email';
+import { CLOSING_STEPS, STEP } from '@/lib/closing';
 
 const safeBack = (fd: FormData) => {
   const b = str(fd, 'back', 200);
@@ -69,6 +70,10 @@ export const saveProfile = act(null, async (fd, u) => {
   if (u.role === 'irm') fields.commissionPct = num(fd, 'commissionPct', 0, 20);
   await db().patch('users', u.id, fields);
   return 'Profile saved.';
+});
+export const saveEmailChoices = act(null, async (fd, u) => {
+  await db().patch('users', u.id, { emailOff: EMAIL_TOPICS.filter((t) => fd.get(t) !== 'on') });
+  return 'Email choices saved.';
 });
 export const certifyInvestor = act(['investor'], async (fd, u) => {
   const cat = oneOf(fd, 'category', INVESTOR_CATEGORIES);
@@ -172,6 +177,7 @@ export const answerQuestion = act(['founder', 'irm'], async (fd, u) => {
   const d = must(await db().get('deals', q.dealId));
   if (!owns(d, u)) throw new FormError('Not your deal.');
   await db().patch('questions', q.id, { answer: str(fd, 'answer', 2000, true), answeredAt: nowIso() });
+  if (!q.answeredAt) await tell([q.userId], 'deals', { kind: 'question answered', subject: `${d.company} answered your question`, lines: ['You asked a question in the deal room and there’s now an answer.'], button: { label: 'Read the answer', url: mailLink(`/deals/${d.id}#questions`) } });
   return 'Answer posted.';
 });
 export const sendUpdate = act(['founder', 'irm'], async (fd, u) => {
@@ -181,14 +187,28 @@ export const sendUpdate = act(['founder', 'irm'], async (fd, u) => {
   const to = [...new Set((await db().list('ndas', { dealId: d.id })).map((n) => n.userId))].filter((x) => x !== u.id);
   if (!to.length) throw new FormError('Nobody has signed the NDA yet.');
   const at = nowIso();
-  for (const t of to) await postMessage(u.id, t, `${d.company} update: ${title}\n\n${body}`);
+  for (const t of to) await postMessage(u.id, t, `${d.company} update: ${title}\n\n${body}`, { email: false });
+  await tell(to, 'deals', { kind: 'company update', subject: `${d.company} posted an update`, lines: [title, 'Log in to read it. We don’t put details in emails, because they’re covered by your NDA.'], button: { label: 'Read the update', url: mailLink(`/deals/${d.id}`) } });
   await db().put('updates', { id: newId(), dealId: d.id, userId: u.id, title, body, sentTo: to.length, createdAt: at });
   return `Update sent to ${to.length} investor${to.length === 1 ? '' : 's'}.`;
 });
-export const setClosingStep = act(['irm'], async (fd) => {
+export const setClosingStep = act(['irm'], async (fd, me) => {
   const c = must(await db().get('commits', id(fd)));
-  const step = oneOf(fd, 'step', ['funds', 'cert'] as const);
-  await db().patch('commits', c.id, { [step]: fd.get('value') === 'on' } as Partial<Commit>);
+  const step = oneOf(fd, 'step', CLOSING_STEPS), on = fd.get('value') === 'on';
+  const d = must(await db().get('deals', c.dealId));
+  const stepAt = { ...(c.stepAt ?? {}) };
+  if (on) stepAt[step] = nowIso(); else delete stepAt[step];
+  const fields: Partial<Commit> = { [step]: on, stepAt };
+  if (step === 'issued') {
+    fields.issuedOn = on ? day(fd, 'issuedOn') || undefined : undefined;
+    if (on && !fields.issuedOn) throw new FormError('Add the date the shares were issued. Tax relief counts from it.');
+    if (fields.issuedOn && fields.issuedOn > today()) throw new FormError('The issue date can’t be in the future.');
+  }
+  await db().patch('commits', c.id, fields);
+  await audit(me.id, on ? `Marked: ${STEP[step].done}` : `Undid: ${STEP[step].done}`, c.id, d.company);
+  const inv = on && !c[step] ? await db().get('users', c.userId) : null;
+  if (inv) await sendEmail({ to: inv.email, userId: inv.id, kind: 'investment progress', subject: `${d.company}: ${STEP[step].done.toLowerCase()}`, lines: [`Hi ${inv.name.split(' ')[0]},`, STEP[step].news(d.company)], button: { label: 'See your progress', url: mailLink('/portfolio') } });
+  return on ? `Saved. ${inv ? `${inv.name} gets an email.` : ''}` : 'Undone.';
 });
 
 /* ---------------- deals: investors ---------------- */

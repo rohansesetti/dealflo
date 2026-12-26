@@ -1,4 +1,4 @@
-// The public guides at /guides: fact articles on SEIS, EIS and private investing.
+// The public guides, listed at /learn: fact articles on SEIS, EIS and private investing.
 // To add one, copy an entry in tax.ts, investing.ts or founders.ts, give it a new slug and list its sources.
 // The index, page and sitemap pick it up. Give each guide its own question: Google's spam policy covers near-copies.
 // Keep them factual: no real deals, no forecasts and no "invest now". Check figures each tax year, then change CHECKED.

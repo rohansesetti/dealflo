@@ -74,7 +74,12 @@ export interface User {
   source?: string;
   /** reminder emails already sent, so each goes once: key -> when */
   nudges?: Record<string, string>;
+  /** emails this member has turned off. Security and money emails always go */
+  emailOff?: EmailTopic[];
 }
+/** Emails a member can turn off. */
+export const EMAIL_TOPICS = ['deals', 'messages'] as const;
+export type EmailTopic = (typeof EMAIL_TOPICS)[number];
 export type PublicUser = Omit<User, 'passwordHash'>;
 
 export interface Session { id: string; userId: string; expiresAt: string }
@@ -152,7 +157,11 @@ export interface DealDoc { id: string; dealId: string; name: string; folder: str
 export interface Nda { id: string; dealId: string; userId: string; createdAt: string }
 export interface Commit {
   id: string; dealId: string; userId: string; type: 'soft' | 'hard'; amount: number; createdAt: string;
-  funds?: boolean; cert?: boolean; claimed?: boolean;
+  /** closing steps, set by the team: see lib/closing.ts */
+  signed?: boolean; funds?: boolean; issued?: boolean; cert?: boolean; claimed?: boolean;
+  stepAt?: Record<string, string>;
+  /** the share issue date (YYYY-MM-DD). HMRC's tax year and three-year hold count from it */
+  issuedOn?: string;
   mark?: { value: number; date: string; note: string };
 }
 export interface DealView { id: string; dealId: string; userId: string; count: number; first: string; last: string; docs: string[] }

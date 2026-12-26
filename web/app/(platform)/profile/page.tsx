@@ -3,7 +3,9 @@ import { requireUser } from '@/lib/auth';
 import { INVESTOR_CATEGORIES, ROLE_LABEL, SECTORS, STAGES } from '@/lib/db/types';
 import { fmtDay } from '@/lib/format';
 import { Back, Card, Flash, PageHeader } from '@/components/ui';
-import { certifyInvestor, saveProfile, setPartnerShare } from '../actions';
+import { certifyInvestor, saveEmailChoices, saveProfile, setPartnerShare } from '../actions';
+import { statusCurrent, statusEnds } from '@/lib/onboarding';
+import { createRequest } from '../support/actions';
 import { changePassword } from '../../(auth)/actions';
 import { db } from '@/lib/db';
 import type { PublicUser } from '@/lib/db/types';
@@ -25,7 +27,7 @@ export default async function Profile({ searchParams }: { searchParams: SP }) {
       {firm && PartnerShare(me, firm.org || firm.name)}
       {me.role === 'investor' && (
         <Card title="Investor status" id="status">
-          {me.investorCertifiedAt ? <p style={{ margin: 0 }}>You confirmed you are a <b>{me.investorCategory}</b> investor on {fmtDay(me.investorCertifiedAt)}.</p> : (
+          {statusCurrent(me) ? <p style={{ margin: 0 }}>You confirmed you are a <b>{me.investorCategory}</b> investor on {fmtDay(me.investorCertifiedAt!)}. We’ll ask you again by {fmtDay(statusEnds(me))}.</p> : (
             <form action={certifyInvestor} className="col"><Back to="/profile" />
               <p className="note" style={{ margin: 0 }}>UK rules only let us show early-stage investments to people in one of these groups. Choose the one that applies to you.</p>
               {INVESTOR_CATEGORIES.map((c, i) => <label key={c} className="check"><input type="radio" name="category" value={c} defaultChecked={i === 0} /><span><b>{c} investor.</b> {STATEMENTS[c]}</span></label>)}
@@ -62,6 +64,22 @@ export default async function Profile({ searchParams }: { searchParams: SP }) {
             <label className="f">New password again<input name="again" type="password" autoComplete="new-password" required minLength={10} /></label>
             <button className="btn sm full" style={{ justifySelf: 'start' }}>Change password</button>
           </form></details>
+      </Card>
+      <Card title="Emails" id="emails">
+        <form action={saveEmailChoices} className="col"><Back to="/profile" />
+          <label className="check"><input type="checkbox" name="deals" defaultChecked={!me.emailOff?.includes('deals')} /><span>Company updates, answers to my questions and new matches</span></label>
+          <label className="check"><input type="checkbox" name="messages" defaultChecked={!me.emailOff?.includes('messages')} /><span>New messages</span></label>
+          <p className="note" style={{ margin: 0 }}>We always email you about security, your investments and your requests to the team.</p>
+          <button className="btn sm" style={{ alignSelf: 'flex-start' }}>Save</button></form>
+      </Card>
+      <Card title="Your data">
+        <p className="note" style={{ margin: 0 }}>Download a copy of what we hold about you, or ask us to close your account. UK rules mean we may have to keep some records, such as identity checks and investments, after it’s closed.</p>
+        <div className="row"><a className="btn sm o" href="/api/my-data" download>Download my data</a>
+          {me.role !== 'irm' && <details><summary className="btn sm o">Close my account</summary>
+            <form action={createRequest} className="col" style={{ marginTop: 12 }}><Back to="/profile" /><input type="hidden" name="topic" value="My account" /><input type="hidden" name="subject" value="Please close my account" />
+              <label className="f">Anything we should know?<textarea className="in" name="body" rows={3} maxLength={1000} required defaultValue="Please close my account and delete the data you don’t have to keep." /></label>
+              <button className="btn sm" style={{ alignSelf: 'flex-start' }}>Send the request</button></form></details>}
+        </div>
       </Card>
     </>
   );

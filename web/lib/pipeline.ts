@@ -1,3 +1,4 @@
+import { tell, link } from './email';
 import 'server-only';
 // Server-side hooks that keep alerts and the outreach pipeline up to date as things happen elsewhere.
 import { createHash } from 'node:crypto';
@@ -22,10 +23,13 @@ export async function advanceProspect(email: string, stage: ProspectStage, userI
 /** Raises an alert for every active request a newly open deal fits. Safe to call repeatedly: one alert per request and deal. */
 export async function alertMatches(d: Deal): Promise<number> {
   let n = 0;
+  const who: string[] = [];
   for (const r of await db().list('requests', { active: true })) {
     if (r.userId === d.founderId || !requestFit(r, d).fits) continue;
-    if (await db().create('alerts', { id: `${r.id}_${d.id}`, userId: r.userId, requestId: r.id, dealId: d.id, read: false, createdAt: nowIso() })) n++;
+    if (await db().create('alerts', { id: `${r.id}_${d.id}`, userId: r.userId, requestId: r.id, dealId: d.id, read: false, createdAt: nowIso() })) { n++; who.push(r.userId); }
   }
+  // No company name or terms: an email like that would be a promotion, and some people haven't finished their checks.
+  if (who.length) await tell(who, 'deals', { kind: 'new match', subject: 'A new deal fits what you’re looking for', lines: ['We’ve listed a deal that matches one of your saved requests. Log in to see it.'], button: { label: 'See your matches', url: link('/requests') } });
   return n;
 }
 

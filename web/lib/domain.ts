@@ -114,8 +114,9 @@ export function todos(s: Snap): Todo[] {
       const d = s.deals.find((x) => x.id === c.dealId);
       if (!d) continue;
       if (c.type === 'soft' && isOpen(d)) add({ id: `soft-${c.id}-${c.amount}`, text: `Firm up your ${money(c.amount)} soft-circle on ${d.company}`, sub: d.closes ? `Round closes ${d.closes}` : undefined, href: `/deals/${d.id}#commit`, tone: 'gold' });
-      if (c.type === 'hard' && !c.funds) add({ id: 'fund-' + c.id, text: `Send funds for your ${money(c.amount)} commitment to ${d.company}`, sub: 'The team sends the client account details.', href: `/deals/${d.id}`, tone: 'bad' });
-      if (c.type === 'hard' && c.funds && !c.cert && reliefRate(d)) add({ id: 'cert-' + c.id, text: `Chase your SEIS/EIS certificate from ${d.company}`, sub: 'You need it to claim relief.', href: '/relief' });
+      if (c.type === 'hard' && !c.signed && !c.funds) add({ id: 'sign-' + c.id, text: `Sign your documents for ${d.company}`, sub: 'The team sends them to you.', href: '/portfolio', tone: 'gold' });
+      if (c.type === 'hard' && c.signed && !c.funds) add({ id: 'fund-' + c.id, text: `Send funds for your ${money(c.amount)} commitment to ${d.company}`, sub: 'The team sends the client account details.', href: `/deals/${d.id}`, tone: 'bad' });
+      if (c.type === 'hard' && c.issued && !c.cert && reliefRate(d)) add({ id: 'cert-' + c.id, text: `Waiting for your SEIS/EIS certificate from ${d.company}`, sub: 'We’re chasing it. You need it to claim relief.', href: '/relief' });
     }
     const al = s.alerts ?? [];
     if (al.length) {

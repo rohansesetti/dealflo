@@ -19,12 +19,12 @@ export function Browser({ url, children, className = '' }: { url: string; childr
   );
 }
 
-export function DealHead({ chip }: { chip: string }) {
+export function DealHead({ chip, assured }: { chip: string; assured?: boolean }) {
   return (
     <div className="H-ah">
       <span className="H-logo">TE</span>
       <div><b>{SAMPLE.company}</b><small>{SAMPLE.tagline}</small></div>
-      <span className="H-chip">{chip}</span>
+      <span className="H-chips">{assured && <span className="H-chip ok">Advance assurance seen</span>}<span className="H-chip">{chip}</span></span>
     </div>
   );
 }
@@ -63,16 +63,17 @@ export function EarnView() {
 export function DealView() {
   return (
     <Browser url="dealflo.uk/deals/tidewell-energy" className="H-anatwin">
-      <DealHead chip="Seed" />
+      <DealHead chip="Seed" assured />
       <div className="H-agrid">
         <div className="H-acol">
           <div className="H-brief"><span>The deal in 60 seconds</span><p>{SAMPLE.brief}</p></div>
           <div className="H-app"><KeyNumbers metrics={SAMPLE.metrics.slice(0, 3)} /></div>
           <div className="H-app H-revwrap"><RevenueColumns series={SAMPLE.revenue.filter((x) => !x.period.endsWith('F'))} label="Revenue" /></div>
           <div className="H-hlrisk">
-            <div><span>Why investors are looking</span><p>8 paid pilots · Innovate UK grant</p></div>
-            <div className="r"><span>Risks to weigh up</span><p>Hardware costs more to scale · Depends on energy price spreads</p></div>
+            <div><span className="up">Why investors are looking</span><p>8 paid pilots · Innovate UK grant</p></div>
+            <div className="r"><span className="risk">Risks to weigh up</span><p>Hardware costs more to scale · Depends on energy price spreads</p></div>
           </div>
+          <figure className="H-signoff"><span className="H-tick" aria-hidden="true" /><div><figcaption><b>Vetted and checked by our team</b></figcaption><blockquote>Eight paid pilots and Innovate UK backing. The main risks are the cost of scaling the hardware and energy price spreads.</blockquote></div></figure>
         </div>
         <div className="H-acol side">
           <div><Round big /></div>
@@ -83,24 +84,12 @@ export function DealView() {
   );
 }
 
-/** Sample deals across what the platform lists: [initials, name, what it is, raised, target, percent]. */
-const DEALS: [string, string, string, string, string, number][] = [
-  ['TE', 'Tidewell Energy', 'Climate, seed', '£390k', '£600k', 65],
-  ['QM', 'Quillmark', 'Software, Series A', '£1.9m', '£2.5m', 76],
-  ['HR', 'Harbour Row', 'Property, 14 homes', '£1.1m', '£3m', 37],
-  ['AR', 'Ashdown Rovers', 'Sport, minority stake', '£2.4m', '£4m', 60],
-  ['PL', 'Pellucid', 'Health, growth', '£3.1m', '£5m', 62],
-];
-/** The marketplace on a phone: the front picture in the homepage hero. */
-export function MarketPhone() {
+/** The team's checks, floating beside the phone in the homepage hero. */
+export function SignOffCard() {
   return (
-    <div className="H-phone">
-      <div className="H-pstat" aria-hidden="true"><b>9:41</b><span><i /><i /><i /></span></div>
-      <b className="H-pt">Deals</b>
-      <div className="H-pf" aria-hidden="true"><span className="on">All</span><span>Startups</span><span>Growth</span><span>Property</span></div>
-      <ul className="H-mk">{DEALS.map(([i, n, k, r, t, p]) => (
-        <li key={n}><span className="H-logo">{i}</span><div><b>{n}</b><small>{k}</small></div><div className="r"><b>{r}</b><small>of {t}</small></div><div className="H-meter"><i style={{ width: `${p}%` }} /></div></li>
-      ))}</ul>
+    <div className="H-glass">
+      <div className="H-gtop"><span><b>Checked by our team</b><small>Tidewell Energy, sample</small></span><span className="H-tick" aria-hidden="true" /></div>
+      <ul><li><span>Figures checked</span><b>4 of 4</b></li><li><span>Risks written down</span><b>2</b></li><li><span>Advance assurance</span><b>Seen</b></li></ul>
     </div>
   );
 }

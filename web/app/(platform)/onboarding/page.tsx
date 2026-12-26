@@ -39,7 +39,7 @@ export default async function Onboarding({ searchParams }: { searchParams: SP })
 
       {step(1, o.status, 'Your investor status', o.status ? <p style={{ margin: 0 }}>You confirmed you are a <b>{me.investorCategory}</b> investor on {fmtDay(me.investorCertifiedAt!)}.</p> : (
         <form action={certifyInvestor} className="col"><Back to="/onboarding" />
-          <p className="note" style={{ margin: 0 }}>Choose the statement that applies to you. We keep a record of it.</p>
+          <p className="note" style={{ margin: 0 }}>{me.investorCertifiedAt ? `You last confirmed this on ${fmtDay(me.investorCertifiedAt)}. It lasts a year, so please choose the statement that’s true now.` : 'Choose the statement that applies to you. We keep a record of it, and ask again every year.'}</p>
           {INVESTOR_CATEGORIES.map((c, i) => <label key={c} className="check"><input type="radio" name="category" value={c} defaultChecked={i === 0} /><span><b>{c} investor.</b> {STATEMENTS[c]}</span></label>)}
           <label className="check"><input type="checkbox" name="confirm" required /><span>I confirm the statement I chose is true.</span></label>
           <label className="check"><input type="checkbox" name="risk" required /><span>I understand I could lose all the money I invest, and that I may not be able to sell the shares.</span></label>
