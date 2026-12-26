@@ -42,7 +42,7 @@ export function Reading({ page, title }: { page: Page; title: string }) {
   return (
     <section id="guides" className="H-sec H-reading" aria-labelledby="read-h">
       <div className="H-w">
-        <div className="H-rhead"><h2 className="H-d2" id="read-h">{title}</h2><a className="H-more" href="/guides">All guides</a></div>
+        <div className="H-rhead"><h2 className="H-d2" id="read-h">{title}</h2><a className="H-more" href="/learn">All guides and tools</a></div>
         {PLACES[page].map((g) => <div key={g.title} className="H-rgroup"><div className="H-gtopic"><h3>{g.title}</h3><p>{g.line}</p></div><GuideLinks slugs={g.slugs} /></div>)}
       </div>
     </section>

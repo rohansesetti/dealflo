@@ -12,5 +12,5 @@ export function middleware(req: NextRequest) {
   return NextResponse.next();
 }
 
-// Everything except the homepage, log in, sign up, password reset, the legal pages, the SEIS and EIS page, the guides, the /for/ audience pages, APIs (which check for themselves) and static files.
-export const config = { matcher: ['/((?!login|signup|forgot|reset|privacy|terms|cookies|complaints|tax-relief|seis|guides|for/|p/|risk|api/|_next/)(?![^/]*\\.[a-z0-9]+$).+)'] };
+// Everything except the homepage, log in, sign up, password reset, the legal pages, the SEIS and EIS page, the Learn pages and guides, link preview images, the /for/ audience pages, APIs (which check for themselves) and static files.
+export const config = { matcher: ['/((?!login|signup|forgot|reset|privacy|terms|cookies|complaints|tax-relief|seis|guides|learn|opengraph-image|apple-icon|for/|p/|risk|api/|_next/)(?![^/]*\\.[a-z0-9]+$).+)'] };

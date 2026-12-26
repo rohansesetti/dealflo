@@ -8,7 +8,7 @@ export function RiskBar() {
 }
 
 /** The public site's pages, in menu order. */
-const MENU: [string, string][] = [['/for/investors', 'Investors'], ['/for/founders', 'Founders'], ['/for/partners', 'Partners'], ['/seis', 'SEIS and EIS'], ['/guides', 'Guides']];
+const MENU: [string, string][] = [['/for/investors', 'Investors'], ['/for/founders', 'Founders'], ['/for/partners', 'Partners'], ['/seis', 'SEIS and EIS'], ['/learn', 'Learn']];
 
 /** at marks the page you're on; signup sends the button to the right kind of account. */
 export function HomeHeader({ dark, at, signup = '/signup' }: { dark?: boolean; at?: string; signup?: string }) {

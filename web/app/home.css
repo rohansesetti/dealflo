@@ -278,3 +278,27 @@ button.H-more{background:none;border:0;padding:0;font:inherit;font-weight:600;co
 .H-doors.two{grid-template-columns:repeat(2,1fr)}.H-also{margin:28px 0 0;color:var(--ink2)}.H-also .H-more{margin-left:6px;color:var(--ink)}
 .H-after{margin-top:72px}.H-sec>.H-aside .H-show{margin:0}
 @media(max-width:900px){.H-doors.two{grid-template-columns:1fr}.H-after{margin-top:48px}}
+
+/* Learn: tools, search and the guide list */
+.L-hub{padding-top:88px;padding-bottom:88px}.L-hub>.H-lede{margin:20px 0 28px}.L-hub>h2{margin-top:88px}
+.L-jump{display:flex;flex-wrap:wrap;gap:8px}.L-jump a{padding:8px 15px;border-radius:99px;background:var(--mist);text-decoration:none;font-size:14.5px;font-weight:550;color:var(--ink2)}.L-jump a:hover{background:#E9EBEF}
+.L-hub section[id],.L-hub h2[id]{scroll-margin-top:92px}
+.L-tools{margin-top:64px}.L-tools ul{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.L-tools a{display:flex;flex-direction:column;gap:6px;height:100%;padding:22px 24px 26px;border:1px solid var(--line);border-radius:16px;text-decoration:none}.L-tools a:hover{border-color:var(--ink)}
+.L-tools small,.H-offer small{font-size:13px;color:var(--muted)}.L-tools b{font:550 20px/1.25 var(--lf);letter-spacing:-.015em}.L-tools span{color:var(--ink2);font-size:15px}
+.L-hub .H-guides{padding:0}.L-find{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:20px 0 36px}.L-find label{flex-basis:100%;font-size:14px;font-weight:550}
+.L-find input{width:min(420px,100%);min-height:46px;padding:0 16px;border:1px solid #D0D5DD;border-radius:12px;font:16px var(--lf);color:var(--ink);background:#fff}.L-find span{font-size:14px;color:var(--muted)}.L-none{padding:24px 0}
+.L-tool{padding-top:56px;padding-bottom:96px}.L-tool h1{margin:26px 0 18px;max-width:18em}.L-tool>.H-small{margin:12px 0 32px}.L-read{margin-top:88px}.L-read h2{margin-bottom:24px}
+.TX-seg.three{grid-template-columns:repeat(3,1fr)}
+.TL-bar{display:flex;gap:2px;height:22px;border-radius:6px;overflow:hidden}.TL-bar i{display:block}.TL-key{flex-direction:row!important;align-items:center;gap:9px}.TL-key i{width:11px;height:11px;border-radius:3px;flex:none}
+.TL-bar .a,.TL-key .a{background:#C9A227}.TL-bar .b,.TL-key .b{background:#8FA3C0}.TL-bar .c,.TL-key .c{background:#4E6385}.TL-bar .d,.TL-key .d{background:#fff}
+.TL-dots{display:flex;flex-wrap:wrap;gap:6px}.TL-dots i{width:18px;height:18px;border-radius:5px;background:var(--ink)}.TL-dots .x{background:none;border:1.5px solid #B4BCC9}
+.TX-f input[type=range]{padding:0;border:0;accent-color:#0A1628}
+.TL-check{display:grid;grid-template-columns:260px minmax(0,1fr);gap:32px 72px;align-items:start}.TL-score{position:sticky;top:96px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:22px 24px;border-radius:16px;background:var(--mist)}
+.TL-score b{font:500 30px/1.1 var(--lf);letter-spacing:-.03em}.TL-score span{font-size:14.5px;color:var(--ink2)}.TL-score .H-meter{width:100%}.TL-score .H-meter i:first-child{background:var(--ink)}
+.TL-check fieldset{margin:0 0 28px;padding:0;border:0}.TL-check legend{padding:0 0 8px;font:550 20px/1.3 var(--lf);letter-spacing:-.015em}
+.TL-check fieldset label{display:grid;grid-template-columns:22px 1fr;gap:12px;padding:13px 0;border-top:1px solid var(--line);cursor:pointer}.TL-check input{width:20px;height:20px;margin:2px 0 0;accent-color:#0A1628}
+.H-guide .prose .H-offer{display:grid;gap:3px;margin:36px 0;padding:20px 22px;border:1px solid var(--line);border-left:3px solid var(--ink);border-radius:0 12px 12px 0;text-decoration:none}.H-guide .prose .H-offer:hover{background:var(--mist)}.H-offer b{font:550 19px/1.3 var(--lf);letter-spacing:-.01em}.H-offer span{font-size:15px;color:var(--ink2)}
+@media(max-width:900px){.L-tools ul{grid-template-columns:1fr 1fr}.TL-check{grid-template-columns:1fr}.TL-score{position:static}}
+@media(max-width:600px){.L-tools ul{grid-template-columns:1fr}.L-hub{padding-top:56px}.TX-seg.three button{padding:10px}}
+@media print{.H-tool .H-riskbar,.H-tool .H-top,.H-tool .H-end,.H-tool .H-foot,.no-print,.H-tool .H-crumb{display:none!important}.L-tool{padding:0}.TL-check{grid-template-columns:1fr}.TL-score{position:static}.TL-check fieldset{break-inside:avoid}}

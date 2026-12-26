@@ -83,7 +83,7 @@ export function Home() {
 
         <section className="H-sec H-reading" aria-labelledby="learn-h">
           <div className="H-w H-split">
-            <div><h2 className="H-d2" id="learn-h">New to this? Start here.</h2><p className="H-sub">Plain-English guides to investing, raising and the tax rules.</p><p className="H-next"><a className="H-pill" href="/guides">See all the guides</a></p></div>
+            <div><h2 className="H-d2" id="learn-h">New to this? Start here.</h2><p className="H-sub">Plain-English guides, calculators and checklists. No account needed.</p><p className="H-next"><a className="H-pill" href="/learn">See all guides and tools</a></p></div>
             <GuideLinks slugs={START} />
           </div>
         </section>
