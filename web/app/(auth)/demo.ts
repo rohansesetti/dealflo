@@ -1,4 +1,5 @@
 'use server';
+import { resetMigrationFlag } from '@/lib/messages';
 import { redirect } from 'next/navigation';
 import { db } from '@/lib/db';
 import { startSession } from '@/lib/auth';
@@ -16,5 +17,6 @@ export async function demoLogin(fd: FormData): Promise<void> {
 export async function resetDemo(): Promise<void> {
   if (!demoMode()) redirect('/login');
   await seedDemo();
+  resetMigrationFlag();
   redirect('/login?ok=' + encodeURIComponent('Demo data loaded. Pick an account below.'));
 }

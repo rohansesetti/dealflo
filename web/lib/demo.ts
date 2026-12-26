@@ -29,7 +29,7 @@ const date = (n: number) => day(n).slice(0, 10);
 export async function seedDemo(): Promise<void> {
   if (!demoMode()) throw new Error('Demo mode is off.');
   const d = db();
-  const cols: Col[] = ['records', 'users', 'sessions', 'emails', 'deals', 'docs', 'ndas', 'commits', 'views', 'questions', 'saved', 'tickets', 'syndicates', 'events', 'rsvps', 'partnerFees', 'rnd', 'daystats', 'audit', 'outbox', 'errors', 'settings', 'onetime', 'alerts', 'requests', 'messages'];
+  const cols: Col[] = ['records', 'users', 'sessions', 'emails', 'deals', 'docs', 'ndas', 'commits', 'views', 'questions', 'saved', 'tickets', 'syndicates', 'events', 'rsvps', 'partnerFees', 'rnd', 'daystats', 'audit', 'outbox', 'errors', 'settings', 'onetime', 'alerts', 'requests', 'messages', 'threads'];
   for (const c of cols) for (const r of await d.list(c)) await d.remove(c, (r as { id: string }).id);
 
   const hash = await hashPassword(DEMO_PASSWORD);
