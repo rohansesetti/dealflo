@@ -32,8 +32,7 @@ export function HomeFooter() {
       <div className="H-w">
         <div className="H-fcols">
           <div><a className="H-brand" href="/"><i aria-hidden="true" />Dealflo</a><p className="H-small" style={{ maxWidth: 260, marginTop: 14 }}>Private investing, checked first. In partnership with SeedLegals.</p></div>
-          <nav aria-label="Platform"><h3>Platform</h3>{MENU.map(([h, l]) => <a key={h} href={h}>{l}</a>)}</nav>
-          <nav aria-label="Also for"><h3>Also for</h3><a href="/for/advisors">Advisors</a><a href="/for/students">Students</a></nav>
+          <nav aria-label="Platform"><h3>Platform</h3>{MENU.map(([h, l]) => <a key={h} href={h}>{l}</a>)}<a href="/for/advisors">Advisors</a></nav>
           <nav aria-label="Get started"><h3>Get started</h3><a href="/signup">Create account</a><BookButton>Book a call</BookButton><a href="/login">Log in</a><a href="/#faq">Questions</a></nav>
         </div>
         <div className="H-legal">

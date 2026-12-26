@@ -1,9 +1,10 @@
 import { HomeFooter, HomeHeader, RiskBar } from './Home';
-import { DealView, MarketPhone, PhoneView, RaiseView } from './HomeShots';
-import { End, Faq, GuideLinks, Join } from './Site';
+import { MarketPhone, ScoreCard } from './HomeLive';
+import { DealView, RaiseView, SignOffCard } from './HomeShots';
+import { End, Faq } from './Site';
 
-// Public homepage, for the two people a round needs: an investor and a founder. Everyone else gets one line or a footer link.
-// Order: what it is, which one are you, proof, the founder's side, tax, reading, questions, join.
+// Public homepage: investors first, then founders, then one band for partners.
+// Order: what it is, why trust it, the product, what checked means, tax relief, founders, partners, questions, join.
 // Every deal, person and figure in the pictures is an illustration and is labelled as one:
 // real deal figures on a public page would be a financial promotion and need sign-off first.
 
@@ -19,10 +20,17 @@ const CHECKS: [string, string][] = [
   ['We test the numbers', 'Figures on the page are checked against the company’s own documents.'],
   ['We write down the risks', 'They sit next to the highlights, not in the small print.'],
   ['Someone signs it off', 'Every listed deal has a memo with a named analyst on it.'],
+  ['Tax status is handled', 'We check for HMRC’s advance assurance upfront, then chase each SEIS3 or EIS3 certificate after the round.'],
   ['Your money waits', 'Nothing moves until the round reaches its minimum.'],
 ];
 
-const START = ['checks-before-you-invest', 'seis-vs-eis', 'first-funding-round'];
+/** Only claims we can back up. Once there's real volume, swap one for a figure such as the share of applications that go live. */
+const TRUST: [string, string][] = [
+  ['SeedLegals partner', 'Working together on UK startup rounds'],
+  ['Analyst-signed memos', 'Every deal reviewed across eight areas'],
+  ['Advance assurance checked', 'HMRC’s letter, before a SEIS or EIS round opens'],
+  ['One clean SPV', 'One vehicle for each deal, and a yearly tax pack'],
+];
 
 export function Home() {
   return (
@@ -34,41 +42,46 @@ export function Home() {
           <div className="H-w">
             <div className="H-hcopy">
               <h1 className="H-d1" id="hero-h">Private deals, checked before you see them.</h1>
-              <p className="H-lede">Invest in startups, growth companies, property and sport. We review every deal, and you join each round through a single SPV.</p>
-              <Join signup="/signup" light />
+              <p className="H-lede">Invest in vetted UK startups and growth companies, from SEIS and EIS rounds to later-stage equity, through one clean SPV.</p>
+              <div className="H-row"><a className="H-btn light" href="/signup?role=investor">Create your account</a><a className="H-more" href="#invest">View a sample deal</a></div>
               <p className="H-with">In partnership with <b>SeedLegals</b></p>
             </div>
-            <figure className="H-phones">
-              <div className="back" aria-hidden="true"><PhoneView /></div>
-              <div className="front"><MarketPhone /></div>
-              <figcaption>Sample deals. Not real offers.</figcaption>
-            </figure>
+            <div className="H-device"><MarketPhone /><SignOffCard /></div>
           </div>
         </section>
 
-        <section className="H-sec" aria-labelledby="doors-h">
-          <div className="H-w">
-            <h2 className="H-d2" id="doors-h">What brings you here?</h2>
-            <ul className="H-doors two">
-              <li><h3>I want to invest</h3><p>See the numbers, the risks and the documents before you decide.</p><a className="H-btn" href="/signup?role=investor">Join as an investor</a><a className="H-more" href="/for/investors">How investing works</a></li>
-              <li><h3>I’m raising money</h3><p>Turn your deck into a page investors read, and find out what to fix.</p><a className="H-btn" href="/signup?role=founder">Join as a founder</a><a className="H-more" href="/for/founders">How raising works</a></li>
-            </ul>
-            <p id="partners" className="H-also">Introducing founders or clients? <a className="H-more" href="/for/partners">See how partners work with us</a></p>
-          </div>
-        </section>
+        <section className="H-trust" aria-label="Why investors use Dealflo"><ul className="H-w">{TRUST.map(([t, d]) => <li key={t}><b>{t}</b><span>{d}</span></li>)}</ul></section>
 
         <section id="invest" className="H-sec mist" aria-labelledby="invest-h">
           <div className="H-w">
             <h2 className="H-d2" id="invest-h">The whole deal on one page.</h2>
             <figure className="H-show"><DealView /><figcaption className="H-cap">A sample company. Not a real deal.</figcaption></figure>
             <div className="H-split H-after">
-              <div><h3 className="H-d3" id="check-h">What “checked” means.</h3><p className="H-sub">Passing our review doesn’t make a deal safe. It means you decide with the facts in front of you.</p><p className="H-next"><a className="H-pill" href="/for/investors">See how investing works</a></p></div>
+              <div><h3 className="H-d3" id="check-h">What “checked” means.</h3><p className="H-sub">Passing our review doesn’t make a deal safe. It means you decide with the facts in front of you.</p><p className="H-next"><a className="H-pill" href="/for/investors">See how investing works</a></p><ScoreCard /></div>
               <ol className="H-checks">{CHECKS.map(([t, d]) => <li key={t}><b>{t}</b><span>{d}</span></li>)}</ol>
             </div>
           </div>
         </section>
 
-        <section id="raise" className="H-sec" aria-labelledby="raise-h">
+        <section className="H-sec" aria-labelledby="tax-h">
+          <div className="H-w"><div className="H-panel H-split">
+            <div>
+              <h2 className="H-d2" id="tax-h">Built for UK tax-efficient investing.</h2>
+              <p className="H-sub">Early-stage deals can qualify for SEIS, with 50% income tax relief, or EIS, with 30%. We check the paperwork before a round opens and follow it through until you can claim.</p>
+              <p className="H-next"><a className="H-pill" href="/seis">SEIS and EIS on Dealflo</a></p>
+            </div>
+            <div>
+              <ol className="H-infra">
+                <li><b>Before the round</b><span>We ask the company for HMRC’s advance assurance and show its status on the deal.</span></li>
+                <li><b>After the round</b><span>The company files with HMRC. We chase it, so you don’t have to.</span></li>
+                <li><b>When you claim</b><span>Your dashboard tracks each SEIS3 and EIS3, and puts the figures in one tax pack for your accountant.</span></li>
+              </ol>
+              <p className="H-small">Tax relief depends on your circumstances and on the company keeping its status.</p>
+            </div>
+          </div></div>
+        </section>
+
+        <section id="raise" className="H-sec mist" aria-labelledby="raise-h">
           <div className="H-w H-aside">
             <div>
               <h2 className="H-d2" id="raise-h">Send a deck. Get a page investors read.</h2>
@@ -79,17 +92,12 @@ export function Home() {
           </div>
         </section>
 
-        <a className="H-taxline" href="/seis"><span className="H-w"><b>Pay UK tax? Some deals come with up to 50% income tax relief.</b><span>SEIS and EIS on Dealflo <i aria-hidden="true">→</i></span></span></a>
-
-        <section className="H-sec H-reading" aria-labelledby="learn-h">
-          <div className="H-w H-split">
-            <div><h2 className="H-d2" id="learn-h">New to this? Start here.</h2><p className="H-sub">Plain-English guides, calculators and checklists. No account needed.</p><p className="H-next"><a className="H-pill" href="/learn">See all guides and tools</a></p></div>
-            <GuideLinks slugs={START} />
-          </div>
+        <section id="partners" className="H-pband" aria-label="For partners">
+          <div className="H-w"><div className="H-pcard"><div><h2 className="H-d3">Introducing clients or founders?</h2><p>Accountants, wealth advisers and introducers use Dealflo to show clients reviewed private deals, with SEIS and EIS tracking and a tax pack built in.</p></div><a className="H-pill" href="/for/partners">Explore the partner programme</a></div></div>
         </section>
 
         <Faq items={FAQ} />
-        <End title="Take a look inside." text="It takes a few minutes to join, and it doesn’t commit you to anything. Prefer to talk first? Book a call with the team." signup="/signup" />
+        <End title="Take a look inside." text="Create a free account and complete the investor checks to see live deals, analyst memos and data rooms. No commitment required." signup="/signup?role=investor" role="investor" />
       </main>
       <HomeFooter />
     </div>

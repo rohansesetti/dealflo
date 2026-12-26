@@ -8,7 +8,7 @@ import { HomeFooter, HomeHeader, RiskBar } from './Home';
 
 /** The two ways into Dealflo, in the same order everywhere: an account first, or a call. */
 export function Join({ signup, role, light, label = 'Create your account' }: { signup: string; role?: Role; light?: boolean; label?: string }) {
-  return <div className="H-row"><a className={`H-btn${light ? ' light' : ''}`} href={signup}>{label}</a><BookButton role={role} className="H-more">Or book a 20-minute call</BookButton></div>;
+  return <div className="H-row"><a className={`H-btn${light ? ' light' : ''}`} href={signup}>{label}</a><BookButton role={role} className="H-more">{light ? 'Book a call with the team' : 'Or book a 20-minute call'}</BookButton></div>;
 }
 
 export function Faq({ items, id = 'faq' }: { items: [string, string][]; id?: string }) {

@@ -10,7 +10,7 @@ import { Track } from '@/components/Track';
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://dealflo.uk'),
   title: 'Dealflo · Where private deals get done',
-  description: 'Private investing, checked first. Startups, growth companies, property and sport, each reviewed before it is listed.',
+  description: 'Invest in UK private companies, from SEIS and EIS startups to growth rounds. Every deal is reviewed before it’s listed.',
 };
 
 const ui = Instrument_Sans({ subsets: ['latin'], variable: '--font-ui', display: 'swap', axes: ['wdth'] });

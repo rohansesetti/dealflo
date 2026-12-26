@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { HomeFooter, HomeHeader, RiskBar } from '@/components/Home';
 import { LearnList } from '@/components/LearnList';
-import { End } from '@/components/Site';
+import { End, GuideLinks } from '@/components/Site';
 import { GUIDES, TOPICS } from '@/lib/guides';
 import { TOOLS } from '@/lib/tools';
 
@@ -19,7 +19,8 @@ export default function LearnPage() {
       <main className="H-w L-hub">
         <h1 className="H-d2">Private investing, explained.</h1>
         <p className="H-lede">Free calculators, checklists and guides. No account needed.</p>
-        <nav className="L-jump" aria-label="On this page"><a href="#tools">Tools</a>{TOPICS.map((t) => <a key={t.id} href={`#${t.id}`}>{t.name}</a>)}</nav>
+        <nav className="L-jump" aria-label="On this page"><a href="#start">Start here</a><a href="#tools">Tools</a>{TOPICS.map((t) => <a key={t.id} href={`#${t.id}`}>{t.name}</a>)}</nav>
+        <section id="start" className="L-start" aria-labelledby="start-h"><h2 className="H-d3" id="start-h">New to this? Start here.</h2><GuideLinks slugs={['checks-before-you-invest', 'seis-vs-eis', 'first-funding-round']} /></section>
         <section id="tools" className="L-tools" aria-labelledby="tools-h">
           <h2 className="H-d3" id="tools-h">Free tools</h2>
           <ul>{TOOLS.map((t) => <li key={t.id}><a href={t.href}><small>{t.kind}</small><b>{t.title}</b><span>{t.line}</span></a></li>)}</ul>
