@@ -24,7 +24,12 @@ button.H-more{background:none;border:0;padding:0;font:inherit;font-weight:600;co
 .H-top.dark .H-nav a{color:#B9C2D0}.H-top.dark .H-nav a:hover{color:#fff}
 .H-riskbar{margin:0;padding:9px max(4vw,20px);background:#06101F;color:#B9C2D0;font-size:12.5px;line-height:1.45;text-align:center}
 .H-riskbar a{color:#fff;text-underline-offset:3px}
-@media(max-width:900px){.H-nav{display:none}.H-acts{gap:12px}}
+@media(max-width:1000px){.H-nav{display:none}.H-acts{gap:12px}}
+.H-nav a[aria-current]{color:var(--ink)}.H-top.dark .H-nav a[aria-current]{color:#fff}
+.H-menu{display:none;position:relative}.H-menu summary{list-style:none;cursor:pointer;min-height:38px;display:flex;align-items:center;padding:0 6px;font-weight:600;font-size:15px}.H-menu summary::-webkit-details-marker{display:none}
+.H-menu nav{position:absolute;right:0;top:calc(100% + 14px);width:240px;padding:8px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);box-shadow:0 24px 60px -24px rgba(10,22,40,.5)}
+.H-menu nav a{display:block;padding:12px;border-radius:8px;text-decoration:none;font-weight:550}.H-menu nav a:hover,.H-menu nav a[aria-current]{background:var(--mist)}
+@media(max-width:1000px){.H-menu{display:block}.H-acts .H-login{display:none}}
 
 /* Buttons and links */
 .H-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 24px;border-radius:99px;border:1px solid var(--ink);background:var(--ink);color:#fff;font:550 15.5px var(--lf);cursor:pointer;text-decoration:none;white-space:nowrap}
@@ -192,7 +197,7 @@ button.H-more{background:none;border:0;padding:0;font:inherit;font-weight:600;co
 .H-end :focus-visible{outline-color:#fff}
 @media(max-width:860px){.H-end{padding:88px 0}.H-end .H-w{grid-template-columns:1fr}}
 .H-foot{background:var(--ink);color:#fff;padding:64px 0 40px;font-size:14px;border-top:1px solid rgba(255,255,255,.08)}
-.H-fcols{display:grid;grid-template-columns:2fr 1fr 1fr;gap:32px;padding-bottom:40px;border-bottom:1px solid rgba(255,255,255,.12)}
+.H-fcols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px;padding-bottom:40px;border-bottom:1px solid rgba(255,255,255,.12)}
 .H-foot .H-small{color:#8F9BB0}
 .H-fcols nav{display:flex;flex-direction:column;gap:10px}.H-fcols h3{margin:0 0 4px;font-size:14px;color:#8F9BB0;font-weight:500}
 .H-fcols a,.H-fcols button{text-decoration:none;color:#fff;background:none;border:0;padding:0;font:450 14.5px var(--lf);text-align:left;cursor:pointer}
@@ -247,3 +252,26 @@ button.H-more{background:none;border:0;padding:0;font:inherit;font-weight:600;co
 .H-toc a{color:var(--ink2);text-decoration:none}.H-toc a:hover{text-decoration:underline;text-underline-offset:3px}
 .H-guide .prose h2{scroll-margin-top:96px}.H-guide .prose h3{margin:26px 0 0}.H-guide .prose h3+p{margin-top:6px}
 @media(max-width:640px){.H-toc ul{columns:1}}
+
+/* Doors, checks and guide links: the parts that pass people on to the next page */
+.H-doors{list-style:none;margin:48px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.H-doors li{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:28px;border:1px solid var(--line);border-radius:18px;background:#fff}
+.H-doors h3{margin:0;font:500 25px/1.15 var(--lf);letter-spacing:-.025em}.H-doors p{margin:0 0 auto;padding-bottom:20px;color:var(--ink2)}
+.H-next{margin:36px 0 0}
+.H-split{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:40px 72px;align-items:start}
+.H-checks{list-style:none;margin:0;padding:0}.H-checks li{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:6px 28px;padding:20px 0;border-top:1px solid var(--line)}.H-checks li:last-child{border-bottom:1px solid var(--line)}
+.H-checks b{font:550 19px/1.3 var(--lf);letter-spacing:-.01em}.H-checks span{color:var(--ink2)}
+.H-links{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}.H-links li{border-bottom:1px solid var(--line)}
+.H-links a{display:grid;gap:5px;padding:18px 0;text-decoration:none}.H-links b{font:550 18px/1.3 var(--lf);letter-spacing:-.01em}.H-links span{color:var(--ink2);font-size:15px;line-height:1.55;max-width:64ch}
+.H-links a:hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.H-rhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px 32px;margin-bottom:48px}
+.H-rgroup{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.6fr);gap:16px 56px}.H-rgroup+.H-rgroup{margin-top:52px}
+.H-gtopic h3{margin:0 0 8px;font:500 24px/1.2 var(--lf);letter-spacing:-.02em}
+.H-aud .H-show{margin:56px 0 0}
+.H-aside{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px 72px;align-items:center}.H-aud .H-aside .H-show{margin:0}
+@media(max-width:900px){.H-aside{grid-template-columns:1fr}}
+.H-steps.n4{grid-template-columns:repeat(4,1fr)}
+.H-crumb{display:flex;gap:10px;font-size:15px;color:var(--muted)}.H-crumb a{font-weight:550;text-underline-offset:4px;text-decoration-thickness:1px}
+.H-gcta .H-small{margin:16px 0 0;font:400 14px/1.5 var(--lf);letter-spacing:0}
+@media(max-width:900px){.H-doors{grid-template-columns:1fr}.H-split,.H-rgroup{grid-template-columns:1fr}.H-steps.n4{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.H-steps.n4{grid-template-columns:1fr}.H-checks li{grid-template-columns:1fr}}

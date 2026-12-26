@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
-import { BookButton } from '@/components/BookButton';
 import { HomeFooter, HomeHeader, RiskBar } from '@/components/Home';
 import { PhoneView } from '@/components/HomeShots';
 import { TaxCalculator } from '@/components/TaxCalculator';
 import { TaxClock } from '@/components/TaxClock';
+import { End, Faq, Join, Reading } from '@/components/Site';
 
 // The SEIS and EIS campaign page (dealflo.uk/seis). No real deal figures here: the calculator is generic.
 export const metadata: Metadata = {
@@ -22,14 +22,14 @@ export default function SeisPage() {
   return (
     <div className="H">
       <RiskBar />
-      <HomeHeader dark />
+      <HomeHeader dark at="/seis" signup="/signup?role=investor" />
       <main>
         <section className="H-hero" aria-labelledby="seis-h">
           <div className="H-w">
             <div className="H-hcopy">
               <h1 className="H-d1" id="seis-h">Back a UK startup. Get up to half back in tax relief.</h1>
               <p className="H-lede">SEIS gives you 50% of what you invest back as income tax relief, and EIS gives 30%. We check the companies, work out your relief and track the certificates.</p>
-              <div className="H-row"><BookButton role="investor" className="H-btn light">Book an investor call</BookButton><a className="H-more" href="#calculator">Work out your relief</a></div>
+              <Join signup="/signup?role=investor" role="investor" light />
               <p className="H-with">In partnership with <b>SeedLegals</b></p>
             </div>
             <figure className="H-phones one">
@@ -56,12 +56,9 @@ export default function SeisPage() {
             </ul>
           </div>
         </section>
-        <section className="H-faq" aria-labelledby="sfaq-h">
-          <div className="H-w">
-            <div><h2 className="H-d3" id="sfaq-h">Questions</h2><p style={{ marginTop: 20 }}><a className="H-more" href="/guides">Read all the guides</a></p></div>
-            <div>{FAQ.map(([q, a]) => <details key={q} className="H-qa"><summary>{q}<span aria-hidden="true">+</span></summary><p>{a}</p></details>)}</div>
-          </div>
-        </section>
+        <Reading page="seis" title="SEIS and EIS, explained." />
+        <Faq items={FAQ} />
+        <End title="See which deals qualify." text="Every deal shows its SEIS or EIS status up front. Create an account and tell us what kind of investor you are." signup="/signup?role=investor" role="investor" />
       </main>
       <HomeFooter />
     </div>

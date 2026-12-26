@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { BookButton } from '@/components/BookButton';
 import { HomeFooter, HomeHeader, RiskBar } from '@/components/Home';
+import { Join } from '@/components/Site';
+import { homeOf } from '@/lib/guides/places';
 import { GUIDES, anchor, guideBySlug, type Block, type Guide } from '@/lib/guides';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -51,26 +52,25 @@ function Part({ b }: { b: Block }) {
 export default async function GuidePage({ params }: Props) {
   const g = guideBySlug((await params).slug);
   if (!g) notFound();
-  const founder = g.topic === 'founders';
+  const home = homeOf(g.slug), seis = home.href === '/seis';
   const heads = g.body.flatMap((b) => ('h' in b ? [b.h] : []));
   return (
     <div className="H">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structured(g) }} />
       <RiskBar />
-      <HomeHeader />
+      <HomeHeader at={home.href} signup={home.signup} />
       <main className="H-w H-guide">
         <article>
-          <a className="H-more" href="/guides">All guides</a>
+          <nav className="H-crumb" aria-label="Breadcrumb"><a href="/guides">Guides</a><span aria-hidden="true">/</span><a href={home.href}>{home.name}</a></nav>
           <h1 className="H-d3">{g.title}</h1>
           <p className="H-lede">{g.answer}</p>
           <p className="H-small">Checked on <time dateTime={g.checked}>{date(g.checked)}</time>.</p>
           <nav className="H-toc" aria-labelledby="toc-h"><h2 id="toc-h">In this guide</h2><ul>{heads.map((h) => <li key={h}><a href={`#${anchor(h)}`}>{h}</a></li>)}<li><a href="#questions">Common questions</a></li></ul></nav>
           <div className="prose">{g.body.map((b, i) => <Part key={i} b={b} />)}<h2 id="questions">Common questions</h2>{g.faq.map(([k, a]) => <div key={k}><h3>{k}</h3><p>{a}</p></div>)}</div>
           <aside className="H-gcta">
-            <p>{founder ? 'Raising money? Talk to us about your round.' : 'See what the relief could be worth to you.'}</p>
-            <div className="H-row">{founder
-              ? <BookButton role="founder" className="H-btn">Book a founder call</BookButton>
-              : <a className="H-btn" href="/seis#calculator">Work out your relief</a>}</div>
+            <p>{home.cta}</p>
+            <Join signup={home.signup} />
+            <p className="H-small">{seis ? <>Or <a href="/seis#calculator">work out your relief</a> first.</> : <>Or see <a href={home.href}>how it works for {home.name.toLowerCase()}</a>.</>}</p>
           </aside>
           <section aria-labelledby="src-h"><h2 id="src-h">Sources</h2><ul className="H-src">{g.sources.map(([t, u]) => <li key={u}><a href={u} rel="noopener">{t}</a></li>)}</ul></section>
           <p className="H-small">This is general information, not tax or investment advice. Tax rules can change, and what they mean for you depends on your circumstances. Speak to a qualified adviser before you act.</p>

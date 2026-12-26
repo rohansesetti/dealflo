@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { HomeFooter, HomeHeader, RiskBar } from '@/components/Home';
+import { End } from '@/components/Site';
 import { GUIDES, TOPICS } from '@/lib/guides';
 
 export const metadata: Metadata = {
@@ -12,7 +13,7 @@ export default function GuidesPage() {
   return (
     <div className="H">
       <RiskBar />
-      <HomeHeader />
+      <HomeHeader at="/guides" />
       <main className="H-w H-guides">
         <h1 className="H-d2">Private investing, explained.</h1>
         <p className="H-lede">SEIS, EIS, raising a round and backing a startup, in plain English. We check the tax figures against HMRC’s own guidance.</p>
@@ -27,6 +28,7 @@ export default function GuidesPage() {
           </section>
         ))}
       </main>
+      <End title="Read enough? Come inside." text="Create an account to see how it works for you, or talk it through with the team." signup="/signup" />
       <HomeFooter />
     </div>
   );
