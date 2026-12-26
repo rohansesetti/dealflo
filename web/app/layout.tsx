@@ -8,6 +8,7 @@ import { BookingDialog } from '@/components/BookingDialog';
 import { Track } from '@/components/Track';
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://dealflo.uk'),
   title: 'Dealflo · Where private deals get done',
   description: 'Private investing, checked first. Startups, growth companies, property and sport, each reviewed before it is listed.',
 };
