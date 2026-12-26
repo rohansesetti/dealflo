@@ -11,7 +11,7 @@ import { taxYear } from './format';
 export type Scheme = 'SEIS' | 'EIS';
 export type ClaimYear = 'best' | 'this' | 'last';
 
-export const SCHEME = {
+const SCHEME = {
   SEIS: { rate: 0.5, cap: 200_000 },
   EIS: { rate: 0.3, cap: 1_000_000 },
 } as const;

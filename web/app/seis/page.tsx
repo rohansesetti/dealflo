@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import { HomeFooter, HomeHeader, RiskBar } from '@/components/Home';
-import { PhoneView } from '@/components/HomeShots';
+import { PublicFooter, PublicHeader, RiskBar } from '@/components/PublicFrame';
+import { PhoneView } from '@/components/DealPictures';
 import { TaxCalculator } from '@/components/TaxCalculator';
 import { TaxClock } from '@/components/TaxClock';
 import { End, Faq, Join, Reading } from '@/components/Site';
@@ -22,7 +22,7 @@ export default function SeisPage() {
   return (
     <div className="H">
       <RiskBar />
-      <HomeHeader dark at="/seis" signup="/signup?role=investor" />
+      <PublicHeader dark at="/seis" signup="/signup?role=investor" />
       <main>
         <section className="H-hero" aria-labelledby="seis-h">
           <div className="H-w">
@@ -60,7 +60,7 @@ export default function SeisPage() {
         <Faq items={FAQ} />
         <End title="See which deals qualify." text="Every deal shows its SEIS or EIS status up front. Create an account and tell us what kind of investor you are." signup="/signup?role=investor" role="investor" />
       </main>
-      <HomeFooter />
+      <PublicFooter />
     </div>
   );
 }

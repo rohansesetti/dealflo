@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { requireUser } from '@/lib/auth';
 import { db, type Deal, type PublicUser, type Rec } from '@/lib/db';
 import { usersById } from '@/lib/data';
-import { visibleTo } from '@/lib/domain';
+import { canOpenDeal, visibleTo } from '@/lib/domain';
 import { MODULE, canEdit, canSee, canWrite, type Field, type Module } from '@/lib/modules';
 import { fmtDay, gbp, ago, fmtWhen as when } from '@/lib/format';
 import { iconFor } from '@/components/Icon';
@@ -46,7 +46,7 @@ export default async function Tool({ params, searchParams }: { params: Promise<{
   const q = typeof sp.q === 'string' ? sp.q.slice(0, 60).toLowerCase() : '';
   const [all, dealsAll, users] = await Promise.all([db().list('records', { module: mod.id }), db().list('deals'), usersById()]);
   const deals = dealsAll.filter((d) => visibleTo(d, me) && d.status !== 'draft');
-  const dealName = new Map(dealsAll.map((d) => [d.id, d.company]));
+  const dealById = new Map(dealsAll.map((d) => [d.id, d]));
   const members = [...users.values()].filter((u) => u.id !== me.id && !u.suspended).sort((a, b) => a.name.localeCompare(b.name)).slice(0, 1000);
   const by = me.role === 'irm' && typeof sp.by === 'string' && users.has(sp.by) ? sp.by : '';
   let rows = all.filter((r) => canSee(mod, r, me) && (!by || r.userId === by));
@@ -63,7 +63,7 @@ export default async function Tool({ params, searchParams }: { params: Promise<{
       case 'money': return gbp(Number(v));
       case 'date': return fmtDay(String(v));
       case 'datetime': return when(String(v));
-      case 'deal': return <Link href={`/deals/${String(v)}`}>{dealName.get(String(v)) ?? 'Deal'}</Link>;
+      case 'deal': { const d = dealById.get(String(v)); return d && canOpenDeal(d, me) ? <Link href={`/deals/${d.id}`}>{d.company}</Link> : d?.company ?? 'Deal'; }
       case 'member': return v === me.id ? <b>You</b> : <Link href={`/messages?with=${String(v)}`}>{users.get(String(v))?.name ?? 'Member'}</Link>;
       case 'url': return <a href={String(v)} target="_blank" rel="noopener noreferrer">Open ↗</a>;
       case 'bool': return v ? 'Yes' : 'No';

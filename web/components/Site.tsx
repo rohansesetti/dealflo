@@ -4,7 +4,7 @@ import type { Role } from '@/lib/validation';
 import { guideBySlug } from '@/lib/guides';
 import { PAGES, PLACES, type Page } from '@/lib/guides/places';
 import { BookButton } from './BookButton';
-import { HomeFooter, HomeHeader, RiskBar } from './Home';
+import { PublicFooter, PublicHeader, RiskBar } from './PublicFrame';
 
 /** The two ways into Dealflo, in the same order everywhere: an account first, or a call. */
 export function Join({ signup, role, light, label = 'Create your account' }: { signup: string; role?: Role; light?: boolean; label?: string }) {
@@ -75,7 +75,7 @@ export function AudiencePage(p: AudienceProps) {
   return (
     <div className="H">
       <RiskBar />
-      <HomeHeader at={href} signup={signup} />
+      <PublicHeader at={href} signup={signup} />
       <main>
         <section className="H-aud">
           <div className={`H-w${p.beside ? ' H-aside' : ''}`}>
@@ -105,7 +105,7 @@ export function AudiencePage(p: AudienceProps) {
         <Faq items={p.faq} />
         <End title={p.end.title} text={p.end.text} signup={signup} role={p.role} label={p.signupLabel} />
       </main>
-      <HomeFooter />
+      <PublicFooter />
     </div>
   );
 }

@@ -21,7 +21,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<Re
         <label className="f">Password<input name="password" type="password" autoComplete="current-password" required /><Link href="/forgot" className="note" style={{ fontWeight: 500 }}>Forgot your password?</Link></label>
         <button className="btn g">Log in</button>
       </form>
-      <p className="note">New to Dealflo? <Link href="/signup">Create an account</Link> or <Link href="/#book">book an intro call</Link>.</p>
+      <p className="note">New to Dealflo? <Link href="/signup">Create an account</Link> or <Link href="/how-it-works#book">book an intro call</Link>.</p>
       {demoMode() && DemoPanel(!!(await db().get('emails', DEMO_ACCOUNTS[0]!.email)))}
     </div>
   );

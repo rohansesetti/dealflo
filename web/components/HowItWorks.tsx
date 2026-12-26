@@ -1,10 +1,10 @@
-import { HomeFooter, HomeHeader, RiskBar } from './Home';
-import { MarketPhone, ScoreCard } from './HomeLive';
-import { DealView, RaiseView, SignOffCard } from './HomeShots';
+import { PublicFooter, PublicHeader, RiskBar } from './PublicFrame';
+import { MarketPhone, ScoreCard } from './LivePictures';
+import { DealView, RaiseView, SignOffCard } from './DealPictures';
 import { Partner } from './Partner';
 import { End, Faq } from './Site';
 
-// Public homepage: investors first, then founders, then one band for partners.
+// The full story, at /how-it-works (the homepage itself is Landing.tsx): investors first, then founders, then one band for partners.
 // Order: what it is, why trust it, the product, what checked means, tax relief, founders, partners, questions, join.
 // Every deal, person and figure in the pictures is an illustration and is labelled as one:
 // real deal figures on a public page would be a financial promotion and need sign-off first.
@@ -32,17 +32,17 @@ const TRUST: [string, string][] = [
   ['One clean SPV', 'One vehicle for each deal, and a yearly tax pack'],
 ];
 
-export function Home() {
+export function HowItWorks() {
   return (
     <div className="H">
       <RiskBar />
-      <HomeHeader dark at="/" />
+      <PublicHeader dark at="/how-it-works" />
       <main>
         <section className="H-hero" aria-labelledby="hero-h">
           <div className="H-w">
             <div className="H-hcopy">
-              <h1 className="H-d1" id="hero-h">Where private deals get done.</h1>
-              <p className="H-lede">The platform where founders and investors connect, close their rounds and trade shares on the secondary market, all in one private network.</p>
+              <h1 className="H-d1" id="hero-h">See a deal before you join.</h1>
+              <p className="H-lede">Here’s what our team checks, what you see as an investor, how SEIS and EIS relief is handled, and how founders raise.</p>
               <div className="H-row"><a className="H-btn light" href="/signup">Create your account</a><a className="H-more" href="#invest">View a sample deal</a></div>
               <p className="H-with">In partnership with <Partner onNavy /></p>
             </div>
@@ -99,7 +99,7 @@ export function Home() {
         <Faq items={FAQ} />
         <End title="Take a look inside." text="Create a free account and complete the investor checks to see live deals, our review memos and data rooms. No commitment required." signup="/signup?role=investor" role="investor" />
       </main>
-      <HomeFooter />
+      <PublicFooter />
     </div>
   );
 }

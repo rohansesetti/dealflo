@@ -1,9 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { Instrument_Sans, Instrument_Serif } from 'next/font/google';
-import './landing.css';
 import './globals.css';
-import './home.css';
+import './public.css';
 import { BookingDialog } from '@/components/BookingDialog';
 import { Track } from '@/components/Track';
 
@@ -20,7 +19,7 @@ export const viewport: Viewport = { themeColor: '#FFFFFF' };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-GB">
+    <html lang="en-GB" suppressHydrationWarning>
       <body className={`${ui.variable} ${display.variable}`}>
         {children}
         <BookingDialog />

@@ -46,7 +46,7 @@ export function score(u: PublicUser, a: Activity): Score {
   return { points: parts.reduce((x, p) => x + p[1], 0), parts };
 }
 
-export const TIERS: [string, number][] = [['Bronze', 0], ['Silver', 250], ['Gold', 750], ['Platinum', 2000]];
+const TIERS: [string, number][] = [['Bronze', 0], ['Silver', 250], ['Gold', 750], ['Platinum', 2000]];
 export const tier = (p: number) => [...TIERS].reverse().find(([, min]) => p >= min)![0];
 export const nextTier = (p: number) => TIERS.find(([, min]) => min > p);
 

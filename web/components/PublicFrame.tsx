@@ -1,6 +1,6 @@
 import { BookButton } from './BookButton';
 
-// The header, footer and risk line on every public page. The homepage itself is in HomePage.tsx.
+// The header, footer and risk line on every public page. The homepage is Landing.tsx and has its own footer.
 
 /** The UK's standard risk line for high-risk investments, kept above everything on the homepage. */
 export function RiskBar() {
@@ -8,10 +8,10 @@ export function RiskBar() {
 }
 
 /** The public site's pages, in menu order. */
-const MENU: [string, string][] = [['/for/investors', 'Investors'], ['/for/founders', 'Founders'], ['/for/partners', 'Partners'], ['/seis', 'SEIS and EIS'], ['/learn', 'Learn']];
+const MENU: [string, string][] = [['/how-it-works', 'How it works'], ['/for/investors', 'Investors'], ['/for/founders', 'Founders'], ['/for/partners', 'Partners'], ['/seis', 'SEIS and EIS'], ['/learn', 'Learn']];
 
 /** at marks the page you're on; signup sends the button to the right kind of account. */
-export function HomeHeader({ dark, at, signup = '/signup' }: { dark?: boolean; at?: string; signup?: string }) {
+export function PublicHeader({ dark, at, signup = '/signup' }: { dark?: boolean; at?: string; signup?: string }) {
   const links = MENU.map(([h, l]) => <a key={h} href={h} aria-current={h === at ? 'page' : undefined}>{l}</a>);
   return (
     <header className={`H-top${dark ? ' dark' : ''}`}>
@@ -26,14 +26,14 @@ export function HomeHeader({ dark, at, signup = '/signup' }: { dark?: boolean; a
   );
 }
 
-export function HomeFooter() {
+export function PublicFooter() {
   return (
     <footer className="H-foot">
       <div className="H-w">
         <div className="H-fcols">
           <div><a className="H-brand" href="/"><i aria-hidden="true" />Dealflo</a><p className="H-small" style={{ maxWidth: 260, marginTop: 14 }}>Private investing, checked first. In partnership with SeedLegals.</p></div>
           <nav aria-label="Platform"><h3>Platform</h3>{MENU.map(([h, l]) => <a key={h} href={h}>{l}</a>)}<a href="/for/advisors">Advisers</a></nav>
-          <nav aria-label="Get started"><h3>Get started</h3><a href="/signup">Create account</a><BookButton>Book a call</BookButton><a href="/login">Log in</a><a href="/#faq">Questions</a></nav>
+          <nav aria-label="Get started"><h3>Get started</h3><a href="/signup">Create account</a><BookButton>Book a call</BookButton><a href="/login">Log in</a><a href="/how-it-works#faq">Questions</a></nav>
         </div>
         <div className="H-legal">
           <p><b>Capital at risk.</b> Investing in early-stage companies is high risk. You could lose all the money you invest, and shares are illiquid: you may not be able to sell them when you want to, or at all. Dividends are rare. Your shareholding may be diluted by later rounds.</p>

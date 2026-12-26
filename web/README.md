@@ -1,9 +1,9 @@
 # Dealflo web (Next.js + TypeScript)
 
 The production version of dealflo.uk. It has:
-- the public homepage with the apply-then-book flow
+- the public homepage (log in or create an account), with the full story at `/how-it-works` and the apply-then-book flow
 - member accounts for every role
-- the dashboards and tools, moved across from the prototype (`index.html` at the repo root)
+- the dashboards and tools
 
 ## Run it
 
@@ -50,7 +50,7 @@ Every role gets a dashboard with these:
 
 ### Tax-relief calculator
 
-The public calculator is on the homepage (`#tax`) and at `/tax-relief`, a page to link to from campaign emails. It runs in the browser and sends nothing anywhere. The rules it uses are in `lib/tax.ts`:
+The public calculator is at `/tax-relief`, a page to link to from campaign emails. It runs in the browser and sends nothing anywhere. The rules it uses are in `lib/tax.ts`:
 * SEIS 50% relief, up to £200k a year;
 * EIS 30% relief, up to £1m a year;
 * carry-back to the previous tax year;
@@ -204,4 +204,3 @@ All in `lib/calcs.ts` (pure, tested) with screens in `components/calc/`. Each si
 - **Dealmakers:** Earnings calculator (`/calc/earnings`): introductions, packages and carry, at the rates in the dealmaker's agreement.
 - **Investors:** Returns and tax relief (`/calc/returns`, opens prefilled from a deal page) and Spreading your money (`/calc/portfolio`).
 - **Team only:** SeedLegals partnership model (`/admin/seedlegals`), defaulting to the agreed 10% of package fees and 10% of carry. The only calculator that shows Dealflo's own fee.
-- The homepage keeps only the SEIS/EIS tax calculator.

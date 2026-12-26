@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
-import { HomeFooter, HomeHeader, RiskBar } from '@/components/Home';
+import { PublicFooter, PublicHeader, RiskBar } from '@/components/PublicFrame';
 import { End, GuideLinks } from '@/components/Site';
 import { Checklist, RaiseTool, ReturnsTool, SpreadTool } from '@/components/Tools';
 import { CHECKLISTS, toolById, type ToolId } from '@/lib/tools';
@@ -48,7 +48,7 @@ export default async function ToolPage({ params }: Props) {
   return (
     <div className="H H-tool">
       <RiskBar />
-      <HomeHeader at="/learn" signup={signup} />
+      <PublicHeader at="/learn" signup={signup} />
       <main>
         <div className="H-w L-tool">
           <nav className="H-crumb" aria-label="Breadcrumb"><a href="/learn">Learn</a><span aria-hidden="true">/</span><a href="/learn#tools">Free tools</a></nav>
@@ -61,7 +61,7 @@ export default async function ToolPage({ params }: Props) {
         </div>
         <End title={p.end[0]} text={p.end[1]} signup={signup} role={t.audience} />
       </main>
-      <HomeFooter />
+      <PublicFooter />
     </div>
   );
 }

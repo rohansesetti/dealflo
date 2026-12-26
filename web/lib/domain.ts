@@ -23,6 +23,9 @@ export const isOpen = (d: Deal) => d.status === 'live' || d.status === 'closing'
 /** Who can see a deal. Invite-only deals are hidden from everyone but invited investors, the founder and the team. */
 export const visibleTo = (d: Deal, u: Pick<PublicUser, 'id' | 'role'>) => u.role === 'irm' || d.founderId === u.id || (['live', 'closing', 'closed'].includes(d.status) && (!d.private || (d.invited ?? []).includes(u.id)));
 
+/** Who can open a deal's page. Everyone else sees its name without a link. */
+export const canOpenDeal = (d: Deal, u: Pick<PublicUser, 'id' | 'role'>) => d.founderId === u.id || (['investor', 'irm'].includes(u.role) && visibleTo(d, u));
+
 /** Investor Ready™: eight areas, five points each. A deal that scores this much or more has earned the mark. */
 export const READY_PASS = 28;
 export const readyScore = (d: Pick<Deal, 'readiness'>): number | null => (d.readiness && Object.keys(d.readiness).length ? Object.values(d.readiness).reduce((a, n) => a + (Number(n) || 0), 0) : null);
@@ -61,16 +64,6 @@ export function fitScore(p: PublicUser, d: Deal): { score: number; why: string[]
 export function heat(x: { views: number; docs: number; nda: number; q: number; soft: number; hard: number; last: string }) {
   const idle = x.last ? Math.floor((Date.now() - new Date(x.last).getTime()) / 86_400_000) : 99;
   return Math.max(0, Math.min(100, x.views * 4 + x.docs * 8 + x.nda * 15 + x.q * 12 + (x.soft ? 25 : 0) + (x.hard ? 40 : 0) - Math.max(0, idle - 7)));
-}
-
-export function weekly<T extends { createdAt: string }>(items: T[], n = 8): [string, number][] {
-  const out: [string, number][] = [];
-  for (let i = n - 1; i >= 0; i--) {
-    const end = Date.now() - i * 7 * 86_400_000, start = end - 7 * 86_400_000;
-    const label = 'w/c ' + new Date(start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-    out.push([label, items.filter((x) => { const t = new Date(x.createdAt).getTime(); return t > start && t <= end; }).length]);
-  }
-  return out;
 }
 
 /** Running total at the end of each of the last n weeks (count, or the sum of val). */

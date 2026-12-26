@@ -21,7 +21,7 @@ const LOGIN_COOKIE = 'dealflo_login';
 const pw = (fd: FormData, key = 'password') => (typeof fd.get(key) === 'string' ? String(fd.get(key)) : '');
 
 /** Sends the confirm-your-email link (valid for a week). */
-export async function sendVerification(u: Pick<User, 'id' | 'email' | 'name'>): Promise<void> {
+async function sendVerification(u: Pick<User, 'id' | 'email' | 'name'>): Promise<void> {
   const t = await issue(u.id, 'verify', 7 * 24 * 60);
   await sendEmail({ to: u.email, userId: u.id, kind: 'confirm email', subject: 'Confirm your email for Dealflo', lines: [`Hi ${u.name.split(' ')[0]},`, 'Welcome to Dealflo. Please confirm this is your email address.', 'The link works for 7 days.'], button: { label: 'Confirm my email', url: link(`/api/verify?t=${t}`) } });
 }

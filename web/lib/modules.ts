@@ -3,12 +3,12 @@
 import type { Deal, PublicUser, Rec, Role } from './db/types';
 import { gbp, money, pct, today } from './format';
 
-export type FieldType = 'text' | 'long' | 'money' | 'number' | 'date' | 'datetime' | 'select' | 'url' | 'deal' | 'member' | 'bool';
+type FieldType = 'text' | 'long' | 'money' | 'number' | 'date' | 'datetime' | 'select' | 'url' | 'deal' | 'member' | 'bool';
 export interface Field { k: string; label: string; type: FieldType; options?: readonly string[]; req?: boolean; list?: boolean; roles?: Role[]; help?: string; teamOnly?: boolean }
 /** own: the author and the team. all: everyone who can open the tool. with: the author, any member named in a member field, and the team. */
-export type Vis = 'own' | 'all' | 'with';
-export interface Summary { stats?: [string, string, ('ok' | 'bad' | 'gold' | '')?][]; bars?: { title: string; rows: [string, number][]; money?: boolean }; table?: { title: string; head: string[]; rows: (string | number)[][] }; note?: string }
-export interface Ctx { me: PublicUser; deals: Deal[]; users: Map<string, PublicUser> }
+type Vis = 'own' | 'all' | 'with';
+interface Summary { stats?: [string, string, ('ok' | 'bad' | 'gold' | '')?][]; bars?: { title: string; rows: [string, number][]; money?: boolean }; table?: { title: string; head: string[]; rows: (string | number)[][] }; note?: string }
+interface Ctx { me: PublicUser; deals: Deal[]; users: Map<string, PublicUser> }
 export interface Module {
   id: string; title: string; sub: string; noun: string;
   read: Role[]; write: Role[]; vis: Vis; fields: Field[];
@@ -29,7 +29,7 @@ const byMonth = (rows: Rec[], dk: string, vk: string, pred: (r: Rec) => boolean 
 };
 const monthsAgo = (k: number) => { const d = new Date(today() + 'T12:00:00Z'); d.setUTCMonth(d.getUTCMonth() - k); return d.toISOString().slice(0, 7); };
 
-export const MODULES: Module[] = [
+const MODULES: Module[] = [
   /* ---------- founders ---------- */
   { id: 'treasury', title: 'Company treasury', sub: 'Money in and out of the company, with burn and runway worked out for you.', noun: 'entry', read: ['founder', 'irm'], write: ['founder'], vis: 'own',
     fields: [

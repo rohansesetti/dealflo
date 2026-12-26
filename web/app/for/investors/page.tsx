@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { DealView } from '@/components/HomeShots';
+import { DealView } from '@/components/DealPictures';
 import { AudiencePage } from '@/components/Site';
 
 export const metadata: Metadata = { title: 'Invest in private companies · Dealflo', description: 'UK startups and growth companies, each reviewed before it’s listed. See the numbers, the risks and the documents in one place.', alternates: { canonical: '/for/investors' } };

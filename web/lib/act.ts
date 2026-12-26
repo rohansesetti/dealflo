@@ -7,11 +7,11 @@ import { requireUser } from './auth';
 import { FormError, str } from './form';
 import type { PublicUser, Role } from './db';
 
-export const safeBack = (fd: FormData) => {
+const safeBack = (fd: FormData) => {
   const b = str(fd, 'back', 200);
   return /^\/[A-Za-z0-9/_-]*$/.test(b) && !b.startsWith('//') ? b : '/dashboard';
 };
-export const withMsg = (path: string, key: 'ok' | 'error', msg: string) => `${path}?${key}=${encodeURIComponent(msg)}`;
+const withMsg = (path: string, key: 'ok' | 'error', msg: string) => `${path}?${key}=${encodeURIComponent(msg)}`;
 
 export function act(roles: readonly Role[] | null, handler: (fd: FormData, u: PublicUser) => Promise<string | void>, check?: (u: PublicUser) => boolean) {
   return async (fd: FormData): Promise<void> => {

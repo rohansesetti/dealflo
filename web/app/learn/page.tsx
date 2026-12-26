@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { HomeFooter, HomeHeader, RiskBar } from '@/components/Home';
+import { PublicFooter, PublicHeader, RiskBar } from '@/components/PublicFrame';
 import { LearnList } from '@/components/LearnList';
 import { End, GuideLinks } from '@/components/Site';
 import { GUIDES, TOPICS } from '@/lib/guides';
@@ -15,7 +15,7 @@ export default function LearnPage() {
   return (
     <div className="H">
       <RiskBar />
-      <HomeHeader at="/learn" />
+      <PublicHeader at="/learn" />
       <main className="H-w L-hub">
         <h1 className="H-d2">Private investing, explained.</h1>
         <p className="H-lede">Free calculators, checklists and guides. No account needed.</p>
@@ -29,7 +29,7 @@ export default function LearnPage() {
         <LearnList groups={TOPICS.map((t) => ({ ...t, guides: GUIDES.filter((g) => g.topic === t.id).map(({ slug, title, answer }) => ({ slug, title, answer })) }))} />
       </main>
       <End title="Read enough? Come inside." text="Create an account to see how it works for you, or talk it through with the team." signup="/signup" />
-      <HomeFooter />
+      <PublicFooter />
     </div>
   );
 }

@@ -223,10 +223,8 @@ details>summary{cursor:pointer}
 .deal dl{display:grid;grid-template-columns:repeat(3,1fr);margin:0;padding-top:12px;border-top:1px solid var(--line)}
 .deal dt{font-size:12.5px;color:var(--muted)}.deal dd{margin:0;font:600 15px var(--sans)}
 .deal .dx{position:relative;z-index:2;display:flex;gap:8px;align-items:center}
-.dcard{display:flex;flex-direction:column;gap:14px}.dcard h3{margin:0;font:620 19px/1.2 var(--sans);font-stretch:var(--narrow)}
 .logo{width:44px;height:44px;border-radius:10px;background:var(--navy);color:#fff;display:grid;place-items:center;font:620 15px/1 var(--sans);font-stretch:var(--narrow);flex-shrink:0}
 .logo.lg{width:64px;height:64px;border-radius:14px;font-size:22px}
-.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.trio span{display:flex;flex-direction:column;font-size:12.5px;color:var(--muted)}.trio b{font:620 18px/1.3 var(--sans);color:var(--ink)}
 .prose p{margin:0 0 10px;line-height:1.65;max-width:68ch}.prose ul{margin:0;padding-left:20px;line-height:1.65}
 
 /* Deal page */

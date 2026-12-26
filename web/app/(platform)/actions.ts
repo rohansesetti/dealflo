@@ -323,21 +323,6 @@ export const setCommission = act(['irm'], async (fd, u) => {
   await db().patch('users', u.id, { commStatus: { ...(me.commStatus ?? {}), [c.id]: oneOf(fd, 'status', ['Due', 'Invoiced', 'Paid'] as const) } });
 });
 
-/* ---------------- support ---------------- */
-export const createTicket = act(null, async (fd, u) => {
-  await db().put('tickets', { id: newId(), userId: u.id, subject: str(fd, 'subject', 160, true), topic: oneOf(fd, 'topic', ['A deal', 'My account', 'Investing and tax relief', 'Payments and fees', 'Something is broken', 'Other'] as const, 'Other'), body: str(fd, 'body', 4000, true), status: 'Open', notes: [], createdAt: nowIso() });
-  return 'Sent. The team replies here.';
-});
-export const ticketAction = act(['irm'], async (fd, u) => {
-  const t = must(await db().get('tickets', id(fd)));
-  const what = oneOf(fd, 'do', ['reply', 'note', 'assign', 'close', 'reopen'] as const);
-  if (what === 'reply') await db().patch('tickets', t.id, { reply: str(fd, 'text', 4000, true), repliedBy: u.id });
-  if (what === 'note') await db().patch('tickets', t.id, { notes: [...t.notes, { by: u.id, text: str(fd, 'text', 1000, true), at: nowIso() }] });
-  if (what === 'assign') await db().patch('tickets', t.id, { assignee: u.id });
-  if (what === 'close') await db().patch('tickets', t.id, { status: 'Closed' });
-  if (what === 'reopen') await db().patch('tickets', t.id, { status: 'Open' });
-});
-
 /* ---------------- dealmakers ---------------- */
 export const createIntro = act(['dealmaker'], async (fd, u) => {
   const email = str(fd, 'email', 254);
