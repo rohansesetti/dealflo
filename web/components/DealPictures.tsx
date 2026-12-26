@@ -3,14 +3,14 @@
 import type { ReactNode } from 'react';
 import { KeyNumbers, RevenueColumns } from './Infographics';
 
-export const SAMPLE = {
+const SAMPLE = {
   company: 'Tidewell Energy', tagline: 'Heat batteries that let small factories run on off-peak power',
   brief: 'Tidewell stores cheap overnight electricity as heat and releases it through the working day. The company says its eight paid pilots cut energy bills by about a third.',
   metrics: [{ label: 'Contracted revenue', value: '£410k' }, { label: 'Paid pilots', value: '8' }, { label: 'Cut in energy bills', value: '31%' }, { label: 'Gross margin', value: '42%' }],
   revenue: [{ period: '2024', amount: 38000 }, { period: '2025', amount: 162000 }, { period: '2026', amount: 410000 }, { period: '2027F', amount: 1300000 }],
 };
 
-export function Browser({ url, children, className = '' }: { url: string; children: ReactNode; className?: string }) {
+function Browser({ url, children, className = '' }: { url: string; children: ReactNode; className?: string }) {
   return (
     <div className={`H-win ${className}`}>
       <div className="H-winbar" aria-hidden="true"><i /><i /><i /><span>{url}</span></div>
@@ -19,7 +19,7 @@ export function Browser({ url, children, className = '' }: { url: string; childr
   );
 }
 
-export function DealHead({ chip, assured }: { chip: string; assured?: boolean }) {
+function DealHead({ chip, assured }: { chip: string; assured?: boolean }) {
   return (
     <div className="H-ah">
       <span className="H-logo">TE</span>
@@ -28,7 +28,7 @@ export function DealHead({ chip, assured }: { chip: string; assured?: boolean })
     </div>
   );
 }
-export const Round = ({ big }: { big?: boolean }) => (
+const Round = ({ big }: { big?: boolean }) => (
   <div className={`H-round${big ? ' big' : ''}`}>
     <div className="H-rtop"><b>£390,000</b><span>of £600,000</span></div>
     <div className="H-meter"><i style={{ width: '58%' }} /><i className="s" style={{ width: '7%' }} /><b style={{ left: '50%' }} /></div>

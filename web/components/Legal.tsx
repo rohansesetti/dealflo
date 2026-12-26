@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { HomeFooter, HomeHeader } from './Home';
+import { PublicFooter, PublicHeader } from './PublicFrame';
 
 // Company details for the legal pages come from server settings, so they're set once.
 // Anything not set shows as a highlighted [gap] so it can't go live unnoticed.
@@ -18,14 +18,14 @@ export function LegalPage({ title, updated, children }: { title: string; updated
   const c = company();
   return (
     <div className="H">
-      <HomeHeader />
+      <PublicHeader />
       <main className="H-w" style={{ padding: '64px max(4vw,20px) 96px', maxWidth: 820 }}>
         <h1 className="H-d3">{title}</h1>
         <p className="H-small" style={{ margin: '14px 0 24px' }}>Last updated {updated}</p>
         {(!c.complete || process.env.LEGAL_REVIEWED !== 'yes') && <p className="H-draft" role="note">Draft for legal review. Highlighted gaps are filled from the site settings. Set LEGAL_REVIEWED=yes once your lawyer has approved this page.</p>}
         <div className="prose" style={{ lineHeight: 1.65 }}>{children}</div>
       </main>
-      <HomeFooter />
+      <PublicFooter />
     </div>
   );
 }

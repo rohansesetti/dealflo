@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { EarnView } from '@/components/HomeShots';
+import { EarnView } from '@/components/DealPictures';
 import { AudiencePage } from '@/components/Site';
 
 export const metadata: Metadata = { title: 'Partner with Dealflo', description: 'For dealmakers, accountants, financial planners, R&D firms and lawyers. Introduce founders and investors, and follow each one in your own workspace.', alternates: { canonical: '/for/partners' } };

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Fragment } from 'react';
 import { notFound } from 'next/navigation';
-import { HomeFooter, HomeHeader, RiskBar } from '@/components/Home';
+import { PublicFooter, PublicHeader, RiskBar } from '@/components/PublicFrame';
 import { Join } from '@/components/Site';
 import { offerFor } from '@/lib/tools';
 import { homeOf } from '@/lib/guides/places';
@@ -64,7 +64,7 @@ export default async function GuidePage({ params }: Props) {
     <div className="H">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structured(g) }} />
       <RiskBar />
-      <HomeHeader at={home.href} signup={home.signup} />
+      <PublicHeader at={home.href} signup={home.signup} />
       <main className="H-w H-guide">
         <article>
           <nav className="H-crumb" aria-label="Breadcrumb"><a href="/learn">Learn</a><span aria-hidden="true">/</span><a href={home.href}>{home.name}</a></nav>
@@ -83,7 +83,7 @@ export default async function GuidePage({ params }: Props) {
         </article>
         <nav className="H-grel" aria-labelledby="rel-h"><h2 id="rel-h">Read next</h2><ul>{g.related.map((s) => { const r = guideBySlug(s); return r && <li key={s}><a href={`/guides/${s}`}>{r.title}</a></li>; })}</ul></nav>
       </main>
-      <HomeFooter />
+      <PublicFooter />
     </div>
   );
 }

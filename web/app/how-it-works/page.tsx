@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Home } from '@/components/HomePage';
+import { HowItWorks } from '@/components/HowItWorks';
 
 export const metadata: Metadata = {
   title: 'How Dealflo works',
@@ -7,6 +7,6 @@ export const metadata: Metadata = {
   alternates: { canonical: '/how-it-works' },
 };
 
-export default function HowItWorks() {
-  return <Home />;
+export default function Page() {
+  return <HowItWorks />;
 }

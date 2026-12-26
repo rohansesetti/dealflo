@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { HomeFooter, HomeHeader } from '@/components/Home';
+import { PublicFooter, PublicHeader } from '@/components/PublicFrame';
 
 export const metadata: Metadata = { title: 'Risk summary · Dealflo', description: 'The key risks of investing in early-stage companies.' };
 
@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: 'Risk summary · Dealflo', descriptio
 export default function Risk() {
   return (
     <div className="H">
-      <HomeHeader />
+      <PublicHeader />
       <main className="H-w" style={{ padding: '64px max(4vw,20px) 96px', maxWidth: 820 }}>
         <h1 className="H-d3">Risk summary</h1>
         <p className="H-lede" style={{ margin: '18px 0 30px' }}>Estimated reading time: 2 minutes. Due to the potential for losses, the Financial Conduct Authority (FCA) considers this investment to be high risk.</p>
@@ -31,7 +31,7 @@ export default function Risk() {
           <p>If you are interested in learning more about how to protect yourself, visit the <a href="https://www.fca.org.uk/investsmart" rel="noopener noreferrer">FCA’s website</a>.</p>
         </div>
       </main>
-      <HomeFooter />
+      <PublicFooter />
     </div>
   );
 }

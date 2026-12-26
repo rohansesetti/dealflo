@@ -1,5 +1,5 @@
 import 'server-only';
-import { db, type PublicUser, type User } from './db';
+import { db, type PublicUser } from './db';
 import { store } from './store';
 import type { Snap } from './domain';
 import { today } from './format';

@@ -9,7 +9,7 @@ import { sendDeal, sendDealToAll, takeOnInvestor } from '../actions';
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 export default async function Matching({ searchParams }: { searchParams: SP }) {
-  const me = await requireUser(['irm']);
+  await requireUser(['irm']);
   const sp = await searchParams;
   const min = [20, 40, 60, 80].includes(Number(sp.min)) ? Number(sp.min) : 40;
   const [deals, ndas, commits, touch, users] = await Promise.all([db().list('deals'), db().list('ndas'), db().list('commits'), db().list('touch'), usersById()]);

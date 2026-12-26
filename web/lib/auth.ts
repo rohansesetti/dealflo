@@ -8,7 +8,7 @@ import { db, nowIso, type PublicUser, type Role, type User } from './db';
 
 const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, len: number, opts: { N: number; r: number; p: number; maxmem: number }) => Promise<Buffer>;
 const SCRYPT = { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
-export const SESSION_COOKIE = 'dealflo_session';
+const SESSION_COOKIE = 'dealflo_session';
 const SESSION_DAYS = 30;
 
 /** scrypt with a random salt; stored as scrypt$<salt>$<hash>. */
@@ -67,7 +67,7 @@ export const currentUser = cache(async (): Promise<PublicUser | null> => {
 });
 
 /** Team accounts must use two-step login, unless TEAM_TWO_STEP=off (only for local testing). */
-export const teamTwoStepRequired = () => process.env.TEAM_TWO_STEP !== 'off';
+const teamTwoStepRequired = () => process.env.TEAM_TWO_STEP !== 'off';
 /** A team account that hasn't set up two-step login yet can only reach the setup page. */
 export const needsTwoStep = (u: PublicUser) => u.role === 'irm' && teamTwoStepRequired() && !u.totp?.enabledAt;
 

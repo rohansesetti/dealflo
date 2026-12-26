@@ -13,7 +13,7 @@ import type { PublicUser } from './db/types';
  */
 
 export const COOLING_MS = 24 * 60 * 60 * 1000;
-export const RETEST_MS = 24 * 60 * 60 * 1000;
+const RETEST_MS = 24 * 60 * 60 * 1000;
 export const QUIZ_SIZE = 6;
 export const QUIZ_PASS = 5;
 
@@ -60,7 +60,7 @@ export function nextAttemptAt(u: Pick<PublicUser, 'quiz'>, now = Date.now()) {
   return t > now ? new Date(t).toISOString() : null;
 }
 
-export type StepKey = 'status' | 'identity' | 'quiz' | 'cooling';
+type StepKey = 'status' | 'identity' | 'quiz' | 'cooling';
 /** Where an investor is in onboarding. */
 /** An investor statement lasts a year. After that they confirm it again before seeing deals. */
 export const STATUS_MS = 365 * 24 * 60 * 60 * 1000;

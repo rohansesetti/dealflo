@@ -1,6 +1,6 @@
-import { HomeFooter, HomeHeader, RiskBar } from './Home';
-import { MarketPhone, ScoreCard } from './HomeLive';
-import { DealView, RaiseView, SignOffCard } from './HomeShots';
+import { PublicFooter, PublicHeader, RiskBar } from './PublicFrame';
+import { MarketPhone, ScoreCard } from './LivePictures';
+import { DealView, RaiseView, SignOffCard } from './DealPictures';
 import { Partner } from './Partner';
 import { End, Faq } from './Site';
 
@@ -32,11 +32,11 @@ const TRUST: [string, string][] = [
   ['One clean SPV', 'One vehicle for each deal, and a yearly tax pack'],
 ];
 
-export function Home() {
+export function HowItWorks() {
   return (
     <div className="H">
       <RiskBar />
-      <HomeHeader dark at="/how-it-works" />
+      <PublicHeader dark at="/how-it-works" />
       <main>
         <section className="H-hero" aria-labelledby="hero-h">
           <div className="H-w">
@@ -99,7 +99,7 @@ export function Home() {
         <Faq items={FAQ} />
         <End title="Take a look inside." text="Create a free account and complete the investor checks to see live deals, our review memos and data rooms. No commitment required." signup="/signup?role=investor" role="investor" />
       </main>
-      <HomeFooter />
+      <PublicFooter />
     </div>
   );
 }

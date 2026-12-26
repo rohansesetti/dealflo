@@ -8,9 +8,8 @@ import { siteUrl } from './integrations/secret';
 export interface Mail { to: string; userId?: string; kind: string; subject: string; lines: string[]; button?: { label: string; url: string }; footer?: string }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-export const emailConfigured = () => !!process.env.RESEND_API_KEY;
 
-export function render(m: Mail): { html: string; text: string } {
+function render(m: Mail): { html: string; text: string } {
   const foot = m.footer ?? 'You’re getting this because you have a Dealflo account.';
   const text = [...m.lines, ...(m.button ? ['', `${m.button.label}: ${m.button.url}`] : []), '', '—', 'Dealflo', foot].join('\n');
   const html = `<!doctype html><html><body style="margin:0;background:#F4F6F9;font-family:Helvetica,Arial,sans-serif;color:#0A1628">

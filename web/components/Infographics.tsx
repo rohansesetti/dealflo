@@ -8,7 +8,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const per = (p: string, short = false) => { const m = p.match(/^(\d{4})-(\d{2})$/); return m ? (short ? MONTHS[+m[2]! - 1]! : `${MONTHS[+m[2]! - 1]} ${m[1]}`) : p; };
 const gbp = (n: number) => '£' + Math.round(n).toLocaleString('en-GB');
 const SHADES = ['#0A1628', '#2E4A70', '#5D7BA3', '#93AACB', '#C2D0E3', '#E3E9F2', '#7C8BA1', '#B4BECC'];
-export const short = (n: number) => (n >= 1e9 ? `£${+(n / 1e9).toFixed(1)}bn` : n >= 1e6 ? `£${+(n / 1e6).toFixed(1)}m` : n >= 1e3 ? `£${Math.round(n / 1e3)}k` : `£${Math.round(n)}`);
+const short = (n: number) => (n >= 1e9 ? `£${+(n / 1e9).toFixed(1)}bn` : n >= 1e6 ? `£${+(n / 1e6).toFixed(1)}m` : n >= 1e3 ? `£${Math.round(n / 1e3)}k` : `£${Math.round(n)}`);
 /** A period is a forecast if it says so, or is a year after this one. */
 export const isForecast = (p: string) => /(f|e|forecast|plan|target)\b/i.test(p) || (/^\d{4}$/.test(p) && +p > new Date().getFullYear());
 

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { RaiseView } from '@/components/HomeShots';
+import { RaiseView } from '@/components/DealPictures';
 import { AudiencePage } from '@/components/Site';
 
 export const metadata: Metadata = { title: 'Raise investment for your company · Dealflo', description: 'Send your deck and get a page investors can read, a score that shows what to fix, and one line on your cap table.', alternates: { canonical: '/for/founders' } };

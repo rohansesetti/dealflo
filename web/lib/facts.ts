@@ -5,7 +5,7 @@ export const REVENUE_KINDS = ['Revenue', 'Annual recurring revenue', 'Monthly re
 const clean = (s: string, max: number) => s.replace(/[\u0000-\u001F\u007F<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 const rows = (text: string, max: number) => text.split('\n').map((l) => l.split('|').map((c) => c.trim())).filter((r) => r.some(Boolean)).slice(0, max);
 /** "£1.2m", "450k", "2,500" -> pounds. Returns NaN when it isn't a number. */
-export function amount(v: string): number {
+function amount(v: string): number {
   const m = v.replace(/[£$€,\s]/g, '').match(/^(-?\d+(?:\.\d+)?)([kmb]n?)?$/i);
   if (!m) return NaN;
   const mult = { k: 1e3, m: 1e6, b: 1e9, bn: 1e9 }[(m[2] ?? '').toLowerCase()] ?? 1;

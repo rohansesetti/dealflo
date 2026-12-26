@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireUser } from '@/lib/auth';
 import { db, nowIso, DOC_FOLDERS } from '@/lib/db';
-import { dealStats, equityPct, isOpen, readyScore, READY_PASS, reliefRate, visibleTo } from '@/lib/domain';
+import { dealStats, equityPct, isOpen, readyScore, READY_PASS, reliefRate, canOpenDeal } from '@/lib/domain';
 import { embedUrl } from '@/lib/modules';
 import { ago, daysTo, fmtDay, gbp, initials, money, pct } from '@/lib/format';
 import { MeterKey, RoundMeter } from '@/components/RoundMeter';
@@ -19,8 +19,7 @@ export default async function DealPage({ params, searchParams }: P) {
   const me = await requireUser();
   const { id } = await params, sp = await searchParams;
   const d = /^[A-Za-z0-9_-]{1,120}$/.test(id) ? await db().get('deals', id) : null;
-  if (!d || !visibleTo(d, me) || !['investor', 'irm', 'founder'].includes(me.role)) notFound();
-  if (me.role === 'founder' && d.founderId !== me.id) notFound();
+  if (!d || !canOpenDeal(d, me)) notFound();
   if (me.role === 'investor' && !onboarded(me)) return (<><PageHeader title={d.company} /><div className="card col"><b>Finish getting set up to see deals.</b><p className="note" style={{ margin: 0 }}>UK rules ask us to confirm your investor status, check your identity, make sure you understand the risks and give you 24 hours to think before we show you investments.</p><Link className="btn g" href="/onboarding" style={{ alignSelf: 'flex-start' }}>Get set up</Link></div></>);
   const here = `/deals/${d.id}`;
   const owner = me.role === 'irm' || d.founderId === me.id;

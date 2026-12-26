@@ -4,11 +4,11 @@
 // Relief reduces the tax bill to nil but no further, and can be carried back one tax year.
 
 export type Scheme = 'SEIS' | 'EIS';
-export type YearChoice = 'auto' | 'this' | 'last';
+type YearChoice = 'auto' | 'this' | 'last';
 export interface PlanRow { id: string; company: string; scheme: Scheme; amount: number; year: YearChoice; kic?: boolean }
 export interface PlanInput { client: string; taxThis: number; taxLast: number; rows: PlanRow[]; gain: number; gainYear: 'this' | 'last'; cgtRate: number; marginal: number }
-export interface RowResult extends PlanRow { amtThis: number; amtLast: number; overCap: number; reliefThis: number; reliefLast: number; relief: number; net: number; lossRelief: number; worst: number }
-export interface YearResult { label: string; liability: number; invested: number; claimable: number; relief: number; unused: number }
+interface RowResult extends PlanRow { amtThis: number; amtLast: number; overCap: number; reliefThis: number; reliefLast: number; relief: number; net: number; lossRelief: number; worst: number }
+interface YearResult { label: string; liability: number; invested: number; claimable: number; relief: number; unused: number }
 export interface PlanResult {
   thisYear: string; lastYear: string;
   rows: RowResult[]; years: { this: YearResult; last: YearResult };
@@ -19,7 +19,7 @@ export interface PlanResult {
 }
 
 export const RATE: Record<Scheme, number> = { SEIS: 0.5, EIS: 0.3 };
-export const SEIS_CAP = 200_000, EIS_CAP = 1_000_000, EIS_KIC_EXTRA = 1_000_000;
+const SEIS_CAP = 200_000, EIS_CAP = 1_000_000, EIS_KIC_EXTRA = 1_000_000;
 export const MARGINAL_RATES = [0.2, 0.21, 0.4, 0.42, 0.45, 0.48] as const;
 export const CGT_RATES = [0.18, 0.24] as const;
 const pos = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) && n > 0 ? Math.min(n, 1e9) : 0);

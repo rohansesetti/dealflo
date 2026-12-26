@@ -11,7 +11,7 @@ export function RiskBar() {
 const MENU: [string, string][] = [['/how-it-works', 'How it works'], ['/for/investors', 'Investors'], ['/for/founders', 'Founders'], ['/for/partners', 'Partners'], ['/seis', 'SEIS and EIS'], ['/learn', 'Learn']];
 
 /** at marks the page you're on; signup sends the button to the right kind of account. */
-export function HomeHeader({ dark, at, signup = '/signup' }: { dark?: boolean; at?: string; signup?: string }) {
+export function PublicHeader({ dark, at, signup = '/signup' }: { dark?: boolean; at?: string; signup?: string }) {
   const links = MENU.map(([h, l]) => <a key={h} href={h} aria-current={h === at ? 'page' : undefined}>{l}</a>);
   return (
     <header className={`H-top${dark ? ' dark' : ''}`}>
@@ -26,7 +26,7 @@ export function HomeHeader({ dark, at, signup = '/signup' }: { dark?: boolean; a
   );
 }
 
-export function HomeFooter() {
+export function PublicFooter() {
   return (
     <footer className="H-foot">
       <div className="H-w">

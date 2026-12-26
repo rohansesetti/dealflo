@@ -4,7 +4,7 @@ import { heldFrom } from './closing';
 
 /** Tax years run 6 April to 5 April. "2025/26" = 6 Apr 2025 to 5 Apr 2026. */
 export const taxYearOf = (iso: string) => { const y = Number(iso.slice(0, 4)), md = iso.slice(5, 10); const start = md >= '04-06' ? y : y - 1; return `${start}/${String((start + 1) % 100).padStart(2, '0')}`; };
-export const taxYearRange = (ty: string) => { const s = Number(ty.slice(0, 4)); return { from: `${s}-04-06`, to: `${s + 1}-04-05` }; };
+const taxYearRange = (ty: string) => { const s = Number(ty.slice(0, 4)); return { from: `${s}-04-06`, to: `${s + 1}-04-05` }; };
 
 export type PackRow = { company: string; scheme: string; date: string; amount: number; rate: number; relief: number; funds: boolean; cert: boolean; claimed: boolean };
 /** One investor's SEIS/EIS position for a tax year: committed money only, by share issue date, with relief worked out at the headline rate. */

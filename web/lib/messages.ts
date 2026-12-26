@@ -23,7 +23,7 @@ function key(): Buffer {
   if (process.env.NODE_ENV !== 'production' || demoMode()) return createHash('sha256').update('dealflo-local-messages-only').digest();
   throw new Error('Set MESSAGE_KEY (32+ random characters) before members can send messages.');
 }
-export function sealText(plain: string): string {
+function sealText(plain: string): string {
   const iv = randomBytes(12), c = createCipheriv('aes-256-gcm', key(), iv);
   const body = Buffer.concat([c.update(plain, 'utf8'), c.final()]);
   return PREFIX + [iv, c.getAuthTag(), body].map((b) => b.toString('base64url')).join('.');
@@ -40,7 +40,7 @@ export function openText(stored: string): string {
   }
 }
 
-export const pairOf = (a: string, b: string) => (a < b ? `${a}~${b}` : `${b}~${a}`);
+const pairOf = (a: string, b: string) => (a < b ? `${a}~${b}` : `${b}~${a}`);
 const preview = (t: string) => t.replace(/\s+/g, ' ').trim().slice(0, 140);
 
 /** Store a message and update the conversation's row. Use for every message the site sends. */
@@ -66,7 +66,7 @@ export async function postMessage(from: string, to: string, text: string, opts: 
 }
 
 export type Shown = { id: string; mine: boolean; text: string; at: string; read: boolean };
-export const PAGE = 50;
+const PAGE = 50;
 
 /** One conversation, newest PAGE messages (or those before `before`). Marks the viewer's side as read. */
 export async function loadConversation(meId: string, otherId: string, before?: string): Promise<{ items: Shown[]; more: boolean }> {

@@ -39,8 +39,8 @@ export function earnings(i: EarnIn) {
 /* ---------- investors: one investment, with relief, an exit and a total loss ---------- */
 export type Scheme = 'SEIS' | 'EIS' | 'None';
 export interface ReturnsIn { scheme: Scheme; amount: number; taxAvailable: number; allowanceUsed: number; multiple: number; years: number; carryPct: number; lossRate: number; savingsPct: number }
-export const SCHEME_RATE: Record<Scheme, number> = { SEIS: 0.5, EIS: 0.3, None: 0 };
-export const SCHEME_CAP: Record<Scheme, number> = { SEIS: 200_000, EIS: 1_000_000, None: 0 };
+const SCHEME_RATE: Record<Scheme, number> = { SEIS: 0.5, EIS: 0.3, None: 0 };
+const SCHEME_CAP: Record<Scheme, number> = { SEIS: 200_000, EIS: 1_000_000, None: 0 };
 export function returns(i: ReturnsIn) {
   const amount = clamp(i.amount), rate = SCHEME_RATE[i.scheme];
   const qualifying = Math.min(amount, Math.max(0, SCHEME_CAP[i.scheme] - clamp(i.allowanceUsed)));

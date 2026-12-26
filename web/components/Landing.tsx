@@ -1,5 +1,5 @@
 import { login } from '@/app/(auth)/actions';
-import { RiskBar } from './Home';
+import { RiskBar } from './PublicFrame';
 import { Partner } from './Partner';
 
 // The homepage: what Dealflo is in one line, and the way in. One screen, nothing to scroll through.

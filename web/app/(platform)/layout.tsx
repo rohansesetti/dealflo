@@ -7,6 +7,7 @@ import { db } from '@/lib/db';
 import { navFor } from '@/lib/nav';
 import { ROLE_LABEL } from '@/lib/db/types';
 import { visibleTo } from '@/lib/domain';
+import { Splash } from '@/components/Splash';
 import { NavLinks } from '@/components/NavLinks';
 import { Icon, iconFor } from '@/components/Icon';
 import { CommandPalette, type PaletteItem } from '@/components/CommandPalette';
@@ -39,6 +40,7 @@ export default async function PlatformLayout({ children }: { children: ReactNode
 
   return (
     <div className={`pf ${ui.variable}`}>
+      <Splash />
       <aside className="side">
         <Link className="brand" href="/dashboard"><i aria-hidden="true" />Dealflo<small>{BADGE[me.role] ?? ROLE_LABEL[me.role]}</small></Link>
         <input type="checkbox" id="navt" className="navt" aria-label="Show menu" />

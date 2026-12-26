@@ -4,7 +4,7 @@ import { db, SECTORS, STAGES, type Deal, type DealRequest, type PublicUser } fro
 import { usersById } from '@/lib/data';
 import { describe, matchesFor, requestFit } from '@/lib/requests';
 import { ago, fmtDay, money } from '@/lib/format';
-import { Back, Bars, Card, Chip, Empty, Flash, Hidden, PageHeader, Stats, Table } from '@/components/ui';
+import { Back, Bars, Card, Chip, Flash, Hidden, PageHeader, Stats, Table } from '@/components/ui';
 import { deleteRequest, handleRequest, readAlerts, saveRequest, toggleRequest } from '../actions';
 import { onboarded } from '@/lib/onboarding';
 

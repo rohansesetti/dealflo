@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireUser } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { visibleTo } from '@/lib/domain';
+import { canOpenDeal, visibleTo } from '@/lib/domain';
 import { usersById } from '@/lib/data';
 import { Back, Card, Chip, Flash, Hidden, PageHeader, Stats, Table } from '@/components/ui';
 import { addGuest, checkIn, deleteEvent, followUpEvent, rsvp, saveEvent } from '../../actions';
@@ -29,7 +29,7 @@ export default async function EventPage({ params, searchParams }: P) {
       </PageHeader>
       <Flash sp={sp} />
       {e.about && <Card><p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{e.about}</p></Card>}
-      {presenting.length > 0 && <Card title="Founders presenting"><div className="row">{presenting.map((d) => <Link key={d!.id} className="btn sm o" href={`/deals/${d!.id}`}>{d!.company} · {d!.sector}</Link>)}</div></Card>}
+      {presenting.length > 0 && <Card title="Founders presenting"><div className="row">{presenting.map((d) => canOpenDeal(d!, me) ? <Link key={d!.id} className="btn sm o" href={`/deals/${d!.id}`}>{d!.company} · {d!.sector}</Link> : <Chip key={d!.id}>{d!.company} · {d!.sector}</Chip>)}</div></Card>}
       {team && <>
         <Stats items={[['Members going', String(going.length)], ['Guests', String(e.guests.length)], ['Waitlist', String(rsvps.length - going.length)], ['Checked in', String(rsvps.filter((r) => r.checkedIn).length + e.guests.filter((g) => g.checkedIn).length), 'ok']]} />
         <Card title="Guest list and check-in" aside={started && !e.followedUp ? <form action={followUpEvent}><Back to={here} /><Hidden name="id" value={e.id} /><button className="btn sm g">Set follow-ups for everyone who came</button></form> : e.followedUp ? <Chip tone="ok">Follow-ups set</Chip> : undefined}>

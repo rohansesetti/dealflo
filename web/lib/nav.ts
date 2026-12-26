@@ -1,7 +1,7 @@
 import type { PartnerType, PublicUser, Role } from './db/types';
 import { onboarded } from './onboarding';
 
-export type NavItem = [href: string, label: string];
+type NavItem = [href: string, label: string];
 export type NavGroup = { label?: string; items: NavItem[] };
 
 const DASH: NavGroup = { items: [['/dashboard', 'Dashboard']] };
@@ -9,7 +9,7 @@ const account = (extra: NavItem[] = []): NavGroup => ({ label: 'Account', items:
 const community = (extra: NavItem[] = []): NavGroup => ({ label: 'Community', items: [['/feed', 'Feed'], ['/events', 'Events'], ['/network', 'Members'], ['/t/videos', 'Videos'], ...extra] });
 const earn: NavItem[] = [['/rewards', 'Rewards'], ['/invite', 'Invite and earn']];
 
-export const NAV: Record<Role, NavGroup[]> = {
+const NAV: Record<Role, NavGroup[]> = {
   founder: [DASH,
     { label: 'Raise', items: [['/my-deals', 'My deals'], ['/calc/raise', 'Raise calculator'], ['/ready', 'Investor Ready™'], ['/t/opps', 'Opportunities'], ['/t/services', 'Find advisors'], ['/t/negotiations', 'Negotiations'], ['/t/invoices', 'Invoices']] },
     { label: 'Company', items: [['/t/treasury', 'Treasury'], ['/t/financials', 'Financials'], ['/t/captable', 'Cap table'], ['/rnd', 'R&D and grants'], ['/connections', 'Accounting software']] },
@@ -40,7 +40,7 @@ export const NAV: Record<Role, NavGroup[]> = {
 };
 
 /** Each kind of partner firm gets the tools that fit its work. */
-export const PARTNER_TOOLS: Record<PartnerType, NavItem[]> = {
+const PARTNER_TOOLS: Record<PartnerType, NavItem[]> = {
   Accountant: [['/partner/clients', 'Clients'], ['/partner/calculator', 'Relief planner'], ['/partner/gains', 'Gains finder'], ['/partner/kit', 'Tax-year campaign']],
   'R&D and grants': [['/partner/rnd', 'R&D cases'], ['/partner/clients', 'Founders you referred'], ['/partner/kit', 'Campaign kit']],
   'Financial planner': [['/partner/clients', 'Clients'], ['/partner/calculator', 'Relief planner'], ['/partner/gains', 'Gains finder'], ['/partner/kit', 'Tax-year campaign']],
@@ -51,7 +51,7 @@ export const PARTNER_TOOLS: Record<PartnerType, NavItem[]> = {
 /** Each firm type only gets its own tools: an accountant never sees R&D cases, an R&D firm never sees the relief planner. */
 export const partnerMay = (u: { role: string; partnerType?: string }, path: string) => u.role === 'partner' && PARTNER_TOOLS[(u.partnerType as PartnerType) ?? 'Other']?.some(([h]) => h === path) === true;
 
-export const ADMIN: NavGroup = { label: 'Admin', items: [['/admin', 'Overview'], ['/admin/members', 'People and access'], ['/admin/growth', 'Growth'], ['/admin/health', 'Site health'], ['/admin/log', 'Activity log'], ['/admin/seedlegals', 'SeedLegals model']] };
+const ADMIN: NavGroup = { label: 'Admin', items: [['/admin', 'Overview'], ['/admin/members', 'People and access'], ['/admin/growth', 'Growth'], ['/admin/health', 'Site health'], ['/admin/log', 'Activity log'], ['/admin/seedlegals', 'SeedLegals model']] };
 
 /** The sidebar for one person: their role's groups, tailored by firm type and onboarding progress. Admins get the admin portal. */
 export function navFor(u: PublicUser, admin = false): NavGroup[] {

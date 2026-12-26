@@ -6,7 +6,7 @@ import { db, nowIso } from './db';
 import { sendEmail, link } from './email';
 import { adminEmails } from './admin';
 
-export const fingerprint = (message: string, path: string) => createHash('sha256').update(message.slice(0, 300) + '|' + path).digest('hex').slice(0, 24);
+const fingerprint = (message: string, path: string) => createHash('sha256').update(message.slice(0, 300) + '|' + path).digest('hex').slice(0, 24);
 /** Page paths with ids folded, so /deals/123 and /deals/456 count as one page. */
 export const pagePath = (p: string) => (p.split('?')[0] || '/').slice(0, 120).replace(/\/[0-9a-f]{8}-[0-9a-f-]{27,}/gi, '/:id').replace(/\/(?=[A-Za-z0-9_-]*\d)[A-Za-z0-9_-]{16,}/g, '/:id');
 

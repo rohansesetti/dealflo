@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { BookButton } from './BookButton';
-import { HomeFooter, HomeHeader } from './Home';
+import { PublicFooter, PublicHeader } from './PublicFrame';
 
 export type RolePageProps = {
   title: string;
@@ -16,7 +16,7 @@ export type RolePageProps = {
 export function RolePage({ title, lede, signup, gets, steps, faq, note }: RolePageProps) {
   return (
     <div className="H">
-      <HomeHeader />
+      <PublicHeader />
       <main>
         <section className="H-aud">
           <div className="H-w">
@@ -39,7 +39,7 @@ export function RolePage({ title, lede, signup, gets, steps, faq, note }: RolePa
           </div>
         </section>
       </main>
-      <HomeFooter />
+      <PublicFooter />
     </div>
   );
 }

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { db } from '@/lib/db';
 import { PITCH } from '@/lib/partners';
-import { HomeFooter, HomeHeader } from '@/components/Home';
+import { PublicFooter, PublicHeader } from '@/components/PublicFrame';
 
 type P = { params: Promise<{ slug: string }> };
 async function firmFor(slug: string) {
@@ -23,7 +23,7 @@ export default async function PartnerPage({ params }: P) {
   const founderSide = f.partnerType === 'R&D and grants' || f.partnerType === 'Law firm';
   return (
     <div className="H">
-      <HomeHeader />
+      <PublicHeader />
       <main>
         <section className="H-aud">
           <div className="H-w">
@@ -39,7 +39,7 @@ export default async function PartnerPage({ params }: P) {
           </div>
         </section>
       </main>
-      <HomeFooter />
+      <PublicFooter />
     </div>
   );
 }

@@ -9,7 +9,7 @@ export const ROLE_LABEL: Record<Role, string> = { founder: 'Founder', investor: 
 /** What kind of firm a partner is; decides their tools. */
 export const PARTNER_TYPES = ['Accountant', 'R&D and grants', 'Financial planner', 'Wealth manager', 'Law firm', 'Other'] as const;
 export type PartnerType = (typeof PARTNER_TYPES)[number];
-export const KYC_STATUSES = ['none', 'pending', 'verified', 'failed'] as const;
+const KYC_STATUSES = ['none', 'pending', 'verified', 'failed'] as const;
 
 export const SECTORS = ['B2B software', 'Fintech', 'Health', 'Climate', 'Consumer', 'Deep tech', 'Education', 'Media', 'Property', 'Sport'] as const;
 export const STAGES = ['Pre-seed', 'Seed', 'Series A', 'Growth'] as const;
@@ -82,8 +82,8 @@ export const EMAIL_TOPICS = ['deals', 'messages'] as const;
 export type EmailTopic = (typeof EMAIL_TOPICS)[number];
 export type PublicUser = Omit<User, 'passwordHash'>;
 
-export interface Session { id: string; userId: string; expiresAt: string }
-export interface EmailIndex { id: string; userId: string }
+interface Session { id: string; userId: string; expiresAt: string }
+interface EmailIndex { id: string; userId: string }
 
 export interface Deal {
   id: string;
@@ -166,8 +166,8 @@ export interface Commit {
 }
 export interface DealView { id: string; dealId: string; userId: string; count: number; first: string; last: string; docs: string[] }
 export interface Question { id: string; dealId: string; userId: string; text: string; answer?: string; answeredAt?: string; createdAt: string }
-export interface Saved { id: string; userId: string; dealId: string; createdAt: string }
-export interface Note { id: string; userId: string; ref: string; text: string; updatedAt: string }
+interface Saved { id: string; userId: string; dealId: string; createdAt: string }
+interface Note { id: string; userId: string; ref: string; text: string; updatedAt: string }
 export interface Task { id: string; userId: string; text: string; due: string; done: boolean; createdAt: string }
 export interface DealUpdate { id: string; dealId: string; userId: string; title: string; body: string; sentTo: number; createdAt: string }
 /** text is encrypted at rest (lib/messages.ts); pair is the two ids sorted and joined with ~ */
@@ -219,11 +219,11 @@ export interface DealRequest {
 export interface Alert { id: string; userId: string; requestId: string; dealId: string; read: boolean; createdAt: string }
 
 /** Money owed to a partner firm, recorded by the team. */
-export interface PartnerFee { id: string; partnerId: string; text: string; amount: number; status: 'Due' | 'Paid'; createdAt: string; paidAt?: string }
+interface PartnerFee { id: string; partnerId: string; text: string; amount: number; status: 'Due' | 'Paid'; createdAt: string; paidAt?: string }
 
 /** A founder's R&D tax relief and grants position. */
 export const RND_STATUSES = ['Open', 'With a partner', 'Claim filed', 'Credit received'] as const;
-export interface RndCase {
+interface RndCase {
   id: string; founderId: string; company: string; periodEnd: string; firstClaim: boolean;
   spend: number; total: number; lossMaking: boolean; estimate: number; scheme: 'Merged scheme' | 'ERIS';
   grant?: { name: string; amount: number; matchNeeded: number };
@@ -231,7 +231,7 @@ export interface RndCase {
 }
 
 /** A syndicate run by a dealmaker: members back the deals the lead picks. */
-export interface Syndicate {
+interface Syndicate {
   id: string; leadId: string; name: string; thesis: string; carry: number; minTicket: number;
   status: 'Pending' | 'Approved' | 'Closed';
   members: string[]; applicants: string[];
@@ -258,27 +258,27 @@ export interface Template { id: string; name: string; subject: string; body: str
 
 /** A row in one of the list-style tools (treasury, IP, invoices, analyses...). The module config in lib/modules.ts says who sees it. */
 export interface Rec { id: string; module: string; userId: string; data: Record<string, string | number | boolean>; createdAt: string; updatedAt: string }
-export interface Memo { id: string; dealId: string; sections: Record<string, string>; analystId?: string; signedAt?: string; updatedAt: string }
-export interface DealEvent {
+interface Memo { id: string; dealId: string; sections: Record<string, string>; analystId?: string; signedAt?: string; updatedAt: string }
+interface DealEvent {
   id: string; title: string; starts: string; place: string; online: string; capacity: number; about: string; dealIds: string[];
   guests: { email: string; name: string; checkedIn: boolean }[]; createdBy: string; createdAt: string; followedUp?: boolean;
 }
-export interface Rsvp { id: string; eventId: string; userId: string; status: 'Going' | 'Waitlist'; checkedIn: boolean; createdAt: string }
+interface Rsvp { id: string; eventId: string; userId: string; status: 'Going' | 'Waitlist'; checkedIn: boolean; createdAt: string }
 
 /** A one-time link or login step. id is the sha256 of the token, so the token itself is never stored. */
 export interface OneTime { id: string; userId: string; kind: 'verify' | 'reset' | 'login'; expiresAt: string; attempts: number; createdAt: string }
 /** Every email the site tried to send (never the body: some hold sign-in links). */
-export interface OutboxRow { id: string; to: string; userId?: string; kind: string; subject: string; status: 'sent' | 'failed' | 'not sent'; error?: string; createdAt: string }
+interface OutboxRow { id: string; to: string; userId?: string; kind: string; subject: string; status: 'sent' | 'failed' | 'not sent'; error?: string; createdAt: string }
 /** Server errors, grouped: id is a hash of the message and the page. */
-export interface ErrorRow { id: string; message: string; path: string; kind: string; digest?: string; count: number; firstAt: string; lastAt: string; resolved: boolean; alerted?: string }
+interface ErrorRow { id: string; message: string; path: string; kind: string; digest?: string; count: number; firstAt: string; lastAt: string; resolved: boolean; alerted?: string }
 /** Who did what. Team and admin actions, sign-ins to team accounts, security changes. */
-export interface AuditRow { id: string; by: string; action: string; target?: string; detail?: string; at: string }
+interface AuditRow { id: string; by: string; action: string; target?: string; detail?: string; at: string }
 /** Cookieless page counts for one day: no visitor ids, no IP addresses. id: YYYY-MM-DD */
-export interface DayStats { id: string; views: number; pages: Record<string, number>; sources: Record<string, number> }
+interface DayStats { id: string; views: number; pages: Record<string, number>; sources: Record<string, number> }
 /** Site-wide switches the admins control. One row, id 'site'. */
 export interface SiteSettings { id: string; banner?: string; bannerTone?: 'info' | 'warn'; signupsPaused?: boolean; updatedBy?: string; updatedAt?: string }
 
-export interface Collections {
+interface Collections {
   users: User; sessions: Session; emails: EmailIndex;
   deals: Deal; docs: DealDoc; ndas: Nda; commits: Commit; views: DealView; questions: Question; saved: Saved;
   notes: Note; tasks: Task; updates: DealUpdate; messages: Message; threads: Thread; touch: Touch; tickets: Ticket; intros: Intro;

@@ -2,7 +2,7 @@
 
 export const CALL_MINUTES = 20;
 export const SLOT_TIMES = ['10:00', '10:30', '11:00', '11:30', '12:00', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30'] as const;
-export const DAYS_AHEAD = 10;
+const DAYS_AHEAD = 10;
 
 // England and Wales bank holidays. Add new years here.
 const UK_BANK_HOLIDAYS = new Set([
@@ -44,7 +44,7 @@ export function isOfferedSlot(key: unknown, now: Date = new Date()): key is Slot
 }
 
 /** Converts a UK wall-clock slot to the exact moment in time (handles GMT and BST). */
-export function slotToDate(key: SlotKey): Date {
+function slotToDate(key: SlotKey): Date {
   const [ds, tm] = key.split('T') as [string, string];
   const [y, m, d] = ds.split('-').map(Number) as [number, number, number];
   const [h, mi] = tm.split(':').map(Number) as [number, number];
