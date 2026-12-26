@@ -111,7 +111,7 @@ export async function seedDemo(): Promise<void> {
   await d.put('tickets', { id: randomUUID(), userId: users.find((u) => u.name === 'Dev Patel')!.id, subject: 'My ID check link didn’t work', topic: 'Something is broken', body: 'The link to book my ID call goes to a blank page.', status: 'New', priority: 'High', due: day(-0.1), notes: [], thread: [], createdAt: day(-1.2), updatedAt: day(-1.2) });
 
   // Two weeks of visits, so Growth has something to show.
-  const pages = ['/', '/tax-relief', '/signup', '/login', '/for/advisors', '/deals'], srcs = ['Direct', 'linkedin.com', 'google.com', 'newsletter', 'seedlegals.com'];
+  const pages = ['/', '/seis', '/signup', '/login', '/for/advisors', '/deals'], srcs = ['Direct', 'linkedin.com', 'google.com', 'newsletter', 'seedlegals.com'];
   for (let i = 13; i >= 0; i--) {
     const v = 60 + ((i * 37) % 50) + (i < 4 ? 40 : 0), row = { id: date(-i), views: v, pages: {} as Record<string, number>, sources: {} as Record<string, number> };
     pages.forEach((p, j) => (row.pages[p] = Math.round(v / (j + 2))));

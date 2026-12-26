@@ -9,7 +9,7 @@ import { Track } from '@/components/Track';
 
 export const metadata: Metadata = {
   title: 'Dealflo · Where private deals get done',
-  description: 'The investment platform for UK startups. Founders get reviewed and written up as a memo. Investors only see deals that pass.',
+  description: 'Private investing, checked first. Startups, growth companies, property and sport, each reviewed before it is listed.',
 };
 
 const ui = Instrument_Sans({ subsets: ['latin'], variable: '--font-ui', display: 'swap', axes: ['wdth'] });

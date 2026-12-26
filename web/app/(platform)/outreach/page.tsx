@@ -8,7 +8,7 @@ import { addProspect, bulkProspects, deleteTemplate, importProspects, markSent, 
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 const PAGE = 100;
-const CALC = `${process.env.NEXT_PUBLIC_SITE_URL || 'https://dealflo.uk'}/tax-relief`;
+const CALC = `${process.env.NEXT_PUBLIC_SITE_URL || 'https://dealflo.uk'}/seis`;
 const tone = (s: Prospect['stage']) => (s === 'Invested' || s === 'Signed up' ? 'ok' : s === 'Call booked' || s === 'Replied' ? 'gold' : s === 'Not now' ? '' : s === 'Contacted' ? 'blue' : 'ink') as 'ok' | 'gold' | '' | 'blue' | 'ink';
 
 export default async function Outreach({ searchParams }: { searchParams: SP }) {
