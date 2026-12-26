@@ -18,6 +18,7 @@ button.H-more{background:none;border:0;padding:0;font:inherit;font-weight:600;co
 .H-brand i{width:10px;height:10px;background:var(--gold);transform:rotate(45deg)}
 .H-nav{display:flex;gap:28px}.H-nav a{text-decoration:none;font-weight:550;font-size:15px;color:var(--ink2)}.H-nav a:hover{color:var(--ink)}
 .H-acts{margin-left:auto;display:flex;align-items:center;gap:20px}
+.H-top.dark .H-w{max-width:1320px}
 .H-top.dark{background:var(--ink);border-bottom-color:rgba(255,255,255,.08);color:#fff}
 .H-top.dark .H-nav a{color:#B9C2D0}.H-top.dark .H-nav a:hover{color:#fff}
 .H-riskbar{margin:0;padding:9px max(4vw,20px);background:#06101F;color:#B9C2D0;font-size:12.5px;line-height:1.45;text-align:center}
@@ -104,7 +105,7 @@ button.H-more{background:none;border:0;padding:0;font:inherit;font-weight:600;co
 .H-app .rev-v{font:600 11px/1 var(--lf);color:var(--ink2);min-height:11px}
 .H-app .rev-bar{flex:1;width:100%;max-width:46px;display:flex;align-items:flex-end}.H-app .rev-bar i{display:block;width:100%;background:var(--ink);border-radius:5px 5px 0 0}
 .H-app .rev-col.f .rev-bar i{background:repeating-linear-gradient(135deg,#C2D0E3 0 4px,#fff 4px 7px);border:1px solid #93AACB;border-bottom:0}
-.H-app .rev-p{font-size:11px;color:var(--muted);transform:translateY(16px)}
+.H-app .rev-p{height:0;font-size:12px;line-height:1;color:var(--muted);transform:translateY(5px)}
 .H-app .legend{margin:0;font-size:11px;color:var(--muted)}.H-app .legend i{display:inline-block;width:12px;height:8px;margin-right:5px;background:repeating-linear-gradient(135deg,#C2D0E3 0 3px,#fff 3px 6px);border:1px solid #93AACB}.H-app .legend .lc{display:none}
 
 /* Round meter */
@@ -155,9 +156,8 @@ button.H-more{background:none;border:0;padding:0;font:inherit;font-weight:600;co
 @media(max-width:640px){.H-agrid{grid-template-columns:1fr}.H-show{margin:32px -8px 0}.H-winbody{padding:18px 16px}.H-hlrisk{grid-template-columns:1fr}}
 
 /* Shared bits of the product pictures */
-.H-shot+.H-cap,.H-cap{display:block;margin-top:12px;font-size:12.5px;color:var(--faint)}
+.H-cap{display:block;margin-top:12px;font-size:12.5px;color:var(--muted)}
 .H-logo{width:44px;height:44px;flex:none;border-radius:11px;background:var(--ink);color:#fff;display:grid;place-items:center;font:650 15px/1 var(--lf);font-stretch:85%}
-.H-chips{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
 .H-chip{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:6px;background:var(--mist);font-size:12.5px;font-weight:550;color:var(--ink2)}
 .H-chip.g{background:var(--goldw);color:var(--goldd)}.H-chip.ok{background:var(--upw);color:var(--up)}
 .H-meter{position:relative;display:flex;height:10px;border-radius:3px;background:#EAECF0;margin:14px 0 8px}
@@ -166,7 +166,7 @@ button.H-more{background:none;border:0;padding:0;font:inherit;font-weight:600;co
 .H-meter b{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink)}
 .H-meter u{position:absolute;top:0;bottom:0;width:2px;background:#fff}
 .H-meter.lg{height:18px;border-radius:5px}
-.H-scale{display:flex;justify-content:space-between;font-size:12px;color:var(--faint)}.H-scale .on{color:var(--ink);font-weight:600}
+.H-scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}.H-scale .on{color:var(--ink);font-weight:600}
 
 /* How it works and questions */
 .H-how{padding:110px 0;background:var(--mist)}

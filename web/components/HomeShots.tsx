@@ -68,7 +68,7 @@ export function DealView() {
         <div className="H-acol">
           <div className="H-brief"><span>The deal in 60 seconds</span><p>{SAMPLE.brief}</p></div>
           <div className="H-app"><KeyNumbers metrics={SAMPLE.metrics.slice(0, 3)} /></div>
-          <div className="H-app H-revwrap"><RevenueColumns series={SAMPLE.revenue} label="Revenue" /></div>
+          <div className="H-app H-revwrap"><RevenueColumns series={SAMPLE.revenue.filter((x) => !x.period.endsWith('F'))} label="Revenue" /></div>
           <div className="H-hlrisk">
             <div><span>Why investors are looking</span><p>8 paid pilots · Innovate UK grant</p></div>
             <div className="r"><span>Risks to weigh up</span><p>Hardware costs more to scale · Depends on energy price spreads</p></div>

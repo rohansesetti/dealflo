@@ -34,7 +34,7 @@ export default function SeisPage() {
             </div>
             <figure className="H-phones one">
               <div className="front"><PhoneView tax /></div>
-              <figcaption>A sample company. Not a real deal.</figcaption>
+              <figcaption>A sample company, not a real deal. The loss figure is for a 45% taxpayer.</figcaption>
             </figure>
           </div>
         </section>
