@@ -344,3 +344,8 @@ a.H-pill:not(.sm)::after{content:"→";content:"→" / "";margin-left:9px;transi
 /* Tighter rhythm */
 .H-sec{padding:96px 0}.H-faq{padding:88px 0}.H-end{padding:104px 0}.H-after{margin-top:56px}
 @media(max-width:860px){.H-sec{padding:64px 0}.H-faq{padding:64px 0}.H-end{padding:72px 0}.H-panel{padding:32px 24px}.H-pband{padding-top:64px}}
+.H-signoff .H-tick{width:22px;height:22px;flex:none;margin-top:1px}.H-signoff .H-tick::after{left:8px;top:5px;width:5px;height:9px}
+.H-plogo{display:inline-block;height:22px;width:auto;vertical-align:middle}.H-trust .H-plogo{align-self:flex-start;height:24px;margin-bottom:1px}
+@media(max-width:640px){.H-trust ul{grid-template-columns:1fr 1fr;gap:22px 20px;padding-top:26px;padding-bottom:26px}.H-trust li:nth-child(2n){padding-left:20px;border-left:1px solid var(--line)}.H-trust b{font-size:16.5px}.H-trust span{font-size:13.5px}
+.H-ah{flex-wrap:wrap}.H-ah>div{flex:1;min-width:0}.H-ah .H-chips{order:3;flex-basis:100%;margin:0;justify-content:flex-start;align-items:center}
+.H-after .H-checks li:nth-child(-n+2){display:none}.H-after .H-checks li{padding:15px 0}}

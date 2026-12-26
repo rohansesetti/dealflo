@@ -24,11 +24,11 @@ export default function Founders() {
         ['Cap table', 'See who owns what now, and after the round.'],
         ['Cash and runway', 'Track what you spend and how many months you have left.'],
         ['Deal room', 'Share documents behind an NDA, and see who has opened them.'],
-        ['Find an advisor', 'Lawyers, accountants and part-time CFOs who work with founders.'],
+        ['Find an adviser', 'Lawyers, accountants and part-time CFOs who work with founders.'],
       ]}
       readingTitle="Raising, explained."
       faq={[
-        ['What kind of companies do you list?', 'Startups, growth companies, property and sport. We look at every application, and tell you if you’re not ready yet.'],
+        ['What kind of companies do you list?', 'UK startups and growth companies. We look at every application, and tell you if you’re not ready yet.'],
         ['Do I need a finished deck?', 'It helps, but you can start without one. Your fix list tells you what’s missing.'],
         ['Do I need SEIS or EIS?', 'No. It can make a round easier to fill, and we’ll ask whether you have advance assurance from HMRC.'],
         ['Will everyone see my numbers?', 'No. Your deal room only opens to investors who’ve signed the NDA.'],

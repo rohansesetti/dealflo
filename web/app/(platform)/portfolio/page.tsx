@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { requireUser } from '@/lib/auth';
-import { holdingValue } from '@/lib/domain';
+import { holdingValue, reliefRate } from '@/lib/domain';
+import { nextStep } from '@/lib/closing';
+import { ClosingTrack } from '@/components/ClosingTrack';
 import { db } from '@/lib/db';
 import { fmtDay, gbp, money, today } from '@/lib/format';
 import { Back, Bars, Card, Flash, Hidden, PageHeader, Stats, Table } from '@/components/ui';
@@ -19,6 +21,7 @@ export default async function Portfolio({ searchParams }: { searchParams: SP }) 
       <PageHeader icon="pie" title="Portfolio" sub="What you hold, what it cost, and what you think it is worth now."><Link className="btn sm o" href="/relief">SEIS/EIS tracker</Link></PageHeader>
       <Flash sp={sp} />
       <Stats items={[['Invested', money(inv)], ['Current value', money(now), now >= inv ? 'ok' : 'bad'], ['Gain / loss', `${now - inv >= 0 ? '+' : '−'}${money(Math.abs(now - inv))}`, now >= inv ? 'ok' : 'bad'], ['Multiple', inv ? `${(now / inv).toFixed(2)}×` : '—'], ['Companies', String(commits.length)]]} />
+      {commits.filter((c) => { const d = deals.find((x) => x.id === c.dealId); return d && nextStep(c, reliefRate(d) > 0); }).map((c) => { const d = deals.find((x) => x.id === c.dealId)!; return <Card key={c.id} title={`${d.company}: your ${gbp(c.amount)} investment`}><ClosingTrack c={c} relief={reliefRate(d) > 0} /></Card>; })}
       {commits.length > 0 && <div className="split"><Card title="By sector"><Bars rows={by('sector')} fmt={money} /></Card><Card title="By stage"><Bars rows={by('stage')} fmt={money} /></Card></div>}
       <Table head={['Company', '#Invested', '#Value', '#Multiple', 'Valued', 'Update value']} empty={<>No commitments yet. <Link href="/deals">Browse deals</Link></>} rows={commits.map((c) => {
         const d = deals.find((x) => x.id === c.dealId), v = val(c);

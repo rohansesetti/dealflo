@@ -1,5 +1,6 @@
 import 'server-only';
 import { MemoryStore } from './memory';
+import { PostgresStore } from './postgres';
 import type { Store } from './types';
 
 export * from './types';
@@ -11,9 +12,11 @@ function create(): Store {
   switch (kind) {
     case 'memory':
       if (process.env.NODE_ENV === 'production' && process.env.ALLOW_MEMORY_STORE !== 'true') {
-        throw new Error('DEALFLO_STORE=memory is for development only. Set up a real database adapter before launch.');
+        throw new Error('DEALFLO_STORE=memory is for development only. Set DEALFLO_STORE=postgres and DATABASE_URL.');
       }
       return new MemoryStore();
+    case 'postgres':
+      return new PostgresStore();
     default:
       throw new Error(`Unknown DEALFLO_STORE "${kind}". Add an adapter in lib/store.`);
   }

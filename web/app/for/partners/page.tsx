@@ -11,7 +11,7 @@ const Kinds = (
       <ul className="H-doors">
         <li><h3>Partner firm</h3><p>Accountants, planners, wealth managers, R&amp;D firms and law firms with clients of their own.</p><a className="H-pill" href="/signup?role=partner">Join as a firm</a></li>
         <li><h3>Dealmaker</h3><p>You know founders or investors, and want to introduce them and follow what happens.</p><a className="H-pill" href="/signup?role=dealmaker">Join as a dealmaker</a></li>
-        <li><h3>Advisor</h3><p>You sell your own services to founders who are getting ready to raise.</p><a className="H-pill" href="/for/advisors">See the advisor page</a></li>
+        <li><h3>Adviser</h3><p>You sell your own services to founders who are getting ready to raise.</p><a className="H-pill" href="/for/advisors">See the adviser page</a></li>
       </ul>
     </div>
   </section>

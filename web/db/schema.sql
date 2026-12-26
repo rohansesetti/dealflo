@@ -1,7 +1,8 @@
--- Postgres schema for a production storage adapter (lib/store/postgres.ts implements the Store interface).
+-- Postgres tables for the live site (lib/store/postgres.ts and lib/db/postgres.ts). Create them with: npm run db:setup
+-- Safe to run again: it only adds what's missing.
 -- Works on any Postgres: Supabase, Neon, RDS, Railway...
 
-create table applications (
+create table if not exists applications (
   id           uuid primary key,
   role         text not null check (role in ('founder','investor','dealmaker')),
   name         text not null,
@@ -18,7 +19,7 @@ create table applications (
 );
 
 -- One row per booked slot. The unique key is what stops two people booking the same time.
-create table bookings (
+create table if not exists bookings (
   slot            text primary key,            -- UK wall-clock time, e.g. '2026-12-22T10:30'
   application_id  uuid not null unique references applications(id) on delete cascade,
   created_at      timestamptz not null default now()
@@ -32,16 +33,15 @@ alter table applications enable row level security;
 alter table bookings enable row level security;
 
 -- Platform records (users, sessions, deals, NDAs, commitments, tasks…). The app talks to the DocStore interface
--- in lib/db/types.ts, so a first Postgres adapter can keep each record as JSON in one table, then move hot
+-- in lib/db/types.ts, so lib/db/postgres.ts keeps each record as JSON in one table. If it ever gets slow, move busy
 -- collections (users, deals, commits) into their own typed tables later without changing any page.
-create table platform_docs (
+create table if not exists platform_docs (
   col         text not null,                 -- collection name, e.g. 'deals'
   id          text not null,
   data        jsonb not null,
+  seq         bigint generated always as identity,   -- keeps rows in the order they were first added
   updated_at  timestamptz not null default now(),
   primary key (col, id)
 );
-create index platform_docs_user on platform_docs (col, (data->>'userId'));
-create index platform_docs_deal on platform_docs (col, (data->>'dealId'));
--- create() must be atomic: insert ... on conflict (col, id) do nothing, and return whether a row was inserted.
+create index if not exists platform_docs_data on platform_docs using gin (data jsonb_path_ops);   -- list(col, { field: value })
 alter table platform_docs enable row level security;   -- server-only access, as above

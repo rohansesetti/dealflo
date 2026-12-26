@@ -85,7 +85,7 @@ Set `NEXT_PUBLIC_SITE_URL` so the `{calculator}` link points at the live site.
 ### Before launch
 
 * **Investor status wording.** The marketplace only shows deals to investors who confirm they are high net worth, sophisticated or restricted. The statements in `app/(platform)/profile/page.tsx` are plain-English placeholders: **have your compliance adviser supply the exact FCA wording** and any appropriateness test.
-* **Database.** Add an adapter that implements `DocStore` (see `db/schema.sql`: one JSON table works to start). The `memory` store refuses to run in production.
+* **Database.** Create a Postgres database (Supabase, Neon, RDS or any other), set `DEALFLO_STORE=postgres` and `DATABASE_URL`, then run `npm run db:setup` once. The `memory` store refuses to run in production.
 * **Email.** Add email sending for: confirmations, password reset, new messages, booked calls and deal-request alerts (alerts are in-app only for now).
 * **Rate limits.** Move them to a shared store once you run more than one server.
 * **Still to do.**

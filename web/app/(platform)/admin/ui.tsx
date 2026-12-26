@@ -33,7 +33,7 @@ export function Funnel({ steps }: { steps: { label: string; n: number }[] }) {
 export function checklist(): { label: string; ok: boolean; need: boolean; how: string }[] {
   const e = process.env;
   return [
-    { label: 'Real database', ok: (e.DEALFLO_STORE ?? 'memory') !== 'memory', need: true, how: 'DEALFLO_STORE: your developer adds the database adapter.' },
+    { label: 'Real database', ok: e.DEALFLO_STORE === 'postgres' && !!e.DATABASE_URL, need: true, how: 'DEALFLO_STORE=postgres and DATABASE_URL, then run npm run db:setup once.' },
     { label: 'Email sending', ok: !!e.RESEND_API_KEY, need: true, how: 'RESEND_API_KEY and EMAIL_FROM (a sender on a domain you verified with Resend).' },
     { label: 'Site address', ok: /^https:\/\//.test(e.NEXT_PUBLIC_SITE_URL ?? ''), need: true, how: 'NEXT_PUBLIC_SITE_URL, e.g. https://dealflo.uk. Email links use it.' },
     { label: 'Encryption key', ok: (e.INTEGRATION_KEY ?? '').length >= 32, need: true, how: 'INTEGRATION_KEY: 32+ random characters. Two-step login and accounting connections need it.' },

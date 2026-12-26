@@ -1,6 +1,7 @@
 import { HomeFooter, HomeHeader, RiskBar } from './Home';
 import { MarketPhone, ScoreCard } from './HomeLive';
 import { DealView, RaiseView, SignOffCard } from './HomeShots';
+import { Partner } from './Partner';
 import { End, Faq } from './Site';
 
 // Public homepage: investors first, then founders, then one band for partners.
@@ -10,7 +11,7 @@ import { End, Faq } from './Site';
 
 const FAQ: [string, string][] = [
   ['Who can invest?', 'People who pass our checks on identity and investor status, such as high net worth and sophisticated investors. We walk you through it on the call.'],
-  ['How do you review a deal?', 'We score it across eight areas, from the team and market to the legals and round terms. Only deals that pass are listed, each with a memo signed off by a named analyst.'],
+  ['How do you review a deal?', 'We score it across eight areas, from the team and market to the legals and round terms. Only deals that pass are listed, each with a memo from our team.'],
   ['What is an SPV?', 'A company set up to hold one investment. Everyone in a round invests through it together, so the founder has one shareholder to deal with instead of dozens.'],
   ['What does it cost?', 'It depends on your role and the deal. We go through it on the call, and every fee is set out in the documents before anyone commits.'],
 ];
@@ -19,15 +20,14 @@ const CHECKS: [string, string][] = [
   ['We read everything', 'Deck, accounts, forecast and legals, scored across eight areas.'],
   ['We test the numbers', 'Figures on the page are checked against the company’s own documents.'],
   ['We write down the risks', 'They sit next to the highlights, not in the small print.'],
-  ['Someone signs it off', 'Every listed deal has a memo with a named analyst on it.'],
+  ['We put it in writing', 'Every listed deal comes with a review memo from our team.'],
   ['Tax status is handled', 'We check for HMRC’s advance assurance upfront, then chase each SEIS3 or EIS3 certificate after the round.'],
   ['Your money waits', 'Nothing moves until the round reaches its minimum.'],
 ];
 
 /** Only claims we can back up. Once there's real volume, swap one for a figure such as the share of applications that go live. */
 const TRUST: [string, string][] = [
-  ['SeedLegals partner', 'Working together on UK startup rounds'],
-  ['Analyst-signed memos', 'Every deal reviewed across eight areas'],
+    ['Vetted by our team', 'Every deal checked across eight areas'],
   ['Advance assurance checked', 'HMRC’s letter, before a SEIS or EIS round opens'],
   ['One clean SPV', 'One vehicle for each deal, and a yearly tax pack'],
 ];
@@ -41,16 +41,16 @@ export function Home() {
         <section className="H-hero" aria-labelledby="hero-h">
           <div className="H-w">
             <div className="H-hcopy">
-              <h1 className="H-d1" id="hero-h">Private deals, checked before you see them.</h1>
-              <p className="H-lede">Invest in vetted UK startups and growth companies, from SEIS and EIS rounds to later-stage equity, through one clean SPV.</p>
-              <div className="H-row"><a className="H-btn light" href="/signup?role=investor">Create your account</a><a className="H-more" href="#invest">View a sample deal</a></div>
-              <p className="H-with">In partnership with <b>SeedLegals</b></p>
+              <h1 className="H-d1" id="hero-h">Where private deals get done.</h1>
+              <p className="H-lede">The platform where founders and investors connect, close their rounds and trade shares on the secondary market, all in one private network.</p>
+              <div className="H-row"><a className="H-btn light" href="/signup">Create your account</a><a className="H-more" href="#invest">View a sample deal</a></div>
+              <p className="H-with">In partnership with <Partner onNavy /></p>
             </div>
             <div className="H-device"><MarketPhone /><SignOffCard /></div>
           </div>
         </section>
 
-        <section className="H-trust" aria-label="Why investors use Dealflo"><ul className="H-w">{TRUST.map(([t, d]) => <li key={t}><b>{t}</b><span>{d}</span></li>)}</ul></section>
+        <section className="H-trust" aria-label="Why investors use Dealflo"><ul className="H-w"><li><Partner /><span>Our partner on UK startup rounds</span></li>{TRUST.map(([t, d]) => <li key={t}><b>{t}</b><span>{d}</span></li>)}</ul></section>
 
         <section id="invest" className="H-sec mist" aria-labelledby="invest-h">
           <div className="H-w">
@@ -97,7 +97,7 @@ export function Home() {
         </section>
 
         <Faq items={FAQ} />
-        <End title="Take a look inside." text="Create a free account and complete the investor checks to see live deals, analyst memos and data rooms. No commitment required." signup="/signup?role=investor" role="investor" />
+        <End title="Take a look inside." text="Create a free account and complete the investor checks to see live deals, our review memos and data rooms. No commitment required." signup="/signup?role=investor" role="investor" />
       </main>
       <HomeFooter />
     </div>

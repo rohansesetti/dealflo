@@ -2,7 +2,7 @@ import 'server-only';
 // Sends email through Resend (RESEND_API_KEY). Without a key nothing is sent: the attempt is still logged,
 // and in development the message is printed so links can be tested. The log never keeps the body.
 import { randomUUID } from 'node:crypto';
-import { db, nowIso } from './db';
+import { db, nowIso, type EmailTopic } from './db';
 import { siteUrl } from './integrations/secret';
 
 export interface Mail { to: string; userId?: string; kind: string; subject: string; lines: string[]; button?: { label: string; url: string }; footer?: string }
@@ -43,6 +43,14 @@ export async function sendEmail(m: Mail): Promise<'sent' | 'failed' | 'not sent'
   }
   try { await db().put('outbox', { id: randomUUID(), to: m.to, userId: m.userId, kind: m.kind, subject: m.subject, status, error, createdAt: nowIso() }); } catch { /* logging must not break sending */ }
   return status;
+}
+
+/** Emails members about something they can turn off, skipping anyone who has, or who can't sign in. */
+export async function tell(userIds: string[], topic: EmailTopic, m: Omit<Mail, 'to' | 'userId' | 'footer'>): Promise<number> {
+  const people = (await Promise.all([...new Set(userIds)].map((id) => db().get('users', id)))).filter((u) => u && !u.suspended && u.emailVerifiedAt && !u.emailOff?.includes(topic));
+  for (let i = 0; i < people.length; i += 5)
+    await Promise.all(people.slice(i, i + 5).map((u) => sendEmail({ ...m, to: u!.email, userId: u!.id, lines: [`Hi ${u!.name.split(' ')[0]},`, ...m.lines], footer: `You can choose which emails you get on your profile: ${link('/profile#emails')}` })));
+  return people.length;
 }
 
 export const link = (path: string) => siteUrl() + path;

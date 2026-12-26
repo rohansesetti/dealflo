@@ -9,7 +9,7 @@ import { GUIDES, anchor, guideBySlug, type Block, type Guide } from '@/lib/guide
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const dynamicParams = false;
+// Don't set dynamicParams = false: any member action clears the page cache, and these pages would then 404 instead of rebuilding.
 export const generateStaticParams = () => GUIDES.map(({ slug }) => ({ slug }));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

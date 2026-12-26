@@ -7,7 +7,7 @@ import { signup } from '../actions';
 
 export const metadata = { title: 'Create an account · Dealflo' };
 const INDUSTRY: Record<string, string> = { Accountant: 'Accountancy and tax', 'R&D and grants': 'R&D tax credits and grants', 'Financial planner': 'Financial planning (IFA)', 'Wealth manager': 'Wealth management', 'Law firm': 'Law firm', Other: 'Something else' };
-const ROLES: [string, string][] = [['investor', "I'm investing"], ['founder', "I'm raising"], ['dealmaker', 'I make introductions'], ['student', "I'm learning"], ['advisor', "I'm an advisor"], ['partner', "We're a partner firm"]];
+const ROLES: [string, string][] = [['investor', "I'm investing"], ['founder', "I'm raising"], ['dealmaker', 'I make introductions'], ['student', "I'm learning"], ['advisor', "I'm an adviser"], ['partner', "We're a partner firm"]];
 
 export default async function Signup({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   if (await currentUser()) redirect('/dashboard');

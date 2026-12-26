@@ -34,7 +34,7 @@ const PAGES: Record<PageId, { h1: string; lede: string; ui: ReactNode; how: [str
 };
 
 type Props = { params: Promise<{ tool: string }> };
-export const dynamicParams = false;
+// Don't set dynamicParams = false: any member action clears the page cache, and these pages would then 404 instead of rebuilding.
 export const generateStaticParams = () => Object.keys(PAGES).map((tool) => ({ tool }));
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = toolById((await params).tool), p = t && PAGES[t.id as PageId];

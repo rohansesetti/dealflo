@@ -2,8 +2,9 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireUser } from '@/lib/auth';
 import { db, DOC_FOLDERS } from '@/lib/db';
-import { dealStats, heat } from '@/lib/domain';
-import { ago, gbp, money } from '@/lib/format';
+import { CLOSING_STEPS } from '@/lib/closing';
+import { dealStats, heat, reliefRate } from '@/lib/domain';
+import { ago, fmtDay, gbp, money, today } from '@/lib/format';
 import { usersById } from '@/lib/data';
 import { DealForm } from '@/components/DealForm';
 import { DealExtras } from '@/components/DealExtras';
@@ -72,8 +73,9 @@ export default async function ManageDeal({ params, searchParams }: P) {
       </div>
       {me.role === 'irm' && commits.some((c) => c.type === 'hard') && (
         <Card title="Closing tracker">
-          <Table head={['Investor', '#Committed', 'Funds received', 'Certificate issued']} rows={commits.filter((c) => c.type === 'hard').map((c) => [nm(c.userId), gbp(c.amount),
-            ...(['funds', 'cert'] as const).map((k) => <form key={k} action={setClosingStep}><Back to={here} /><Hidden name="id" value={c.id} /><Hidden name="step" value={k} />{!c[k] && <Hidden name="value" value="on" />}<button className={`btn xs ${c[k] ? '' : 'o'}`}>{c[k] ? '✓ Yes' : 'Mark done'}</button></form>)])} />
+          <p className="note" style={{ margin: 0 }}>Investors see these steps on their portfolio and get an email each time you mark one done.</p>
+          <Table head={['Investor', '#Committed', 'Documents signed', 'Payment received', 'Shares issued', 'Certificate ready']} rows={commits.filter((c) => c.type === 'hard').map((c) => [nm(c.userId), gbp(c.amount),
+            ...CLOSING_STEPS.map((k) => k === 'cert' && !reliefRate(d) ? 'No relief' : <form key={k} action={setClosingStep}><Back to={here} /><Hidden name="id" value={c.id} /><Hidden name="step" value={k} />{!c[k] && <Hidden name="value" value="on" />}{k === 'issued' && !c[k] && <input className="in" type="date" name="issuedOn" required max={today()} aria-label="Date the shares were issued" style={{ marginBottom: 6 }} />}<button className={`btn xs ${c[k] ? '' : 'o'}`}>{c[k] ? (k === 'issued' && c.issuedOn ? `✓ ${fmtDay(c.issuedOn)}` : '✓ Yes') : 'Mark done'}</button></form>)])} />
         </Card>
       )}
       <details className="card"><summary style={{ cursor: 'pointer', fontWeight: 600 }}>Edit deal details</summary><div style={{ marginTop: 16 }}><DealForm d={d} role={me.role} back={here} /></div></details>

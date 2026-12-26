@@ -62,8 +62,13 @@ export function nextAttemptAt(u: Pick<PublicUser, 'quiz'>, now = Date.now()) {
 
 export type StepKey = 'status' | 'identity' | 'quiz' | 'cooling';
 /** Where an investor is in onboarding. */
+/** An investor statement lasts a year. After that they confirm it again before seeing deals. */
+export const STATUS_MS = 365 * 24 * 60 * 60 * 1000;
+export const statusCurrent = (u: Pick<PublicUser, 'investorCertifiedAt'>, now = Date.now()) => !!u.investorCertifiedAt && now - new Date(u.investorCertifiedAt).getTime() < STATUS_MS;
+export const statusEnds = (u: Pick<PublicUser, 'investorCertifiedAt'>) => (u.investorCertifiedAt ? new Date(new Date(u.investorCertifiedAt).getTime() + STATUS_MS).toISOString() : '');
+
 export function onboarding(u: PublicUser, now = Date.now()) {
-  const status = !!u.investorCertifiedAt;
+  const status = statusCurrent(u, now);
   const identity = u.kyc?.status === 'verified';
   const quiz = !!u.quiz?.passedAt;
   const req = u.offerRequestedAt ? new Date(u.offerRequestedAt).getTime() : 0;

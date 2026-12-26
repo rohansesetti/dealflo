@@ -73,7 +73,7 @@ export function DealView() {
             <div><span className="up">Why investors are looking</span><p>8 paid pilots · Innovate UK grant</p></div>
             <div className="r"><span className="risk">Risks to weigh up</span><p>Hardware costs more to scale · Depends on energy price spreads</p></div>
           </div>
-          <figure className="H-signoff"><i aria-hidden="true">AN</i><div><figcaption><b>Reviewed by a named analyst</b> <span>Their name and role go here</span></figcaption><blockquote>Eight paid pilots and Innovate UK backing. The main risks are the cost of scaling the hardware and energy price spreads.</blockquote></div></figure>
+          <figure className="H-signoff"><span className="H-tick" aria-hidden="true" /><div><figcaption><b>Vetted and checked by our team</b></figcaption><blockquote>Eight paid pilots and Innovate UK backing. The main risks are the cost of scaling the hardware and energy price spreads.</blockquote></div></figure>
         </div>
         <div className="H-acol side">
           <div><Round big /></div>
@@ -84,11 +84,11 @@ export function DealView() {
   );
 }
 
-/** The analyst's sign-off, floating beside the phone in the homepage hero. */
+/** The team's checks, floating beside the phone in the homepage hero. */
 export function SignOffCard() {
   return (
     <div className="H-glass">
-      <div className="H-gtop"><i aria-hidden="true">AN</i><span><b>Analyst sign-off</b><small>Tidewell Energy, sample</small></span><span className="H-tick" aria-hidden="true" /></div>
+      <div className="H-gtop"><span><b>Checked by our team</b><small>Tidewell Energy, sample</small></span><span className="H-tick" aria-hidden="true" /></div>
       <ul><li><span>Figures checked</span><b>4 of 4</b></li><li><span>Risks written down</span><b>2</b></li><li><span>Advance assurance</span><b>Seen</b></li></ul>
     </div>
   );

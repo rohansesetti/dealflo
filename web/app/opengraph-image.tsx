@@ -2,7 +2,7 @@ import { ogImage, ogSize } from '@/lib/og';
 
 export const size = ogSize;
 export const contentType = 'image/png';
-export const alt = 'Dealflo: private deals, checked before you see them';
+export const alt = 'Dealflo: where private deals get done';
 export default function Image() {
-  return ogImage('Private deals, checked before you see them.', 'dealflo.uk · Capital at risk');
+  return ogImage('Where private deals get done.', 'dealflo.uk · Capital at risk');
 }

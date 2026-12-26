@@ -44,7 +44,8 @@ export const pairOf = (a: string, b: string) => (a < b ? `${a}~${b}` : `${b}~${a
 const preview = (t: string) => t.replace(/\s+/g, ' ').trim().slice(0, 140);
 
 /** Store a message and update the conversation's row. Use for every message the site sends. */
-export async function postMessage(from: string, to: string, text: string): Promise<Message> {
+/** email: false when the caller sends its own email about the same thing. */
+export async function postMessage(from: string, to: string, text: string, opts: { email?: boolean } = {}): Promise<Message> {
   await migrateMessages();
   const at = nowIso(), pair = pairOf(from, to);
   const m: Message = { id: newId(), from, to, text: sealText(text), createdAt: at, pair };
@@ -55,6 +56,12 @@ export async function postMessage(from: string, to: string, text: string): Promi
   unread[from] = 0;
   const [a, b] = pair.split('~') as [string, string];
   await db().put('threads', { id: pair, a, b, count: (t?.count ?? 0) + 1, lastAt: at, lastFrom: from, last: sealText(preview(text)), unread, createdAt: t?.createdAt ?? at });
+  // One email for the first unread message, then none until they've read it: a busy chat never floods an inbox.
+  if (opts.email !== false && unread[to] === 1) {
+    const { tell, link } = await import('./email');
+    const who = (await db().get('users', from))?.name ?? 'A member';
+    await tell([to], 'messages', { kind: 'new message', subject: `${who} sent you a message on Dealflo`, lines: ['Log in to read it and reply. Messages are private, so we don’t show them in emails.'], button: { label: 'Read the message', url: link(`/messages?with=${from}`) } });
+  }
   return m;
 }
 
