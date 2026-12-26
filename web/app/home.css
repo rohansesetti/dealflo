@@ -349,3 +349,26 @@ a.H-pill:not(.sm)::after{content:"→";content:"→" / "";margin-left:9px;transi
 @media(max-width:640px){.H-trust ul{grid-template-columns:1fr 1fr;gap:22px 20px;padding-top:26px;padding-bottom:26px}.H-trust li:nth-child(2n){padding-left:20px;border-left:1px solid var(--line)}.H-trust b{font-size:16.5px}.H-trust span{font-size:13.5px}
 .H-ah{flex-wrap:wrap}.H-ah>div{flex:1;min-width:0}.H-ah .H-chips{order:3;flex-basis:100%;margin:0;justify-content:flex-start;align-items:center}
 .H-after .H-checks li:nth-child(-n+2){display:none}.H-after .H-checks li{padding:15px 0}}
+
+/* The front door (homepage): one screen, message on one side, log in on the other */
+.L{min-height:100svh;display:flex;flex-direction:column;color:#fff;background:radial-gradient(900px 620px at 78% 42%,rgba(11,90,60,.42),transparent 70%),#0A1628}
+.L .H-w{width:100%}
+.L-main{flex:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,400px);gap:clamp(40px,7vw,110px);align-items:center;padding-top:48px;padding-bottom:48px}
+.L-copy .H-brand{margin:0 0 30px;font-size:34px}.L-copy .H-brand i{width:15px;height:15px}
+.L-copy .H-d1{margin:0;max-width:9.5em;font-size:clamp(38px,5vw,66px)}
+.L-copy .H-lede{margin:22px 0 0;max-width:33em;color:#C3CCDA}.L-copy .H-with{margin:30px 0 0;color:#98A2B3}
+.L-card{background:#fff;color:var(--ink);border-radius:18px;padding:26px;box-shadow:0 30px 70px rgba(0,0,0,.35);text-align:center}
+.L-card form{display:grid;gap:14px}
+.L-card label{display:grid;gap:6px;text-align:left;font-size:14.5px;font-weight:550}
+.L-card input{width:100%;height:50px;padding:0 14px;border:1px solid #98A2B3;border-radius:10px;background:#fff;color:var(--ink);font:400 16px/1 var(--lf)}
+.L-card input:focus{outline:2px solid var(--brand);outline-offset:0;border-color:var(--brand)}
+.L-card .H-btn{width:100%;justify-content:center;height:50px;cursor:pointer}
+.L-forgot{display:inline-block;padding:14px 0 16px;font-size:14.5px;text-underline-offset:3px}
+.L-new{border-top:1px solid var(--line);padding-top:20px}
+.L .L-join{background:var(--brand);border-color:var(--brand);color:#fff}.L .L-join:hover{background:var(--brandd);border-color:var(--brandd)}
+.L-foot{padding-top:22px;padding-bottom:26px;color:#98A2B3;font-size:13.5px}
+.L-foot nav{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center}.L-foot nav a{padding:6px 0;text-decoration:none}.L-foot nav a:hover{color:#fff;text-decoration:underline}
+.L-foot nav:first-child{font-size:15px;color:#E4E7EC}.L-foot p{margin:10px 0;max-width:82em;line-height:1.5}.L-foot b{color:#E4E7EC}
+@media(max-width:860px){.L-main{grid-template-columns:1fr;gap:28px;padding-top:30px;padding-bottom:30px;align-content:center}
+.L-copy .H-brand{font-size:26px;margin-bottom:18px}.L-copy .H-d1{font-size:clamp(34px,9.6vw,48px)}.L-copy .H-lede{margin-top:14px;font-size:16.5px}.L-copy .H-with{margin-top:14px}.L-card{padding:20px}}
+@media(max-width:860px){.L-card{width:100%;max-width:460px}}
