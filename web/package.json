@@ -13,7 +13,7 @@
     "test:db": "node --experimental-strip-types db/test.mjs"
   },
   "dependencies": {
-    "next": "15.5.4",
+    "next": "15.5.31",
     "pg": "8.23.1",
     "react": "19.1.1",
     "react-dom": "19.1.1",
