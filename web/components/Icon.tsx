@@ -19,6 +19,7 @@ const ICONS: Record<string, string> = {
   book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
   chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
   bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/>',
+  slides: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M10.5 7.8 14 10l-3.5 2.2z"/>',
   video: '<path d="m22 8-6 4 6 4z"/><rect x="2" y="6" width="14" height="12" rx="2"/>',
   scale: '<path d="M12 3v18M7 21h10M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/><path d="m16 16 3-8 3 8c-.9.7-1.9 1-3 1s-2.1-.3-3-1zM2 16l3-8 3 8c-.9.7-1.9 1-3 1s-2.1-.3-3-1z"/>',
   award: '<circle cx="12" cy="8" r="6"/><path d="M15.5 12.9 17 22l-5-3-5 3 1.5-9.1"/>',
@@ -61,7 +62,7 @@ const ICONS: Record<string, string> = {
 const BY_PATH: [string, string][] = [
   ['/dashboard', 'grid'], ['/deals', 'compass'], ['/requests', 'search'], ['/saved', 'bookmark'], ['/rooms', 'lock'], ['/companies', 'building'],
   ['/portfolio', 'pie'], ['/relief', 'percent'], ['/t/secondary', 'repeat'], ['/t/ipoffer', 'bulb'], ['/t/ipinvest', 'coins'], ['/feed', 'activity'],
-  ['/events', 'calendar'], ['/network', 'users'], ['/t/videos', 'play'], ['/t/news', 'news'], ['/t/library', 'book'], ['/messages', 'chat'],
+  ['/events', 'calendar'], ['/network', 'users'], ['/t/videos', 'play'], ['/pitches', 'slides'], ['/t/news', 'news'], ['/t/library', 'book'], ['/messages', 'chat'],
   ['/notifications', 'bell'], ['/calendar', 'calendar'], ['/t/calls', 'video'], ['/t/negotiations', 'scale'], ['/rewards', 'award'], ['/invite', 'userplus'],
   ['/support', 'help'], ['/profile', 'user'], ['/my-deals', 'folder'], ['/ready', 'diamond'], ['/t/opps', 'target'], ['/t/services', 'wrench'],
   ['/t/invoices', 'file'], ['/t/treasury', 'wallet'], ['/t/financials', 'chart'], ['/t/captable', 'pie'], ['/t/ip', 'shield'], ['/t/royalties', 'coins'],

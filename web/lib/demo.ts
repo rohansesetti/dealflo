@@ -2,7 +2,8 @@ import 'server-only';
 // Demo mode, for previewing the app (for example in GitHub Codespaces). Never on in production.
 // Every company, person and figure here is invented.
 import { randomUUID } from 'node:crypto';
-import { db, nowIso, type Col, type Deal, type DealFacts, type User } from './db';
+import { db, nowIso, type Col, type Deal, type DealFacts, type Pitch, type PitchSlide, type User } from './db';
+import { money } from './format';
 import { hashPassword } from './auth';
 
 /** On only with DEALFLO_DEMO=1, and never on a real production server: a production build is allowed only inside GitHub Codespaces. */
@@ -99,6 +100,26 @@ export async function seedDemo(): Promise<void> {
     extra('Norwick Labs', 'Deep tech', 'Pre-seed', 'SEIS', 'Cheaper sensors for finding cracks in bridges', [['Paid trials', '3'], ['Cost against rivals', '-70%']], 250000, 21, 'Public bodies buy slowly'),
     extra('Harbour Row', 'Property', 'Growth', 'None', 'Fourteen homes on a former boatyard, planning granted', [['Homes', '14'], ['Reserved', '5']], 3000000, 60, 'Build costs and sale prices can both move against you', { minTicket: 25000 }),
   );
+  // Sample decks are built from each company's own figures. Sample videos have nothing behind them, and say so.
+  const slides = (x: Deal, ask: string): PitchSlide[] => {
+    const f = x.facts!, b = f.brief, out: PitchSlide[] = [{ title: x.company, text: x.tagline }];
+    if (b?.problem) out.push({ title: 'The problem', text: b.problem });
+    if (b?.solution) out.push({ title: 'What we do', text: b.solution });
+    if (b?.model) out.push({ title: 'How we make money', text: b.model });
+    if (f.metrics.length) out.push({ title: 'Where we are', points: f.metrics.map((m) => [m.label, m.value]) });
+    if (f.revenue.length) out.push({ title: f.revenueKind, points: f.revenue.map((r) => [r.period.replace(/F$/, ' forecast'), money(r.amount)]) });
+    if (f.team.length) out.push({ title: 'The team', points: f.team.map((t) => [t.role, t.name]) });
+    out.push({ title: `Raising ${money(x.round)}`, text: ask, points: f.useOfFunds.map((u) => [u.label, `${u.pct}%`]) });
+    return out;
+  };
+  const deck = (x: Deal, ask: string, nda = false): Pitch => ({ id: 'deck', kind: 'deck', title: 'Pitch deck', nda, slides: slides(x, ask) });
+  const film = (key: string, title: string): Pitch => ({ id: key, kind: 'video', title });
+  const pitch = (company: string, make: (x: Deal) => Pitch[]) => { const x = deals.find((y) => y.company === company)!; x.pitches = make(x); };
+  pitch('Tidewell Energy', (x) => [deck(x, 'To build the first 1 MWh unit and reach 25 contracted sites.'), film('founder', 'Founder pitch'), film('demo', 'Site visit')]);
+  pitch('Quillmark', (x) => [deck(x, 'To add new contract types and reach more firms.'), film('demo', 'Product demo')]);
+  pitch('Orchard & Oak Foods', (x) => [deck(x, 'To open a second kitchen.')]);
+  pitch('Loamworks', () => [film('founder', 'Founder pitch')]);
+  pitch('Marrowfield Health', (x) => [film('founder', 'Founder pitch'), deck(x, 'To reach more GP practices.', true)]);
   for (const x of deals) await d.put('deals', x);
   const [tide, quill, orchard] = deals as [Deal, Deal, Deal, Deal];
 

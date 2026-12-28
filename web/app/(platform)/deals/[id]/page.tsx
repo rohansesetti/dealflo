@@ -4,7 +4,8 @@ import { notFound } from 'next/navigation';
 import { requireUser } from '@/lib/auth';
 import { db, nowIso, DOC_FOLDERS } from '@/lib/db';
 import { dealStats, equityPct, isOpen, readyScore, READY_PASS, reliefRate, canOpenDeal } from '@/lib/domain';
-import { embedUrl } from '@/lib/modules';
+import { pitchViews } from '@/lib/pitches';
+import { PitchViewer } from '@/components/PitchViewer';
 import { ago, daysTo, fmtDay, gbp, money, pct } from '@/lib/format';
 import { MeterKey, RoundMeter } from '@/components/RoundMeter';
 import { STATUS_LABEL, statusTone } from '@/components/DealCard';
@@ -39,12 +40,13 @@ export default async function DealPage({ params, searchParams }: P) {
   const open = owner || !!nda;
   const seen = new Set((await db().get('views', `${d.id}_${me.id}`))?.docs ?? []);
   const f = d.facts;
+  const pitches = pitchViews(d, open);
   // Monthly figures from the founder's own books (Xero, QuickBooks or typed in), if they chose to share them. NDA first.
   const books = f?.useAccounts ? accountsSeries(await db().list('records', { userId: d.founderId })) : null;
   const founder = books ? await db().get('users', d.founderId) : null;
   const deckSeries = f?.revenue.length ? f.revenue : [];
   // Investors only see sections that have something in them. Order matches the page.
-  const contents = ([['terms', 'Deal terms', true], ['brief-h', 'In 60 seconds', !!f?.brief], ['pitch', 'Pitch video', !!(d.video && embedUrl(d.video))], ['overview', 'Overview', true], ['highlights', 'Highlights', d.highlights.length > 0], ['risks', 'Risks', d.risks.length > 0],
+  const contents = ([['terms', 'Deal terms', true], ['brief-h', 'In 60 seconds', !!f?.brief], ['pitch', 'Deck and videos', pitches.length > 0], ['overview', 'Overview', true], ['highlights', 'Highlights', d.highlights.length > 0], ['risks', 'Risks', d.risks.length > 0],
     ['traction', 'Traction and financials', deckSeries.length > 1 || (books?.months.length ?? 0) > 1], ['funds', 'Use of funds', !!f?.useOfFunds.length], ['market', 'Market', !!f?.market], ['milestones', 'Milestones', !!f?.milestones.length], ['team', 'People and team', !!f?.team.length],
     ['views', 'Investor views', synds.length > 0], ['score', 'Dealflo score', !!d.readiness && Object.keys(d.readiness).length > 0], ['relief', 'Tax relief', d.relief !== 'None'], ['memo', 'Investment memo', !!memo], ['room', 'Data room', true], ['updates', 'Team updates', open && updates.length > 0], ['questions', 'Questions', open]] as [string, string, boolean][]).filter((x) => x[2]).map(([h, l]) => [h, l] as [string, string]);
   const leads = new Map((await Promise.all(synds.map((x) => db().get('users', x.leadId)))).filter((u) => !!u).map((u) => [u!.id, u!.name]));
@@ -81,7 +83,7 @@ export default async function DealPage({ params, searchParams }: P) {
             {(f.brief.problem || f.brief.solution || f.brief.whyNow || f.brief.model) && <dl className="brief-grid">{([['The problem', f.brief.problem], ['What they do', f.brief.solution], ['Why now', f.brief.whyNow], ['How they make money', f.brief.model]] as const).filter((x) => x[1]).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
             <p className="src">{f.brief.ai ? 'Written with AI from the company’s pitch deck and reviewed by the founder.' : 'Written by the company.'}{f.checkedAt ? <Chip tone="ok">Checked by Dealflo {fmtDay(f.checkedAt)}</Chip> : <Chip>Not yet checked by Dealflo</Chip>}</p>
           </section>}
-          {d.video && embedUrl(d.video) && <Card title="Founder pitch" id="pitch"><div className="video"><iframe src={embedUrl(d.video)} title={`${d.company} pitch video`} loading="lazy" allow="fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></div></Card>}
+          {pitches.length > 0 && <Card title="Pitch deck and videos" id="pitch"><PitchViewer company={d.company} items={pitches} start={typeof sp.show === 'string' ? sp.show : undefined} /></Card>}
           <Card title="Overview" id="overview">
             <div className="prose">{d.teaser.split('\n').filter(Boolean).map((p, i) => <p key={i}>{p}</p>)}</div>
             {(d.contactName || d.website) && <p className="note" style={{ margin: 0 }}>{d.contactName}{d.website && <> · <a href={d.website} target="_blank" rel="noopener noreferrer">{d.website.replace(/^https:\/\//, '').replace(/\/$/, '')}</a></>}</p>}

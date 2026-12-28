@@ -24,10 +24,9 @@ export function DealExtras({ d, me, investors }: { d: Deal; me: PublicUser; inve
           )}
           {!team && score !== null && fixes.length > 0 && <p className="note" style={{ margin: 0 }}>Fix first: <b>{fixes.slice(0, 3).join(', ')}</b>.</p>}
         </Card>
-        <Card title="Tax relief, video and visibility">
+        <Card title="Tax relief and visibility">
           <form action={setDealExtras} className="col" style={{ gap: 10 }}><Back to={here} /><Hidden name="dealId" value={d.id} />
             {d.relief !== 'None' && <label className="f">HMRC advance assurance<select name="aa" defaultValue={d.aa ?? 'Not started'}>{AA_STATUSES.map((s) => <option key={s}>{s}</option>)}</select>{d.aaUpdatedAt && <span className="note">Updated {fmtDay(d.aaUpdatedAt)}</span>}</label>}
-            <label className="f">Pitch video (YouTube, Vimeo or Loom)<input name="video" type="url" defaultValue={d.video ?? ''} placeholder="https://" /></label>
             {team && <>
               <label className="f">Lead investor<input name="lead" maxLength={120} defaultValue={d.lead ?? ''} placeholder="Name or fund" /></label>
               <label className="f">Lead investor&apos;s cheque (£)<input name="leadAmount" type="number" min={0} defaultValue={d.leadAmount ?? ''} /></label>
