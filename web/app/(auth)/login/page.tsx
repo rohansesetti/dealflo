@@ -1,3 +1,4 @@
+import { homeFor } from '@/lib/nav';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { currentUser } from '@/lib/auth';
@@ -10,7 +11,8 @@ import { demoLogin, resetDemo } from '../demo';
 export const metadata = { title: 'Log in · Dealflo' };
 
 export default async function Login({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  if (await currentUser()) redirect('/dashboard');
+  const signedIn = await currentUser();
+  if (signedIn) redirect(homeFor(signedIn));
   const sp = await searchParams;
   return (
     <div className="card">

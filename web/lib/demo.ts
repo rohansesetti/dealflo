@@ -86,6 +86,19 @@ export async function seedDemo(): Promise<void> {
       company: 'Orchard & Oak Foods', tagline: 'Chilled ready meals for nurseries and schools', sector: 'Consumer', relief: 'EIS', round: 900000, valuation: 6500000, minTicket: 10000, minClose: 500000, closes: date(45), teaser: 'Orchard & Oak supplies nutritionist-designed meals to 160 nurseries, delivered chilled twice a week.', highlights: ['160 nurseries supplied', '£1.4m revenue last year', 'Gross margin 38%'], risks: ['Food safety and supply chain risk', 'Thin margins in food manufacturing'], preCommitted: 300000 }),
     deal({ company: 'Pellucid Health', tagline: 'At-home eye tests for diabetic patients', sector: 'Health', status: 'review', teaser: 'Pellucid’s phone attachment lets patients check for diabetic eye disease between clinic visits.', highlights: ['NHS pilot with two trusts'], risks: ['Needs medical device approval'] }),
   ];
+  const extra = (company: string, sector: string, stage: string, relief: Deal['relief'], tagline: string, metrics: [string, string][], round: number, closes: number, risk: string, more: Partial<Deal> = {}) => deal({
+    company, sector, stage, relief, tagline, teaser: `${tagline}.`, round, valuation: round * 6, minClose: Math.round(round / 2), closes: date(closes), createdAt: day(-closes % 40), preCommitted: Math.round(round * (0.15 + (closes % 5) / 10)),
+    highlights: metrics.map(([l, v]) => `${v} ${l.toLowerCase()}`), risks: [risk], facts: facts({ metrics: metrics.map(([label, value]) => ({ label, value })) }), founderId: other.id, ...more });
+  const other: User = { id: randomUUID(), email: 'nadia.frost@example.com', name: 'Nadia Frost', role: 'founder', org: 'Various', passwordHash: hash, createdAt: day(-30), emailVerifiedAt: day(-30) };
+  await d.put('users', other); await d.put('emails', { id: other.email, userId: other.id });
+  deals.push(
+    extra('Loamworks', 'Climate', 'Seed', 'SEIS/EIS', 'Soil testing that tells farmers how much fertiliser to skip', [['Farms using it', '210'], ['Cut in fertiliser', '24%']], 700000, 26, 'Farm budgets fall when crop prices do'),
+    extra('Marrowfield Health', 'Health', 'Seed', 'EIS', 'Home blood tests for people on long-term medication', [['Tests a month', '3,100'], ['GP practices', '38']], 1200000, 52, 'Relies on practices renewing each year'),
+    extra('Tallybrook', 'Fintech', 'Series A', 'EIS', 'Pays builders’ invoices the day they are approved', [['Invoices paid', '£14m'], ['Default rate', '0.6%']], 2500000, 39, 'Needs lending capital to grow'),
+    extra('Cobble & Rye', 'Consumer', 'Seed', 'SEIS/EIS', 'Fresh sourdough baked to order in village shops', [['Shops', '64'], ['Weekly loaves', '9,200']], 450000, 12, 'Ingredient prices move quickly'),
+    extra('Norwick Labs', 'Deep tech', 'Pre-seed', 'SEIS', 'Cheaper sensors for finding cracks in bridges', [['Paid trials', '3'], ['Cost against rivals', '-70%']], 250000, 21, 'Public bodies buy slowly'),
+    extra('Harbour Row', 'Property', 'Growth', 'None', 'Fourteen homes on a former boatyard, planning granted', [['Homes', '14'], ['Reserved', '5']], 3000000, 60, 'Build costs and sale prices can both move against you', { minTicket: 25000 }),
+  );
   for (const x of deals) await d.put('deals', x);
   const [tide, quill, orchard] = deals as [Deal, Deal, Deal, Deal];
 
@@ -97,10 +110,11 @@ export async function seedDemo(): Promise<void> {
   await commit(tide.id, id.investor!, 'hard', 20000, -9); await commit(orchard.id, id.investor!, 'soft', 15000, -5);
   await commit(tide.id, investors[1]!.id, 'hard', 10000, -6); await commit(quill.id, investors[2]!.id, 'soft', 5000, -2);
 
+  for (const [n, ago] of [['Quillmark', -1], ['Marrowfield Health', -3]] as const) { const x = deals.find((y) => y.company === n)!; await d.put('views', { id: `${x.id}_${id.investor}`, dealId: x.id, userId: id.investor!, count: 2, first: day(ago - 2), last: day(ago), docs: [] }); }
   const months = [21, 24, 26, 25, 29, 31, 30, 33, 36, 35, 39, 42];
   for (let i = 0; i < 12; i++) { const m = new Date(); m.setUTCDate(1); m.setUTCMonth(m.getUTCMonth() - 12 + i); const k = m.toISOString().slice(0, 7);
     await d.put('records', { id: `fin_${id.founder}_${k}`, module: 'financials', userId: id.founder!, data: { month: k + '-01', revenue: months[i]! * 1000, costs: 58000 + i * 1500, customers: 3 + Math.floor(i / 2), note: 'From Xero' }, createdAt: day(-5), updatedAt: day(-5) }); }
-  await d.put('syndicates', { id: randomUUID(), leadId: id.dealmaker!, name: 'Climate Operators', thesis: 'Hardware and industrial climate companies with paying customers before they raise.', carry: 10, minTicket: 5000, status: 'Approved', members: [id.investor!], applicants: [investors[1]!.id], picks: { [tide.id]: 'Real pilots, real bills cut. The best industrial heat team I’ve met this year.' }, createdAt: day(-15) });
+  await d.put('syndicates', { id: randomUUID(), leadId: id.dealmaker!, name: 'Climate Operators', thesis: 'Hardware and industrial climate companies with paying customers before they raise.', carry: 10, minTicket: 5000, status: 'Approved', members: [id.investor!], applicants: [investors[1]!.id], picks: { [tide.id]: 'Real pilots, real bills cut. The best industrial heat team I’ve met this year.', [deals.find((x) => x.company === 'Loamworks')!.id]: 'Farmers renew because it saves them money in the first season. That is rare in this sector.' }, createdAt: day(-15) });
   await d.put('events', { id: randomUUID(), title: 'Tax-year-end pitch night', starts: date(21) + 'T18:30', place: 'Shoreditch, London', online: '', capacity: 60, about: 'Three SEIS/EIS companies pitch before 5 April. Drinks after.', dealIds: [tide.id, quill.id], guests: [], createdBy: id.admin!, createdAt: day(-5) });
   await d.put('partnerFees', { id: randomUUID(), partnerId: id.accountant!, text: 'Introduction: Hannah Brooks', amount: 400, status: 'Due', createdAt: day(-4) });
   await d.put('rnd', { id: `rnd_${id.founder}`, founderId: id.founder!, company: 'Tidewell Energy', periodEnd: '2026-03-31', firstClaim: true, spend: 180000, total: 420000, lossMaking: true, estimate: Math.round(180000 * 1.86 * 0.145), scheme: 'ERIS', grant: { name: 'Innovate UK Smart', amount: 250000, matchNeeded: 85000 }, wantsHelp: true, share: true, status: 'Open', createdAt: day(-6), updatedAt: day(-6) });
