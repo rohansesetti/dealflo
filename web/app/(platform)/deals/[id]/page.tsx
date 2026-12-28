@@ -1,10 +1,11 @@
+import CompanyLogo from '@/components/CompanyLogo';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireUser } from '@/lib/auth';
 import { db, nowIso, DOC_FOLDERS } from '@/lib/db';
 import { dealStats, equityPct, isOpen, readyScore, READY_PASS, reliefRate, canOpenDeal } from '@/lib/domain';
 import { embedUrl } from '@/lib/modules';
-import { ago, daysTo, fmtDay, gbp, initials, money, pct } from '@/lib/format';
+import { ago, daysTo, fmtDay, gbp, money, pct } from '@/lib/format';
 import { MeterKey, RoundMeter } from '@/components/RoundMeter';
 import { STATUS_LABEL, statusTone } from '@/components/DealCard';
 import { Back, Card, Chip, Flash, Hidden, PageHeader } from '@/components/ui';
@@ -53,7 +54,7 @@ export default async function DealPage({ params, searchParams }: P) {
       <div className="dealbody">
       <nav className="note"><Link href={me.role === 'investor' ? '/deals' : '/my-deals'}>{me.role === 'investor' ? 'Marketplace' : 'Deals'}</Link> / {d.company}</nav>
       <header className="dhead">
-        <span className="logo lg" aria-hidden="true">{initials(d.company)}</span>
+        <CompanyLogo name={d.company} large />
         <div className="grow"><h1>{d.company}</h1><p>{d.tagline}</p>
           <div className="row"><Chip tone={statusTone(d.status)}>{STATUS_LABEL[d.status]}</Chip><Chip tone="blue">{d.sector}</Chip><Chip>{d.stage}</Chip>{d.relief !== 'None' && <Chip tone="gold">{d.relief}</Chip>}{d.relief !== 'None' && d.aa && <Chip tone={d.aa === 'Approved' ? 'ok' : ''}>Advance assurance: {d.aa}</Chip>}{readyScore(d) !== null && <Chip tone={readyScore(d)! >= READY_PASS ? 'gold' : ''}>{readyScore(d)! >= READY_PASS ? '◆ Investor Ready™ ' : 'Readiness '}{readyScore(d)}/40</Chip>}{d.private && <Chip tone="ink">Invite only</Chip>}</div>
         </div>

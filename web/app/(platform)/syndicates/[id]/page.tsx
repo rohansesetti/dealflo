@@ -1,3 +1,4 @@
+import CompanyLogo from '@/components/CompanyLogo';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireUser } from '@/lib/auth';
@@ -43,7 +44,7 @@ export default async function SyndicatePage({ params, searchParams }: P) {
         {!canSeeDeals ? <p className="note" style={{ margin: 0 }}>{picks.length ? `${picks.length} deal${picks.length === 1 ? '' : 's'}. ` : ''}Members who have finished getting set up can see them.</p>
           : picks.length ? <div className="matches">{picks.map(({ d, note }) => { const st = dealStats(d!, commits); return (
             <article key={d!.id} className="mrow" style={{ gridTemplateColumns: '44px minmax(0,1.3fr) minmax(160px,1fr) auto' }}>
-              <span className="logo" aria-hidden="true">{d!.company.slice(0, 2).toUpperCase()}</span>
+              <CompanyLogo name={d!.company} />
               <div style={{ minWidth: 0 }}><h3><Link className="stretch" href={`/deals/${d!.id}`}>{d!.company}</Link></h3><p style={{ whiteSpace: 'normal' }}>&ldquo;{note}&rdquo;</p></div>
               <div className="col" style={{ gap: 6 }}><RoundMeter hard={st.hard} soft={st.soft} round={st.round} minClose={d!.minClose} /><span className="note">{money(st.hard + st.soft)} of {money(st.round)}</span></div>
               {lead ? <form action={pickDeal} style={{ position: 'relative', zIndex: 2 }}><Back to={`/syndicates/${s.id}`} /><Hidden name="id" value={s.id} /><Hidden name="dealId" value={d!.id} /><Hidden name="remove" value="1" /><button className="btn xs o">Remove</button></form> : <span />}
