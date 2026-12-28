@@ -1,4 +1,5 @@
 'use server';
+import { homeFor } from '@/lib/nav';
 import { redirect } from 'next/navigation';
 import { cookies, headers } from 'next/headers';
 import { randomUUID } from 'node:crypto';
@@ -89,7 +90,7 @@ async function finishLogin(user: User): Promise<never> {
   await db().patch('users', user.id, { lastLoginAt: nowIso() });
   if (user.role === 'irm') await audit(user.id, 'Team sign-in', user.id, user.totp?.enabledAt ? 'with two-step code' : 'password only');
   await startSession(user.id);
-  redirect(user.role === 'irm' && !user.totp?.enabledAt ? '/two-step' : '/dashboard');
+  redirect(user.role === 'irm' && !user.totp?.enabledAt ? '/two-step' : homeFor(user));
 }
 
 /** Second login step: a code from the authenticator app, or one of the recovery codes. */

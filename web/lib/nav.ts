@@ -66,3 +66,6 @@ export function navFor(u: PublicUser, admin = false): NavGroup[] {
   if (u.role === 'investor' && !onboarded(u)) return [{ items: [['/dashboard', 'Dashboard'], ['/onboarding', 'Get set up']] }, ...groups.slice(1)];
   return groups;
 }
+
+/** Where a member lands after logging in: set-up investors go straight to deals, everyone else to their dashboard. */
+export const homeFor = (u: PublicUser) => (u.role === 'investor' && onboarded(u) ? '/deals' : '/dashboard');

@@ -12,7 +12,7 @@ export async function demoLogin(fd: FormData): Promise<void> {
   const idx = a ? await db().get('emails', a.email) : null;
   if (!idx) redirect('/login?error=' + encodeURIComponent('Load the demo data first.'));
   await startSession(idx!.userId);
-  redirect('/dashboard');
+  redirect(a!.key === 'investor' ? '/deals' : '/dashboard');
 }
 export async function resetDemo(): Promise<void> {
   if (!demoMode()) redirect('/login');
