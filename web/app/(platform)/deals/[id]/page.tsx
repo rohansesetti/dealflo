@@ -83,7 +83,7 @@ export default async function DealPage({ params, searchParams }: P) {
             {(f.brief.problem || f.brief.solution || f.brief.whyNow || f.brief.model) && <dl className="brief-grid">{([['The problem', f.brief.problem], ['What they do', f.brief.solution], ['Why now', f.brief.whyNow], ['How they make money', f.brief.model]] as const).filter((x) => x[1]).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
             <p className="src">{f.brief.ai ? 'Written with AI from the company’s pitch deck and reviewed by the founder.' : 'Written by the company.'}{f.checkedAt ? <Chip tone="ok">Checked by Dealflo {fmtDay(f.checkedAt)}</Chip> : <Chip>Not yet checked by Dealflo</Chip>}</p>
           </section>}
-          {pitches.length > 0 && <Card title="Pitch deck and videos" id="pitch"><PitchViewer company={d.company} items={pitches} start={typeof sp.show === 'string' ? sp.show : undefined} /></Card>}
+          {pitches.length > 0 && <Card title="Pitch deck and videos" id="pitch"><PitchViewer company={d.company} items={pitches} /></Card>}
           <Card title="Overview" id="overview">
             <div className="prose">{d.teaser.split('\n').filter(Boolean).map((p, i) => <p key={i}>{p}</p>)}</div>
             {(d.contactName || d.website) && <p className="note" style={{ margin: 0 }}>{d.contactName}{d.website && <> · <a href={d.website} target="_blank" rel="noopener noreferrer">{d.website.replace(/^https:\/\//, '').replace(/\/$/, '')}</a></>}</p>}

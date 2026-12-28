@@ -4,8 +4,8 @@ import CompanyLogo from './CompanyLogo';
 import type { PitchView } from '@/lib/pitches';
 
 /** Pitch decks and videos for one deal: tabs along the top, one shown at a time. Outside players only load once chosen. */
-export function PitchViewer({ company, items, start }: { company: string; items: PitchView[]; start?: string }) {
-  const [on, setOn] = useState(items.some((x) => x.id === start) ? start! : items[0]!.id);
+export function PitchViewer({ company, items }: { company: string; items: PitchView[] }) {
+  const [on, setOn] = useState(items[0]!.id);
   return (
     <div className="pv">
       {items.length > 1 && <div className="pv-tabs" role="group" aria-label="Choose a deck or video">{items.map((x) => <button key={x.id} type="button" data-pitch={x.id} aria-pressed={x.id === on} onClick={() => setOn(x.id)}>{x.title}{x.locked && <span className="sr">, locked</span>}{x.locked && <Lock />}</button>)}</div>}
