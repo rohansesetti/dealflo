@@ -48,7 +48,9 @@ export default async function DealPage({ params, searchParams }: P) {
     ['views', 'Investor views', synds.length > 0], ['score', 'Dealflo score', !!d.readiness && Object.keys(d.readiness).length > 0], ['relief', 'Tax relief', d.relief !== 'None'], ['memo', 'Investment memo', !!memo], ['room', 'Data room', true], ['updates', 'Team updates', open && updates.length > 0], ['questions', 'Questions', open]] as [string, string, boolean][]).filter((x) => x[2]).map(([h, l]) => [h, l] as [string, string]);
   const leads = new Map((await Promise.all(synds.map((x) => db().get('users', x.leadId)))).filter((u) => !!u).map((u) => [u!.id, u!.name]));
   return (
-    <>
+    <div className="dealpage">
+      <Contents items={contents} />
+      <div className="dealbody">
       <nav className="note"><Link href={me.role === 'investor' ? '/deals' : '/my-deals'}>{me.role === 'investor' ? 'Marketplace' : 'Deals'}</Link> / {d.company}</nav>
       <header className="dhead">
         <span className="logo lg" aria-hidden="true">{initials(d.company)}</span>
@@ -70,8 +72,7 @@ export default async function DealPage({ params, searchParams }: P) {
         <div><dt>Minimum ticket</dt><dd>{d.minTicket ? money(d.minTicket) : '—'}</dd></div>
         <div><dt>Round closes</dt><dd>{d.closes ? fmtDay(d.closes) : '—'}{d.closes && (daysTo(d.closes) ?? -1) >= 0 && <small>{daysTo(d.closes)} days left</small>}</dd></div>
       </dl>
-      <div className="split dealsplit">
-        <Contents items={contents} />
+      <div className="split">
         <div className="col">
           {f?.brief && <section className="card col brief" aria-labelledby="brief-h">
             <h2 className="s" id="brief-h">The deal in 60 seconds</h2>
@@ -151,7 +152,8 @@ export default async function DealPage({ params, searchParams }: P) {
           <p className="note"><b>Capital at risk.</b> Investing in early-stage companies is high risk. You could lose all the money you invest, and shares are illiquid. Dealflo does not give investment advice.</p>
         </div>
       </div>
-    </>
+      </div>
+    </div>
   );
 }
 
