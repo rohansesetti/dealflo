@@ -1,8 +1,9 @@
+import CompanyLogo from '@/components/CompanyLogo';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { Commit, Deal } from '@/lib/db/types';
 import { dealStats, equityPct } from '@/lib/domain';
-import { daysTo, initials, money, pct } from '@/lib/format';
+import { daysTo, money, pct } from '@/lib/format';
 import { Chip } from './ui';
 import { RoundMeter } from './RoundMeter';
 import { isForecast, Spark } from './Infographics';
@@ -18,7 +19,7 @@ export function DealCard({ d, commits, extra }: { d: Deal; commits: Commit[]; ex
   return (
     <article className="deal">
       <header>
-        <span className="logo" aria-hidden="true">{initials(d.company)}</span>
+        <CompanyLogo name={d.company} />
         <div style={{ minWidth: 0 }}><h3><Link className="stretch" href={`/deals/${d.id}`}>{d.company}</Link></h3><p>{d.sector}, {d.stage}, {d.location}</p></div>
         {d.relief !== 'None' && <Chip tone="gold">{d.relief}</Chip>}
       </header>

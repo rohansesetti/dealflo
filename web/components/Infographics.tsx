@@ -1,5 +1,6 @@
 // Deal page infographics, drawn on the server from the company's figures. Navy shades only: gold is kept for money into a round.
 import type { DealFacts } from '@/lib/db/types';
+import { SPARK, sparkPath } from '@/lib/spark';
 import { initials } from '@/lib/format';
 import { growth } from '@/lib/facts';
 
@@ -105,9 +106,15 @@ export function ReadyBars({ scores }: { scores: Record<string, number> }) {
 }
 
 /** Tiny revenue line for deal cards. */
-export function Spark({ series }: { series: { amount: number }[] }) {
+export function Spark({ series }: { series: { period: string; amount: number }[] }) {
   if (series.length < 2) return null;
-  const max = Math.max(...series.map((s) => s.amount)) || 1, W = 84, H = 26;
-  const pts = series.map((s, i) => `${((i / (series.length - 1)) * W).toFixed(1)},${(H - 2 - (s.amount / max) * (H - 4)).toFixed(1)}`).join(' ');
-  return <svg className="spark" viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden="true"><polyline points={pts} fill="none" stroke="#0A1628" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" /></svg>;
+  const p = sparkPath(series.map((r) => r.amount));
+  return (
+    <span className="spk">
+      <svg viewBox={`0 0 ${SPARK.w} ${SPARK.h}`} width={SPARK.w} height={SPARK.h} aria-hidden="true">
+        <path className="a" d={p.area} /><path className="l" d={p.line} /><circle cx={p.end[0].toFixed(1)} cy={p.end[1].toFixed(1)} r="3" />
+      </svg>
+      Revenue,<br />{`${series[0]!.period} to ${series[series.length - 1]!.period}`}
+    </span>
+  );
 }

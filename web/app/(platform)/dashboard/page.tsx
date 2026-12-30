@@ -1,3 +1,4 @@
+import CompanyLogo from '@/components/CompanyLogo';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { onboarded, onboarding } from '@/lib/onboarding';
@@ -5,7 +6,7 @@ import { requireUser } from '@/lib/auth';
 import { snapshot } from '@/lib/data';
 import { dealStats, fitScore, isOpen, readyScore, READY_PASS, reliefRate, todos, trend, visibleTo, type Snap } from '@/lib/domain';
 import type { Deal, PublicUser, Role } from '@/lib/db/types';
-import { ago, daysTo, fmtDay, gbp, initials, money, today } from '@/lib/format';
+import { ago, daysTo, fmtDay, gbp, money, today } from '@/lib/format';
 import { Back, Card, Flash, Hidden, LineChart, Stats } from '@/components/ui';
 import { MeterKey, Ring, RoundMeter } from '@/components/RoundMeter';
 import { STATUS_LABEL } from '@/components/DealCard';
@@ -102,7 +103,7 @@ function InvestorHome(s: Snap) {
           <div className="matches">
             {matched.map(({ d, fit, st }) => (
               <article key={d.id} className="mrow">
-                <span className="logo" aria-hidden="true">{initials(d.company)}</span>
+                <CompanyLogo name={d.company} />
                 <div style={{ minWidth: 0 }}>
                   <h3><Link className="stretch" href={`/deals/${d.id}`}>{d.company}</Link></h3>
                   <p>{d.tagline}</p>

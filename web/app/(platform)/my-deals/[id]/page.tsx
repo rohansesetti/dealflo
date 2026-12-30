@@ -8,6 +8,7 @@ import { ago, fmtDay, gbp, money, today } from '@/lib/format';
 import { usersById } from '@/lib/data';
 import { DealForm } from '@/components/DealForm';
 import { DealExtras } from '@/components/DealExtras';
+import { PitchEditor } from '@/components/PitchEditor';
 import { FactsEditor } from '@/components/FactsEditor';
 import { deckReaderOn } from '@/lib/deck';
 import { accountsSeries } from '@/lib/facts';
@@ -41,6 +42,7 @@ export default async function ManageDeal({ params, searchParams }: P) {
       <Flash sp={sp} />
       <Stats items={[['Committed', money(st.hard), 'ok'], ['Soft-circled', money(st.soft)], ['Of round', `${Math.round(st.pct)}%`], ['NDAs signed', String(ndas.length)], ['Open questions', String(open.length), open.length ? 'bad' : '']]} />
       <DealExtras d={d} me={me} investors={[...users.values()].filter((u) => u.role === 'investor')} />
+      <PitchEditor d={d} back={here} />
       <FactsEditor d={d} me={me} reader={deckReaderOn()} months={accountsSeries(await db().list('records', { userId: d.founderId })).months.length} back={here} />
       <Card title="Investor engagement" id="engagement" aside={<span className="note">Who is warming up, so you know who to follow up</span>}>
         <Table head={['Investor', 'Interest', '#Views', '#Docs opened', '#Questions', 'Commitment', 'Last active', '']} empty="No investor activity yet." rows={eng.map((x) => [

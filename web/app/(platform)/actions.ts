@@ -8,6 +8,7 @@ import { requireUser } from '@/lib/auth';
 import { db, nowIso, PARTNER_TYPES, RND_STATUSES, DEAL_STATUSES, DOC_FOLDERS, RELIEFS, SECTORS, STAGES, INVESTOR_CATEGORIES, PROSPECT_KINDS, PROSPECT_STAGES, SELF_SERVE_ROLES, EMAIL_TOPICS, AA_STATUSES, READY_AREAS, MEMO_SECTIONS, type PublicUser, type Role, type Deal, type Commit, type DealRequest, type Prospect, type Rec } from '@/lib/db';
 import { FormError, str, num, oneOf, link, day, id, lines } from '@/lib/form';
 import { fitScore, isOpen, visibleTo, READY_PASS } from '@/lib/domain';
+import { MAX_PITCHES, pitchesOf } from '@/lib/pitches';
 import { MODULE, canEdit, canWrite, embedUrl, type Module } from '@/lib/modules';
 import { COURSES } from '@/lib/courses';
 import { addDays, today } from '@/lib/format';
@@ -586,13 +587,29 @@ export const setReadiness = act(['irm'], async (fd, u) => {
 export const setDealExtras = act(['founder', 'irm'], async (fd, u) => {
   const d = must(await db().get('deals', id(fd, 'dealId')));
   if (!owns(d, u)) throw new FormError('Not your deal.');
-  const fields: Partial<Deal> = { video: link(fd, 'video') || undefined };
+  const fields: Partial<Deal> = {};
   const aa = oneOf(fd, 'aa', AA_STATUSES, d.aa ?? 'Not started');
   if (aa !== d.aa) Object.assign(fields, { aa, aaUpdatedAt: nowIso() });
-  if (fields.video && !embedUrl(fields.video)) throw new FormError('Use a YouTube, Vimeo or Loom link for the video.');
   if (u.role === 'irm') Object.assign(fields, { lead: str(fd, 'lead', 120) || undefined, leadAmount: num(fd, 'leadAmount', 0, 1e9) || undefined, private: fd.get('private') === 'on', featured: fd.get('featured') === 'on' });
   await db().patch('deals', d.id, fields);
   return 'Saved.';
+});
+export const addPitch = act(['founder', 'irm'], async (fd, u) => {
+  const d = must(await db().get('deals', id(fd, 'dealId')));
+  if (!owns(d, u)) throw new FormError('Not your deal.');
+  const now = pitchesOf(d);
+  if (now.length >= MAX_PITCHES) throw new FormError(`You can have up to ${MAX_PITCHES} decks and videos.`);
+  const kind = oneOf(fd, 'kind', ['deck', 'video'] as const, 'deck'), url = link(fd, 'url', true);
+  if (kind === 'video' && !embedUrl(url)) throw new FormError('Use a YouTube, Vimeo or Loom link for the video.');
+  await db().patch('deals', d.id, { pitches: [...now, { id: newId(), kind, title: str(fd, 'title', 40, true), url, nda: fd.get('nda') === 'on' }], video: undefined });
+  return kind === 'deck' ? 'Deck added to your deal page.' : 'Video added to your deal page.';
+});
+export const removePitch = act(['founder', 'irm'], async (fd, u) => {
+  const d = must(await db().get('deals', id(fd, 'dealId')));
+  if (!owns(d, u)) throw new FormError('Not your deal.');
+  const gone = id(fd);
+  await db().patch('deals', d.id, { pitches: pitchesOf(d).filter((p) => p.id !== gone), video: undefined });
+  return 'Removed.';
 });
 export const inviteToDeal = act(['irm'], async (fd, u) => {
   const d = must(await db().get('deals', id(fd, 'dealId')));

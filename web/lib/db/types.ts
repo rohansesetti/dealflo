@@ -85,6 +85,10 @@ export type PublicUser = Omit<User, 'passwordHash'>;
 interface Session { id: string; userId: string; expiresAt: string }
 interface EmailIndex { id: string; userId: string }
 
+/** One deck or video. `slides` is only used by the invented demo companies. */
+export interface Pitch { id: string; kind: 'deck' | 'video'; title: string; url?: string; nda?: boolean; slides?: PitchSlide[] }
+export interface PitchSlide { title: string; text?: string; points?: [label: string, value: string][] }
+
 export interface Deal {
   id: string;
   founderId: string;
@@ -121,8 +125,10 @@ export interface Deal {
   private?: boolean;
   invited?: string[];
   featured?: boolean;
-  /** pitch video (YouTube, Vimeo or Loom link) */
+  /** the one pitch video on deals saved before `pitches` existed */
   video?: string;
+  /** decks and videos shown on the deal page, in order */
+  pitches?: Pitch[];
   /** later rounds, used to value holdings */
   rounds?: { date: string; valuation: number; note: string }[];
   /** figures for the investor page's charts, read from the pitch deck or typed in by the founder */

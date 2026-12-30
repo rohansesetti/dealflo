@@ -14,7 +14,7 @@ export default function Cookies() {
       <p>Dealflo only uses cookies that are strictly necessary to run the site, so we don’t ask for consent and don’t show a cookie banner. We don’t use advertising or tracking cookies. We count page visits without cookies and without identifying you.</p>
       <div className="scroll"><table className="H-table"><thead><tr><th>Cookie</th><th>What it does</th><th>How long</th></tr></thead>
         <tbody>{rows.map(([n, w, h]) => <tr key={n}><td><code>{n}</code></td><td>{w}</td><td>{h}</td></tr>)}</tbody></table></div>
-      <p>Embedded pitch videos from YouTube (privacy-enhanced mode), Vimeo or Loom may set their own cookies when you play them. If we ever add cookies that aren’t strictly necessary, we’ll ask you first.</p>
+      <p>Pitch videos from YouTube (privacy-enhanced mode), Vimeo or Loom, and pitch decks from Google or Canva, may set their own cookies when you open them. If we ever add cookies that aren’t strictly necessary, we’ll ask you first.</p>
     </LegalPage>
   );
 }
